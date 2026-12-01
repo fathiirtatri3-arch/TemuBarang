@@ -1,0 +1,690 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.7.17">
+  <diagram id="erd-domain" name="ERD Domain (7 Tabel Inti)">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2150" pageHeight="1900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="&lt;b&gt;ENTITY RELATIONSHIP DIAGRAM (ERD) — TEMUBARANG (7 TABEL DOMAIN INTI)&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:12px;color:#475569'&gt;Sistem Informasi Barang Hilang &amp;amp; Barang Temuan Berbasis AI &amp;amp; Geolokasi — Kecamatan Sambikerep, Surabaya (Sesuai 26 Migrasi Database)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=19;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1800" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REGIONS" value="&lt;b&gt;REGIONS (Wilayah)&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="60" y="110" width="360" height="408" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REGIONS_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Surrogate key&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REGIONS">
+          <mxGeometry x="0" y="34" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REGIONS_r1" value="&lt;b&gt;name&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Nama wilayah (mis. Kelurahan Made)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REGIONS">
+          <mxGeometry x="0" y="68" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REGIONS_r2" value="&lt;b&gt;type&lt;/b&gt; : &lt;span style='color:#334155'&gt;enum&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;kecamatan | kelurahan | rw&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REGIONS">
+          <mxGeometry x="0" y="102" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REGIONS_r3" value="&lt;b&gt;parent_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ regions.id (self-ref, cascade)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REGIONS">
+          <mxGeometry x="0" y="136" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REGIONS_r4" value="&lt;b&gt;latitude&lt;/b&gt; : &lt;span style='color:#334155'&gt;decimal(10,7)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Titik tengah peta (nullable)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REGIONS">
+          <mxGeometry x="0" y="170" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REGIONS_r5" value="&lt;b&gt;longitude&lt;/b&gt; : &lt;span style='color:#334155'&gt;decimal(10,7)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Titik tengah peta (nullable)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REGIONS">
+          <mxGeometry x="0" y="204" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REGIONS_r6" value="&lt;b&gt;bounds_north / south&lt;/b&gt; : &lt;span style='color:#334155'&gt;decimal(10,7)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Batas utara &amp;amp; selatan peta&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REGIONS">
+          <mxGeometry x="0" y="238" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REGIONS_r7" value="&lt;b&gt;bounds_east / west&lt;/b&gt; : &lt;span style='color:#334155'&gt;decimal(10,7)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Batas timur &amp;amp; barat peta&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REGIONS">
+          <mxGeometry x="0" y="272" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REGIONS_r8" value="&lt;b&gt;kecamatan&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Default: 'Sambikerep'&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REGIONS">
+          <mxGeometry x="0" y="306" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REGIONS_r9" value="&lt;b&gt;kota&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Default: 'Surabaya'&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REGIONS">
+          <mxGeometry x="0" y="340" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REGIONS_r10" value="&lt;b&gt;created_at / updated_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Timestamps&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REGIONS">
+          <mxGeometry x="0" y="374" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_USERS" value="&lt;b&gt;USERS (Pengguna)&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="60" y="590" width="360" height="408" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_USERS_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Surrogate key&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_USERS">
+          <mxGeometry x="0" y="34" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_USERS_r1" value="&lt;b&gt;name&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Nama lengkap pengguna&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_USERS">
+          <mxGeometry x="0" y="68" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_USERS_r2" value="&lt;b&gt;email&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt; &lt;span style='color:#7E22CE;font-weight:bold'&gt;[UK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Unik; registrasi khusus Gmail&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#F3E8FF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_USERS">
+          <mxGeometry x="0" y="102" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_USERS_r3" value="&lt;b&gt;email_verified_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Wajib terisi untuk akses fitur&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_USERS">
+          <mxGeometry x="0" y="136" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_USERS_r4" value="&lt;b&gt;password&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Hash bcrypt (hidden)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_USERS">
+          <mxGeometry x="0" y="170" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_USERS_r5" value="&lt;b&gt;remember_token&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(100)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Token sesi remember-me (hidden)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_USERS">
+          <mxGeometry x="0" y="204" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_USERS_r6" value="&lt;b&gt;role&lt;/b&gt; : &lt;span style='color:#334155'&gt;enum&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;super_admin | admin_kelurahan | user (+legacy)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_USERS">
+          <mxGeometry x="0" y="238" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_USERS_r7" value="&lt;b&gt;region_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ regions.id (set null, wajib utk admin_kelurahan)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_USERS">
+          <mxGeometry x="0" y="272" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_USERS_r8" value="&lt;b&gt;phone&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Nomor HP (nullable)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_USERS">
+          <mxGeometry x="0" y="306" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_USERS_r9" value="&lt;b&gt;is_verified&lt;/b&gt; : &lt;span style='color:#334155'&gt;boolean&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Default: false&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_USERS">
+          <mxGeometry x="0" y="340" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_USERS_r10" value="&lt;b&gt;created_at / updated_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Timestamps&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_USERS">
+          <mxGeometry x="0" y="374" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_NOTIFICATIONS" value="&lt;b&gt;NOTIFICATIONS (Notifikasi)&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#E0F2FE;strokeColor=#0284C7;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="60" y="1080" width="360" height="306" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_NOTIFICATIONS_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Surrogate key&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_NOTIFICATIONS">
+          <mxGeometry x="0" y="34" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_NOTIFICATIONS_r1" value="&lt;b&gt;user_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ users.id (onDelete cascade)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_NOTIFICATIONS">
+          <mxGeometry x="0" y="68" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_NOTIFICATIONS_r2" value="&lt;b&gt;title&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Judul notifikasi&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_NOTIFICATIONS">
+          <mxGeometry x="0" y="102" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_NOTIFICATIONS_r3" value="&lt;b&gt;message&lt;/b&gt; : &lt;span style='color:#334155'&gt;text&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Isi pesan notifikasi&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_NOTIFICATIONS">
+          <mxGeometry x="0" y="136" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_NOTIFICATIONS_r4" value="&lt;b&gt;type&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;info | success | error | warning | match | claim&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_NOTIFICATIONS">
+          <mxGeometry x="0" y="170" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_NOTIFICATIONS_r5" value="&lt;b&gt;link&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;URL tujuan (mis. /reports/1, nullable)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_NOTIFICATIONS">
+          <mxGeometry x="0" y="204" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_NOTIFICATIONS_r6" value="&lt;b&gt;is_read&lt;/b&gt; : &lt;span style='color:#334155'&gt;boolean&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Default: false (badge belum dibaca)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_NOTIFICATIONS">
+          <mxGeometry x="0" y="238" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_NOTIFICATIONS_r7" value="&lt;b&gt;created_at / updated_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Timestamps&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_NOTIFICATIONS">
+          <mxGeometry x="0" y="272" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS" value="&lt;b&gt;REPORTS (Laporan Hilang &amp;amp; Temuan)&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="580" y="110" width="440" height="1222" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Surrogate key&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="34" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r1" value="&lt;b&gt;user_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ users.id (pelapor, onDelete cascade)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="68" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r2" value="&lt;b&gt;region_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ regions.id (wilayah kejadian, set null)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="102" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r3" value="&lt;b&gt;type&lt;/b&gt; : &lt;span style='color:#334155'&gt;enum&lt;/span&gt; &lt;span style='color:#0369A1;font-weight:bold'&gt;[IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;lost | found (composite idx: type+status)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#E0F2FE;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="136" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r4" value="&lt;b&gt;item_name&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Nama barang (min 5 karakter)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="170" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r5" value="&lt;b&gt;category&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;13 kategori barang&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="204" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r6" value="&lt;b&gt;description&lt;/b&gt; : &lt;span style='color:#334155'&gt;text&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Kronologi / ciri umum (nullable)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="238" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r7" value="&lt;b&gt;secret_feature&lt;/b&gt; : &lt;span style='color:#334155'&gt;text&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Ciri rahasia non-elektronik [HIDDEN]&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="272" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r8" value="&lt;b&gt;color&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Warna barang (nullable)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="306" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r9" value="&lt;b&gt;location / location_detail&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Nama tempat &amp;amp; alamat detail&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="340" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r10" value="&lt;b&gt;date&lt;/b&gt; : &lt;span style='color:#334155'&gt;date&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Tanggal kejadian&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="374" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r11" value="&lt;b&gt;latitude / longitude&lt;/b&gt; : &lt;span style='color:#334155'&gt;decimal(10,7)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Koordinat GPS Sambikerep&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="408" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r12" value="&lt;i&gt;— Foto, Privasi &amp;amp; Deteksi PII (Tesseract + Haar) —&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;fillColor=#F1F5F9;strokeColor=#CBD5E1;fontFamily=Segoe UI;fontSize=9;fontColor=#475569;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="442" width="440" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r13" value="&lt;b&gt;photo&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Path foto publik (buram bila sensitif/PII)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="464" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r14" value="&lt;b&gt;photo_original&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Path foto ASLI di disk privat [HIDDEN]&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="498" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r15" value="&lt;b&gt;photo_blurred&lt;/b&gt; : &lt;span style='color:#334155'&gt;boolean&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Foto publik saat ini versi buram&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="532" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r16" value="&lt;b&gt;photo_sensitive&lt;/b&gt; : &lt;span style='color:#334155'&gt;boolean&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Hard-lock kategori sensitif (tak bisa unblur)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="566" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r17" value="&lt;b&gt;pii_detected&lt;/b&gt; : &lt;span style='color:#334155'&gt;boolean&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Hasil deteksi PII otomatis&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="600" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r18" value="&lt;b&gt;pii_status&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(20)&lt;/span&gt; &lt;span style='color:#0369A1;font-weight:bold'&gt;[IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;none | detected | cleared | forced&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#E0F2FE;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="634" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r19" value="&lt;b&gt;pii_reasons / pii_check_error&lt;/b&gt; : &lt;span style='color:#334155'&gt;json / varchar&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Alasan deteksi &amp;amp; log error [HIDDEN]&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="668" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r20" value="&lt;b&gt;pii_checked_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Waktu pemindaian PII terakhir&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="702" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r21" value="&lt;b&gt;privacy_override_by / _at&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint / ts&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ users.id (koreksi manual admin) [HIDDEN]&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="736" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r22" value="&lt;i&gt;— Verifikasi Nomor Seri / IMEI (Elektronik) —&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;fillColor=#F1F5F9;strokeColor=#CBD5E1;fontFamily=Segoe UI;fontSize=9;fontColor=#475569;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="770" width="440" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r23" value="&lt;b&gt;reported_imei&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(20)&lt;/span&gt; &lt;span style='color:#0369A1;font-weight:bold'&gt;[IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;IMEI 15-digit pelapor [HIDDEN]&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#E0F2FE;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="792" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r24" value="&lt;b&gt;imei_unreadable&lt;/b&gt; : &lt;span style='color:#334155'&gt;boolean&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Perangkat mati/terkunci [HIDDEN]&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="826" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r25" value="&lt;b&gt;serial_number&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(100)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;IMEI fisik dibaca admin di kantor [HIDDEN]&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="860" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r26" value="&lt;b&gt;imei_verified_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Waktu pencatatan IMEI oleh admin [HIDDEN]&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="894" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r27" value="&lt;i&gt;— Status, Penerimaan Kantor &amp;amp; Masa Klaim 30 Hari —&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;fillColor=#F1F5F9;strokeColor=#CBD5E1;fontFamily=Segoe UI;fontSize=9;fontColor=#475569;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="928" width="440" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r28" value="&lt;b&gt;status&lt;/b&gt; : &lt;span style='color:#334155'&gt;enum&lt;/span&gt; &lt;span style='color:#0369A1;font-weight:bold'&gt;[IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;pending|verified|matched|resolved|rejected|expired&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#E0F2FE;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="950" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r29" value="&lt;b&gt;rejection_reason&lt;/b&gt; : &lt;span style='color:#334155'&gt;text&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Alasan penolakan wajib [HIDDEN]&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="984" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r30" value="&lt;b&gt;received_at / received_by&lt;/b&gt; : &lt;span style='color:#334155'&gt;ts / bigint&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ users.id (penerimaan fisik di kelurahan)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="1018" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r31" value="&lt;b&gt;claim_deadline&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt; &lt;span style='color:#0369A1;font-weight:bold'&gt;[IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Batas akhir masa klaim 30 hari&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#E0F2FE;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="1052" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r32" value="&lt;b&gt;expired_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Waktu masuk status Kedaluwarsa&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="1086" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r33" value="&lt;b&gt;released_at / released_by&lt;/b&gt; : &lt;span style='color:#334155'&gt;ts / bigint&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ users.id (waktu &amp;amp; admin pelepas barang)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="1120" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r34" value="&lt;b&gt;resolution_type&lt;/b&gt; : &lt;span style='color:#334155'&gt;enum&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;claimed|return_to_issuer|hand_to_authority|donated|destroyed&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="1154" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_REPORTS_r35" value="&lt;b&gt;created_at / updated_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Timestamps&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_REPORTS">
+          <mxGeometry x="0" y="1188" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS" value="&lt;b&gt;CLAIMS (Klaim &amp;amp; Serah Terima)&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#FCE7F3;strokeColor=#DB2777;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="110" width="410" height="646" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Surrogate key&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="34" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r1" value="&lt;b&gt;report_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ reports.id (barang temuan, cascade)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="68" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r2" value="&lt;b&gt;lost_report_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ reports.id (laporan hilang pengklaim, set null)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="102" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r3" value="&lt;b&gt;claimant_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ users.id (pengklaim, cascade)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="136" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r4" value="&lt;b&gt;owner_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ users.id (penemu barang, cascade)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="170" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r5" value="&lt;b&gt;status&lt;/b&gt; : &lt;span style='color:#334155'&gt;enum&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;pending | approved | rejected (default pending)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="204" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r6" value="&lt;b&gt;is_redemption&lt;/b&gt; : &lt;span style='color:#334155'&gt;boolean&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;True jika klaim tebus barang kedaluwarsa&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="238" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r7" value="&lt;b&gt;redeemed_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Waktu pengajuan klaim tebus (nullable)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="272" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r8" value="&lt;b&gt;message&lt;/b&gt; : &lt;span style='color:#334155'&gt;text&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Pesan tambahan pengklaim&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="306" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r9" value="&lt;b&gt;claimant_proof&lt;/b&gt; : &lt;span style='color:#334155'&gt;text&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Jawaban ciri khusus rahasia&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="340" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r10" value="&lt;b&gt;claimant_serial&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(100)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;IMEI/nomor seri jawaban pengklaim&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="374" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r11" value="&lt;b&gt;admin_note&lt;/b&gt; : &lt;span style='color:#334155'&gt;text&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Catatan keputusan admin (wajib jika reject)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="408" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r12" value="&lt;b&gt;verified_at / verified_by&lt;/b&gt; : &lt;span style='color:#334155'&gt;ts / bigint&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ users.id (admin pemutus klaim)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="442" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r13" value="&lt;b&gt;handed_over_at / _by&lt;/b&gt; : &lt;span style='color:#334155'&gt;ts / bigint&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ users.id (admin pencatat serah terima)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="476" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r14" value="&lt;b&gt;receiver_name&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Nama pengambil barang saat serah terima&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="510" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r15" value="&lt;b&gt;receiver_id_type&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(30)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;KTP | KK | SIM | Kartu Pelajar | Lainnya&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="544" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r16" value="&lt;b&gt;handover_note&lt;/b&gt; : &lt;span style='color:#334155'&gt;text&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Catatan serah terima (nullable)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="578" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_CLAIMS_r17" value="&lt;b&gt;created_at / updated_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Timestamps&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_CLAIMS">
+          <mxGeometry x="0" y="612" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS" value="&lt;b&gt;REPORT_FOLLOWUPS (Berita Acara Pelepasan)&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="860" width="410" height="544" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Surrogate key&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="34" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r1" value="&lt;b&gt;report_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK,IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ reports.id (barang temuan, cascade)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="68" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r2" value="&lt;b&gt;action&lt;/b&gt; : &lt;span style='color:#334155'&gt;enum&lt;/span&gt; &lt;span style='color:#0369A1;font-weight:bold'&gt;[IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;return_to_issuer|hand_to_authority|donated|destroyed&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#E0F2FE;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="102" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r3" value="&lt;b&gt;document_no&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Nomor dokumen berita acara (nullable)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="136" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r4" value="&lt;b&gt;recipient_name&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Nama penerima (wajib kecuali destroyed)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="170" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r5" value="&lt;b&gt;recipient_org&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Instansi/lembaga penerima&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="204" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r6" value="&lt;b&gt;recipient_contact / _id_no&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Kontak &amp;amp; identitas penerima&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="238" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r7" value="&lt;b&gt;witness_name&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Saksi 1 (wajib)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="272" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r8" value="&lt;b&gt;witness_name_2&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Saksi 2 (wajib jika min_witnesses ≥ 2)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="306" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r9" value="&lt;b&gt;witness_phone&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;No. HP saksi (nullable)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="340" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r10" value="&lt;b&gt;note&lt;/b&gt; : &lt;span style='color:#334155'&gt;text&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Keterangan berita acara (min 10 karakter)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="374" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r11" value="&lt;b&gt;photo&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Foto bukti berita acara (public/followups/)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="408" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r12" value="&lt;b&gt;created_by&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ users.id (admin pencatat)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="442" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r13" value="&lt;b&gt;executed_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Waktu pelaksanaan tindak lanjut&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="476" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_FOLLOWUPS_r14" value="&lt;b&gt;created_at / updated_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Timestamps&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_FOLLOWUPS">
+          <mxGeometry x="0" y="510" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_MATCHES" value="&lt;b&gt;MATCH_RESULTS (Cache Skor AI)&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#EDE9FE;strokeColor=#7C3AED;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="580" y="1480" width="440" height="306" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_MATCHES_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Surrogate key&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_MATCHES">
+          <mxGeometry x="0" y="34" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_MATCHES_r1" value="&lt;b&gt;report_id_1&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ reports.id (id kecil, UNIQUE pair, cascade)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_MATCHES">
+          <mxGeometry x="0" y="68" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_MATCHES_r2" value="&lt;b&gt;report_id_2&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ reports.id (id besar, UNIQUE pair, cascade)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_MATCHES">
+          <mxGeometry x="0" y="102" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_MATCHES_r3" value="&lt;b&gt;photo_score&lt;/b&gt; : &lt;span style='color:#334155'&gt;decimal(5,2)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Skor CV/CNN Python 0–100 (default 0)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_MATCHES">
+          <mxGeometry x="0" y="136" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_MATCHES_r4" value="&lt;b&gt;text_score&lt;/b&gt; : &lt;span style='color:#334155'&gt;decimal(5,2)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Skor teks 0–100 (default 0)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_MATCHES">
+          <mxGeometry x="0" y="170" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_MATCHES_r5" value="&lt;b&gt;final_score&lt;/b&gt; : &lt;span style='color:#334155'&gt;decimal(5,2)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Skor gabungan 50% foto + 50% teks&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_MATCHES">
+          <mxGeometry x="0" y="204" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_MATCHES_r6" value="&lt;b&gt;label&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;sangat_mirip | mungkin_cocok | tidak_cocok&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_MATCHES">
+          <mxGeometry x="0" y="238" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_MATCHES_r7" value="&lt;b&gt;created_at / updated_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Timestamps&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tbl_MATCHES">
+          <mxGeometry x="0" y="272" width="440" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_1" value="parent_id (hierarki)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERzeroToOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#16A34A;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.2;exitDx=0;exitDy=0;entryX=0;entryY=0.45;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_REGIONS" target="tbl_REGIONS">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="25" y="195"/>
+              <mxPoint x="25" y="295"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_2" value="wilayah admin (region_id)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERzeroToOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_REGIONS" target="tbl_USERS">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_3" value="wilayah kejadian (region_id)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERzeroToOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#16A34A;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.08;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_REGIONS" target="tbl_REPORTS">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_4" value="menerima notifikasi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#0284C7;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#0284C7;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_USERS" target="tbl_NOTIFICATIONS">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_5" value="membuat laporan (user_id)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#EA580C;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#EA580C;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.28;exitDx=0;exitDy=0;entryX=0;entryY=0.16;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_USERS" target="tbl_REPORTS">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="495" y="704"/>
+              <mxPoint x="495" y="311"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_6" value="terima / lepas / override privasi&#10;(received_by, released_by, privacy_override_by)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERzeroToOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#64748B;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;exitX=1;exitY=0.72;exitDx=0;exitDy=0;entryX=0;entryY=0.78;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_USERS" target="tbl_REPORTS">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="530" y="884"/>
+              <mxPoint x="530" y="1090"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_7" value="diklaim (report_id = found)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#DB2777;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#DB2777;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.12;exitDx=0;exitDy=0;entryX=0;entryY=0.23;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_REPORTS" target="tbl_CLAIMS">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_8" value="dibuktikan oleh (lost_report_id)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERzeroToOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#BE185D;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#BE185D;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;exitX=1;exitY=0.22;exitDx=0;exitDy=0;entryX=0;entryY=0.42;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_REPORTS" target="tbl_CLAIMS">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_9" value="berita acara pelepasan (report_id)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#D97706;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.72;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_REPORTS" target="tbl_FOLLOWUPS">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_10" value="pasangan A &amp;amp; B (report_id_1, report_id_2)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#7C3AED;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_REPORTS" target="tbl_MATCHES">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_11" value="mengajukan / penemu / memutus / serah terima&#10;(claimant_id, owner_id, verified_by, handed_over_by)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;exitX=1;exitY=0.12;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_USERS" target="tbl_CLAIMS">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="455" y="639"/>
+              <mxPoint x="455" y="84"/>
+              <mxPoint x="1425" y="84"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_12" value="mencatat berita acara (created_by)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#D97706;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;exitX=1;exitY=0.88;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_USERS" target="tbl_FOLLOWUPS">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="475" y="949"/>
+              <mxPoint x="475" y="1830"/>
+              <mxPoint x="1425" y="1830"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend_box" value="&lt;b&gt;LEGENDA NOTASI ERD (CROW'S FOOT)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style='background:#DCFCE7;padding:1px 5px;color:#15803D'&gt;&lt;b&gt;[PK]&lt;/b&gt;&lt;/span&gt; Primary Key &amp;nbsp;&amp;nbsp;&lt;span style='background:#FEF9C3;padding:1px 5px;color:#A16207'&gt;&lt;b&gt;[FK]&lt;/b&gt;&lt;/span&gt; Foreign Key&lt;br&gt;&lt;span style='background:#F3E8FF;padding:1px 5px;color:#7E22CE'&gt;&lt;b&gt;[UK]&lt;/b&gt;&lt;/span&gt; Unique Key &amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;span style='background:#E0F2FE;padding:1px 5px;color:#0369A1'&gt;&lt;b&gt;[IDX]&lt;/b&gt;&lt;/span&gt; Index&lt;br&gt;&lt;br&gt;• &lt;b&gt;Garis Solid&lt;/b&gt;: Relasi bisnis utama&lt;br&gt;• &lt;b&gt;Garis Putus-putus&lt;/b&gt;: Relasi audit / opsional / multi-FK&lt;br&gt;• &lt;b&gt;||──o&amp;lt;&lt;/b&gt;: Satu wajib ke nol/banyak&lt;br&gt;• &lt;b&gt;|o──o&amp;lt;&lt;/b&gt;: Nol/satu ke nol/banyak&lt;br&gt;&lt;br&gt;&lt;b&gt;CATATAN KEAMANAN &amp;amp; SIKLUS HIDUP&lt;/b&gt;&lt;br&gt;• Kolom bertanda &lt;b&gt;[HIDDEN]&lt;/b&gt; disembunyikan via &lt;code&gt;$hidden&lt;/code&gt; di Model Eloquent.&lt;br&gt;• &lt;b&gt;Siklus Status Laporan&lt;/b&gt;:&lt;br&gt;&amp;nbsp;&amp;nbsp;&lt;code&gt;pending → verified → matched → resolved&lt;/code&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;&lt;code&gt;pending → rejected → pending&lt;/code&gt; (perbaikan)&lt;br&gt;&amp;nbsp;&amp;nbsp;&lt;code&gt;verified → expired → resolved&lt;/code&gt; (pelepasan / tebus)&lt;br&gt;• Pelepasan lewat &lt;code&gt;report_followups&lt;/code&gt; otomatis menghapus data sensitif (&lt;code&gt;photo_original&lt;/code&gt;, IMEI, &lt;code&gt;secret_feature&lt;/code&gt;).&lt;br&gt;• Lihat Tab 2 untuk tabel infrastruktur bawaan Laravel." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fontFamily=Segoe UI;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="1700" y="110" width="390" height="410" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="erd-full-infra" name="ERD Lengkap (+ Infrastruktur Laravel)">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1300" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title2" value="&lt;b&gt;ERD LENGKAP — TABEL DOMAIN &amp;amp; INFRASTRUKTUR LARAVEL (14 TABEL)&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:12px;color:#475569'&gt;Pemetaan tabel domain TemuBarang beserta 7 tabel infrastruktur bawaan Laravel 12 (sessions, cache, queue/jobs, password resets)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1600" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="grp_dom" value="TABEL DOMAIN TEMUBARANG (7 Tabel — Detail lengkap di Tab 1)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#F8FAFC;strokeColor=#3B82F6;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#1D4ED8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="820" height="1120" as="geometry"/>
+        </mxCell>
+        <mxCell id="grp_inf" value="TABEL INFRASTRUKTUR LARAVEL (7 Tabel Bawaan Framework)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="920" y="90" width="820" height="1120" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_REGIONS" value="&lt;b&gt;REGIONS&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="70" y="140" width="340" height="124" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_REGIONS_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Kecamatan Sambikerep &amp;amp; 4 Kelurahan&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_REGIONS">
+          <mxGeometry x="0" y="34" width="340" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_REGIONS_r1" value="&lt;b&gt;parent_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ regions.id&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_REGIONS">
+          <mxGeometry x="0" y="64" width="340" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_REGIONS_r2" value="&lt;b&gt;name, type, lat/lng, bounds_*&lt;/b&gt; : &lt;span style='color:#334155'&gt;cols&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Geolokasi &amp;amp; batas peta&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_REGIONS">
+          <mxGeometry x="0" y="94" width="340" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_USERS" value="&lt;b&gt;USERS&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="70" y="320" width="340" height="154" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_USERS_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Surrogate key&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_USERS">
+          <mxGeometry x="0" y="34" width="340" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_USERS_r1" value="&lt;b&gt;email&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar&lt;/span&gt; &lt;span style='color:#7E22CE;font-weight:bold'&gt;[UK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Khusus Gmail + verifikasi&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#F3E8FF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_USERS">
+          <mxGeometry x="0" y="64" width="340" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_USERS_r2" value="&lt;b&gt;region_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ regions.id&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_USERS">
+          <mxGeometry x="0" y="94" width="340" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_USERS_r3" value="&lt;b&gt;name, role, phone, email_verified_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;cols&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;super_admin | admin_kelurahan | user&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_USERS">
+          <mxGeometry x="0" y="124" width="340" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_NOTIF" value="&lt;b&gt;NOTIFICATIONS&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#E0F2FE;strokeColor=#0284C7;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="70" y="530" width="340" height="124" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_NOTIF_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Surrogate key&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_NOTIF">
+          <mxGeometry x="0" y="34" width="340" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_NOTIF_r1" value="&lt;b&gt;user_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ users.id&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_NOTIF">
+          <mxGeometry x="0" y="64" width="340" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_NOTIF_r2" value="&lt;b&gt;title, message, type, link, is_read&lt;/b&gt; : &lt;span style='color:#334155'&gt;cols&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Notifikasi in-app&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_NOTIF">
+          <mxGeometry x="0" y="94" width="340" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_REPORTS" value="&lt;b&gt;REPORTS&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="470" y="140" width="360" height="214" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_REPORTS_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Surrogate key&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_REPORTS">
+          <mxGeometry x="0" y="34" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_REPORTS_r1" value="&lt;b&gt;user_id / region_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ users.id, regions.id&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_REPORTS">
+          <mxGeometry x="0" y="64" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_REPORTS_r2" value="&lt;b&gt;type, status, item_name, category&lt;/b&gt; : &lt;span style='color:#334155'&gt;cols&lt;/span&gt; &lt;span style='color:#0369A1;font-weight:bold'&gt;[IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;lost/found + 6 status&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#E0F2FE;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_REPORTS">
+          <mxGeometry x="0" y="94" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_REPORTS_r3" value="&lt;b&gt;photo, photo_original, pii_*&lt;/b&gt; : &lt;span style='color:#334155'&gt;cols&lt;/span&gt; &lt;span style='color:#0369A1;font-weight:bold'&gt;[IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Privasi foto &amp;amp; OCR/Haar PII&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#E0F2FE;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_REPORTS">
+          <mxGeometry x="0" y="124" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_REPORTS_r4" value="&lt;b&gt;reported_imei, serial_number&lt;/b&gt; : &lt;span style='color:#334155'&gt;cols&lt;/span&gt; &lt;span style='color:#0369A1;font-weight:bold'&gt;[IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Verifikasi IMEI 3-arah&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#E0F2FE;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_REPORTS">
+          <mxGeometry x="0" y="154" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_REPORTS_r5" value="&lt;b&gt;claim_deadline, expired_at, released_*&lt;/b&gt; : &lt;span style='color:#334155'&gt;cols&lt;/span&gt; &lt;span style='color:#0369A1;font-weight:bold'&gt;[IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Masa klaim 30 hari &amp;amp; pelepasan&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#E0F2FE;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_REPORTS">
+          <mxGeometry x="0" y="184" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_CLAIMS" value="&lt;b&gt;CLAIMS&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#FCE7F3;strokeColor=#DB2777;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="470" y="440" width="360" height="154" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_CLAIMS_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Surrogate key&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_CLAIMS">
+          <mxGeometry x="0" y="34" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_CLAIMS_r1" value="&lt;b&gt;report_id / lost_report_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ reports.id (found &amp;amp; lost)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_CLAIMS">
+          <mxGeometry x="0" y="64" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_CLAIMS_r2" value="&lt;b&gt;claimant_id / owner_id / verified_by&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ users.id&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_CLAIMS">
+          <mxGeometry x="0" y="94" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_CLAIMS_r3" value="&lt;b&gt;status, is_redemption, handed_over_*&lt;/b&gt; : &lt;span style='color:#334155'&gt;cols&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Klaim, tebus &amp;amp; serah terima&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_CLAIMS">
+          <mxGeometry x="0" y="124" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_FOLLOWUPS" value="&lt;b&gt;REPORT_FOLLOWUPS&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="470" y="670" width="360" height="124" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_FOLLOWUPS_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Surrogate key&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_FOLLOWUPS">
+          <mxGeometry x="0" y="34" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_FOLLOWUPS_r1" value="&lt;b&gt;report_id / created_by&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ reports.id, users.id&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_FOLLOWUPS">
+          <mxGeometry x="0" y="64" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_FOLLOWUPS_r2" value="&lt;b&gt;action, document_no, recipient_*, witness_*&lt;/b&gt; : &lt;span style='color:#334155'&gt;cols&lt;/span&gt; &lt;span style='color:#0369A1;font-weight:bold'&gt;[IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Berita acara pelepasan&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#E0F2FE;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_FOLLOWUPS">
+          <mxGeometry x="0" y="94" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_MATCHES" value="&lt;b&gt;MATCH_RESULTS&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#EDE9FE;strokeColor=#7C3AED;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="470" y="870" width="360" height="124" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_MATCHES_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Surrogate key&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_MATCHES">
+          <mxGeometry x="0" y="34" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_MATCHES_r1" value="&lt;b&gt;report_id_1 / report_id_2&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ reports.id (UNIQUE pair)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_MATCHES">
+          <mxGeometry x="0" y="64" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_MATCHES_r2" value="&lt;b&gt;photo_score, text_score, final_score&lt;/b&gt; : &lt;span style='color:#334155'&gt;decimal&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Cache skor pencocokan AI&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="d_MATCHES">
+          <mxGeometry x="0" y="94" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_SESSIONS" value="&lt;b&gt;SESSIONS&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#E2E8F0;strokeColor=#475569;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="950" y="140" width="360" height="214" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_SESSIONS_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Session ID&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_SESSIONS">
+          <mxGeometry x="0" y="34" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_SESSIONS_r1" value="&lt;b&gt;user_id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#A16207;font-weight:bold'&gt;[FK,IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;→ users.id (nullable)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FEF9C3;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_SESSIONS">
+          <mxGeometry x="0" y="64" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_SESSIONS_r2" value="&lt;b&gt;ip_address&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(45)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Alamat IP klien&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_SESSIONS">
+          <mxGeometry x="0" y="94" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_SESSIONS_r3" value="&lt;b&gt;user_agent&lt;/b&gt; : &lt;span style='color:#334155'&gt;text&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;User agent browser&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_SESSIONS">
+          <mxGeometry x="0" y="124" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_SESSIONS_r4" value="&lt;b&gt;payload&lt;/b&gt; : &lt;span style='color:#334155'&gt;longtext&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Data sesi terenkripsi&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_SESSIONS">
+          <mxGeometry x="0" y="154" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_SESSIONS_r5" value="&lt;b&gt;last_activity&lt;/b&gt; : &lt;span style='color:#334155'&gt;int&lt;/span&gt; &lt;span style='color:#0369A1;font-weight:bold'&gt;[IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Epoch aktivitas terakhir&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#E0F2FE;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_SESSIONS">
+          <mxGeometry x="0" y="184" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_PWRESET" value="&lt;b&gt;PASSWORD_RESET_TOKENS&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#E2E8F0;strokeColor=#475569;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1350" y="140" width="360" height="124" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_PWRESET_r0" value="&lt;b&gt;email&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Email pengguna (merujuk users.email)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_PWRESET">
+          <mxGeometry x="0" y="34" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_PWRESET_r1" value="&lt;b&gt;token&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Token reset password&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_PWRESET">
+          <mxGeometry x="0" y="64" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_PWRESET_r2" value="&lt;b&gt;created_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Waktu pembuatan token&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_PWRESET">
+          <mxGeometry x="0" y="94" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_CACHE" value="&lt;b&gt;CACHE&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#E2E8F0;strokeColor=#475569;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="950" y="420" width="360" height="124" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_CACHE_r0" value="&lt;b&gt;key&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Kunci cache&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_CACHE">
+          <mxGeometry x="0" y="34" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_CACHE_r1" value="&lt;b&gt;value&lt;/b&gt; : &lt;span style='color:#334155'&gt;mediumtext&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Nilai cache ter-serialisasi&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_CACHE">
+          <mxGeometry x="0" y="64" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_CACHE_r2" value="&lt;b&gt;expiration&lt;/b&gt; : &lt;span style='color:#334155'&gt;int&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Epoch kedaluwarsa&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_CACHE">
+          <mxGeometry x="0" y="94" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_CACHELOCKS" value="&lt;b&gt;CACHE_LOCKS&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#E2E8F0;strokeColor=#475569;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1350" y="420" width="360" height="124" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_CACHELOCKS_r0" value="&lt;b&gt;key&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Kunci atomic lock&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_CACHELOCKS">
+          <mxGeometry x="0" y="34" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_CACHELOCKS_r1" value="&lt;b&gt;owner&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Pemilik lock&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_CACHELOCKS">
+          <mxGeometry x="0" y="64" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_CACHELOCKS_r2" value="&lt;b&gt;expiration&lt;/b&gt; : &lt;span style='color:#334155'&gt;int&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Epoch kedaluwarsa lock&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_CACHELOCKS">
+          <mxGeometry x="0" y="94" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_JOBS" value="&lt;b&gt;JOBS&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#E2E8F0;strokeColor=#475569;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="950" y="620" width="360" height="184" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_JOBS_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;ID antrean job&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_JOBS">
+          <mxGeometry x="0" y="34" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_JOBS_r1" value="&lt;b&gt;queue&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt; &lt;span style='color:#0369A1;font-weight:bold'&gt;[IDX]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Nama antrean&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#E0F2FE;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_JOBS">
+          <mxGeometry x="0" y="64" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_JOBS_r2" value="&lt;b&gt;payload&lt;/b&gt; : &lt;span style='color:#334155'&gt;longtext&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Payload job&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_JOBS">
+          <mxGeometry x="0" y="94" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_JOBS_r3" value="&lt;b&gt;attempts&lt;/b&gt; : &lt;span style='color:#334155'&gt;tinyint unsigned&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Jumlah percobaan&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_JOBS">
+          <mxGeometry x="0" y="124" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_JOBS_r4" value="&lt;b&gt;reserved_at / available_at / created_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;int&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Timestamp antrean&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_JOBS">
+          <mxGeometry x="0" y="154" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_FAILED" value="&lt;b&gt;FAILED_JOBS&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#E2E8F0;strokeColor=#475569;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1350" y="620" width="360" height="184" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_FAILED_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;bigint unsigned&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;ID job gagal&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_FAILED">
+          <mxGeometry x="0" y="34" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_FAILED_r1" value="&lt;b&gt;uuid&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt; &lt;span style='color:#7E22CE;font-weight:bold'&gt;[UK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;UUID unik job&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#F3E8FF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_FAILED">
+          <mxGeometry x="0" y="64" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_FAILED_r2" value="&lt;b&gt;connection / queue&lt;/b&gt; : &lt;span style='color:#334155'&gt;text&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Koneksi &amp;amp; nama antrean&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_FAILED">
+          <mxGeometry x="0" y="94" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_FAILED_r3" value="&lt;b&gt;payload / exception&lt;/b&gt; : &lt;span style='color:#334155'&gt;longtext&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Data job &amp;amp; stack trace&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_FAILED">
+          <mxGeometry x="0" y="124" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_FAILED_r4" value="&lt;b&gt;failed_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;timestamp&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Waktu kegagalan&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_FAILED">
+          <mxGeometry x="0" y="154" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_BATCHES" value="&lt;b&gt;JOB_BATCHES&lt;/b&gt;" style="swimlane;html=1;startSize=34;horizontal=1;rounded=1;arcSize=4;fillColor=#E2E8F0;strokeColor=#475569;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="950" y="880" width="760" height="184" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_BATCHES_r0" value="&lt;b&gt;id&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt; &lt;span style='color:#15803D;font-weight:bold'&gt;[PK]&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;ID batch&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#DCFCE7;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_BATCHES">
+          <mxGeometry x="0" y="34" width="760" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_BATCHES_r1" value="&lt;b&gt;name&lt;/b&gt; : &lt;span style='color:#334155'&gt;varchar(255)&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Nama batch&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_BATCHES">
+          <mxGeometry x="0" y="64" width="760" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_BATCHES_r2" value="&lt;b&gt;total_jobs / pending_jobs / failed_jobs&lt;/b&gt; : &lt;span style='color:#334155'&gt;int&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Statistik eksekusi batch&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_BATCHES">
+          <mxGeometry x="0" y="94" width="760" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_BATCHES_r3" value="&lt;b&gt;failed_job_ids / options&lt;/b&gt; : &lt;span style='color:#334155'&gt;longtext / mediumtext&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Daftar job gagal &amp;amp; opsi&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_BATCHES">
+          <mxGeometry x="0" y="124" width="760" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_BATCHES_r4" value="&lt;b&gt;cancelled_at / created_at / finished_at&lt;/b&gt; : &lt;span style='color:#334155'&gt;int&lt;/span&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#64748B'&gt;Timestamp siklus batch&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#FFFFFF;strokeColor=#E2E8F0;fontFamily=Segoe UI;fontSize=11;whiteSpace=wrap;" vertex="1" parent="i_BATCHES">
+          <mxGeometry x="0" y="154" width="760" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERzeroToOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#16A34A;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d_REGIONS" target="d_USERS">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERzeroToOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#16A34A;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="d_REGIONS" target="d_REPORTS">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#0284C7;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#0284C7;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d_USERS" target="d_NOTIF">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#EA580C;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#EA580C;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.65;entryDx=0;entryDy=0;" edge="1" parent="1" source="d_USERS" target="d_REPORTS">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#DB2777;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#DB2777;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d_REPORTS" target="d_CLAIMS">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#D97706;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.7;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="d_REPORTS" target="d_FOLLOWUPS">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="845" y="290"/>
+              <mxPoint x="845" y="730"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#7C3AED;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.9;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="d_REPORTS" target="d_MATCHES">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="445" y="330"/>
+              <mxPoint x="445" y="930"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_8" value="sesi aktif (user_id)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;startArrow=ERzeroToOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeColor=#475569;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=10;fontColor=#475569;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;exitX=1;exitY=0.6;exitDx=0;exitDy=0;entryX=0;entryY=0.35;entryDx=0;entryDy=0;" edge="1" parent="1" source="d_USERS" target="i_SESSIONS">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="430" y="410"/>
+              <mxPoint x="430" y="1140"/>
+              <mxPoint x="890" y="1140"/>
+              <mxPoint x="890" y="215"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
