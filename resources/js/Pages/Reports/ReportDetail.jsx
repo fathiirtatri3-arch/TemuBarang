@@ -1,5 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Link, usePage, useForm, router } from '@inertiajs/react';
+import { Head, Link, usePage, useForm, router } from '@inertiajs/react';
 import { useState } from 'react';
 import PetaSambikerepView from '@/Components/GoogleMapView';
 import { isValidImei, imeiErrorMessage, formatImei } from '@/services/imei';
@@ -213,15 +213,17 @@ export default function ReportDetail() {
 
     const isLost = report.type === 'lost';
     const statusConfig = {
-        pending: { label: 'Sedang Dicari', bg: 'bg-red-100', text: 'text-red-700', dot: 'bg-red-500' },
-        verified: { label: 'Terverifikasi', bg: 'bg-blue-100', text: 'text-blue-700', dot: 'bg-blue-500' },
-        resolved: { label: 'Selesai', bg: 'bg-green-100', text: 'text-green-700', dot: 'bg-green-500' },
-        matched: { label: 'Serah Terima', bg: 'bg-purple-100', text: 'text-purple-700', dot: 'bg-purple-500' },
-        rejected: { label: 'Ditolak', bg: 'bg-red-100', text: 'text-red-700', dot: 'bg-red-500' },
-    }[report.status] || { label: report.status, bg: 'bg-gray-100', text: 'text-gray-700', dot: 'bg-gray-400' };
+        pending: { label: 'Menunggu Verifikasi', bg: 'bg-amber-100', text: 'text-amber-800', dot: 'bg-amber-500' },
+        verified: { label: 'Terverifikasi', bg: 'bg-blue-100', text: 'text-blue-800', dot: 'bg-blue-600' },
+        resolved: { label: 'Selesai', bg: 'bg-emerald-100', text: 'text-emerald-800', dot: 'bg-emerald-600' },
+        matched: { label: 'Serah Terima', bg: 'bg-indigo-100', text: 'text-indigo-800', dot: 'bg-indigo-600' },
+        expired: { label: 'Kedaluwarsa', bg: 'bg-amber-100', text: 'text-amber-800', dot: 'bg-amber-600' },
+        rejected: { label: 'Ditolak', bg: 'bg-rose-100', text: 'text-rose-800', dot: 'bg-rose-600' },
+    }[report.status] || { label: report.status, bg: 'bg-slate-100', text: 'text-slate-700', dot: 'bg-slate-400' };
 
     return (
         <AuthenticatedLayout>
+            <Head title={report?.item_name || 'Detail Laporan'} />
             {/* Toast */}
             {toast.show && (
                 <div className="fixed top-5 right-5 z-50" style={{ animation: 'slideIn 0.3s ease-out' }}>
@@ -303,33 +305,33 @@ export default function ReportDetail() {
                 </div>
             )}
 
-            <div className="min-h-screen bg-[#f8f9ff]">
-                <div className="max-w-6xl mx-auto px-4 md:px-6 py-6">
+            <div className="min-h-screen bg-[#FAF9F7]">
+                <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10">
 
-                    {/* Breadcrumb + Header */}
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    {/* Breadcrumb + Editorial Header */}
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-neutral-200 mb-8">
                         <div>
-                            <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-1.5">
-                                <Link href="/reports" className="hover:text-[#185FA5] transition">Laporan</Link>
+                            <nav className="flex items-center gap-1.5 text-xs text-neutral-500 mb-2">
+                                <Link href="/reports" className="hover:text-neutral-950 transition">Laporan</Link>
                                 <span>/</span>
                                 <span>{isLost ? 'Barang Hilang' : 'Barang Temuan'}</span>
                                 <span>/</span>
-                                <span className="text-[#185FA5] font-semibold">#{report.id}</span>
+                                <span className="text-neutral-950 font-semibold tabular-nums">#{report.id}</span>
                             </nav>
-                            <h1 className="text-2xl font-black text-gray-900">Detail Laporan</h1>
+                            <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">Detail Laporan</h1>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2.5">
                             {/* Status badge */}
-                            <span className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${statusConfig.bg} ${statusConfig.text}`}>
-                                <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot} animate-pulse`}></span>
+                            <span className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold ${statusConfig.bg} ${statusConfig.text}`}>
+                                <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot}`}></span>
                                 {statusConfig.label}
                             </span>
                             {/* Share */}
                             <button
                                 onClick={() => { navigator.clipboard.writeText(window.location.href); showToast('Link disalin!', 'success'); }}
-                                className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-50 transition"
+                                className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white border border-neutral-300 rounded-full text-xs font-medium text-neutral-700 hover:bg-neutral-50 transition"
                             >
-                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
+                                <span className="material-symbols-outlined text-[15px]">share</span>
                                 Bagikan
                             </button>
                         </div>

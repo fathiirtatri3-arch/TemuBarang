@@ -1,5 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Link, usePage, router } from '@inertiajs/react';
+import { Head, Link, usePage, router } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 
 export default function AdminDashboard() {
@@ -314,6 +314,7 @@ export default function AdminDashboard() {
 
     return (
         <AuthenticatedLayout>
+            <Head title="Verifikasi Laporan" />
             {/* Toast Notification */}
             {toast.show && (
                 <div className="fixed top-5 right-5 z-50 animate-slideIn">
@@ -390,75 +391,49 @@ export default function AdminDashboard() {
                 </div>
             )}
             
-            <div className="min-h-screen bg-[#F8FAFC]">
-                <div className="max-w-7xl mx-auto px-4 md:px-6 py-6">
+            <div className="min-h-screen bg-[#FAF9F7]">
+                <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10">
                     
-                    {/* Header */}
-                    <div className="mb-6">
-                        <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Verifikasi Laporan</h2>
-                        <p className="text-gray-500 text-sm">
+                    {/* Editorial Header */}
+                    <div className="pb-6 border-b border-neutral-200 mb-8">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                            Administrasi Kelurahan
+                        </p>
+                        <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">
+                            Verifikasi Laporan
+                        </h1>
+                        <p className="text-neutral-500 text-sm mt-1">
                             {regionName
-                                ? `Kelola dan verifikasi laporan di wilayah Kelurahan ${regionName}.`
+                                ? `Kelola dan verifikasi laporan di wilayah ${regionName}.`
                                 : 'Kelola dan verifikasi laporan barang di seluruh Kecamatan Sambikerep.'}
                         </p>
                     </div>
                     
-                    {/* Stats Grid - 6 Cards */}
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
-                        <div className="bg-white p-4 rounded-xl border border-gray-200 hover:shadow-md transition-shadow">
-                            <div className="flex justify-between items-start mb-2">
-                                <div className="p-2 bg-[#185FA5]/10 text-[#185FA5] rounded-lg">
-                                    <span className="material-symbols-outlined text-sm">inventory_2</span>
-                                </div>
-                                <span className="text-[10px] text-green-600 font-semibold">+12%</span>
-                            </div>
-                            <p className="text-xs text-gray-500">Total Laporan</p>
-                            <h3 className="text-xl font-bold text-gray-900">{stats.total}</h3>
+                    {/* Segmented Hairline KPI Bar */}
+                    <div className="bg-white border border-neutral-200 rounded-xl grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y lg:divide-y-0 sm:divide-x divide-neutral-200 overflow-hidden mb-8">
+                        <div className="p-5">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Total Laporan</p>
+                            <h3 className="mt-1.5 text-3xl font-semibold text-neutral-950 tabular-nums tracking-tight">{stats.total}</h3>
                         </div>
-                        <div className="bg-white p-4 rounded-xl border border-gray-200 hover:shadow-md transition-shadow">
-                            <div className="flex justify-between items-start mb-2">
-                                <div className="p-2 bg-yellow-100 text-yellow-700 rounded-lg">
-                                    <span className="material-symbols-outlined text-sm">pending_actions</span>
-                                </div>
-                            </div>
-                            <p className="text-xs text-gray-500">Menunggu</p>
-                            <h3 className="text-xl font-bold text-gray-900">{stats.pending}</h3>
+                        <div className="p-5">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Menunggu</p>
+                            <h3 className="mt-1.5 text-3xl font-semibold text-amber-700 tabular-nums tracking-tight">{stats.pending}</h3>
                         </div>
-                        <div className="bg-white p-4 rounded-xl border border-gray-200 hover:shadow-md transition-shadow">
-                            <div className="flex justify-between items-start mb-2">
-                                <div className="p-2 bg-green-100 text-green-700 rounded-lg">
-                                    <span className="material-symbols-outlined text-sm">verified</span>
-                                </div>
-                            </div>
-                            <p className="text-xs text-gray-500">Terverifikasi</p>
-                            <h3 className="text-xl font-bold text-gray-900">{stats.verified}</h3>
+                        <div className="p-5">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Terverifikasi</p>
+                            <h3 className="mt-1.5 text-3xl font-semibold text-neutral-950 tabular-nums tracking-tight">{stats.verified}</h3>
                         </div>
-                        <div className="bg-white p-4 rounded-xl border border-gray-200 hover:shadow-md transition-shadow">
-                            <div className="flex justify-between items-start mb-2">
-                                <div className="p-2 bg-blue-100 text-blue-700 rounded-lg">
-                                    <span className="material-symbols-outlined text-sm">task_alt</span>
-                                </div>
-                            </div>
-                            <p className="text-xs text-gray-500">Selesai</p>
-                            <h3 className="text-xl font-bold text-gray-900">{stats.resolved}</h3>
+                        <div className="p-5">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Selesai</p>
+                            <h3 className="mt-1.5 text-3xl font-semibold text-emerald-700 tabular-nums tracking-tight">{stats.resolved}</h3>
                         </div>
-                        <div className="bg-white p-4 rounded-xl border border-gray-200 hover:shadow-md transition-shadow">
-                            <div className="flex justify-between items-start mb-2">
-                                <div className="p-2 bg-red-100 text-red-700 rounded-lg">
-                                    <span className="material-symbols-outlined text-sm">search_off</span>
-                                </div>
-                            </div>
-                            <p className="text-xs text-gray-500">Hilang</p>
-                            <h3 className="text-xl font-bold text-gray-900">{stats.lost}</h3>
+                        <div className="p-5">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Hilang</p>
+                            <h3 className="mt-1.5 text-3xl font-semibold text-rose-700 tabular-nums tracking-tight">{stats.lost}</h3>
                         </div>
-                        <div className="bg-white p-4 rounded-xl border border-gray-200 hover:shadow-md transition-shadow">
-                            <div className="flex justify-between items-start mb-2">
-                                <div className="p-2 bg-teal-100 text-teal-700 rounded-lg">
-                                    <span className="material-symbols-outlined text-sm">category</span>
-                                </div>
-                            </div>
-                            <p className="text-xs text-gray-500">Ditemukan</p>
-                            <h3 className="text-xl font-bold text-gray-900">{stats.found}</h3>
+                        <div className="p-5">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Ditemukan</p>
+                            <h3 className="mt-1.5 text-3xl font-semibold text-neutral-950 tabular-nums tracking-tight">{stats.found}</h3>
                         </div>
                     </div>
                     
@@ -544,7 +519,7 @@ export default function AdminDashboard() {
                                         onChange={(e) => setRegionFilter(e.target.value)}
                                         className="w-full appearance-none px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#185FA5] text-sm bg-white"
                                     >
-                                        <option value="all">🗺️ Semua Kelurahan</option>
+                                        <option value="all">Semua Kelurahan</option>
                                         {regions.map(region => (
                                             <option key={region.id} value={region.id}>{region.name}</option>
                                         ))}
@@ -558,13 +533,13 @@ export default function AdminDashboard() {
                                     onChange={(e) => setStatusFilter(e.target.value)}
                                     className="w-full appearance-none px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#185FA5] text-sm bg-white"
                                 >
-                                    <option value="all">📊 Semua Status</option>
-                                    <option value="pending">⏳ Menunggu</option>
-                                    <option value="verified">✅ Terverifikasi</option>
-                                    <option value="resolved">🎉 Selesai</option>
-                                    <option value="matched">🤝 Serah Terima</option>
-                                    <option value="expired">⏳ Kedaluwarsa</option>
-                                    <option value="rejected">🚫 Ditolak</option>
+                                    <option value="all">Semua Status</option>
+                                    <option value="pending">Menunggu</option>
+                                    <option value="verified">Terverifikasi</option>
+                                    <option value="resolved">Selesai</option>
+                                    <option value="matched">Serah Terima</option>
+                                    <option value="expired">Kedaluwarsa</option>
+                                    <option value="rejected">Ditolak</option>
                                 </select>
                                 <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-sm">expand_more</span>
                             </div>
@@ -574,9 +549,9 @@ export default function AdminDashboard() {
                                     onChange={(e) => setTypeFilter(e.target.value)}
                                     className="w-full appearance-none px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#185FA5] text-sm bg-white"
                                 >
-                                    <option value="all">📌 Semua Tipe</option>
-                                    <option value="lost">🔴 Hilang</option>
-                                    <option value="found">🟢 Ditemukan</option>
+                                    <option value="all">Semua Tipe</option>
+                                    <option value="lost">Barang Hilang</option>
+                                    <option value="found">Barang Temuan</option>
                                 </select>
                                 <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-sm">expand_more</span>
                             </div>

@@ -1,4 +1,4 @@
-import { usePage, Link } from '@inertiajs/react';
+import { Head, usePage, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function UserDetail() {
@@ -67,55 +67,46 @@ export default function UserDetail() {
     
     return (
         <AuthenticatedLayout>
-            <div className="min-h-screen bg-[#F8FAFC]">
-                <div className="max-w-7xl mx-auto px-4 md:px-6 py-6">
+            <Head title={user?.name ? `Detail Pengguna — ${user.name}` : 'Detail Pengguna'} />
+            <div className="min-h-screen bg-[#FAF9F7]">
+                <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10">
                     
                     {/* Back Button */}
                     <Link 
                         href="/admin/users" 
-                        className="inline-flex items-center gap-2 text-gray-500 hover:text-[#185FA5] transition mb-4 text-sm font-medium group"
+                        className="inline-flex items-center gap-1.5 text-neutral-500 hover:text-neutral-950 transition mb-5 text-xs font-medium"
                     >
-                        <span className="material-symbols-outlined text-sm group-hover:-translate-x-1 transition-transform">arrow_back</span>
-                        Kembali ke Manajemen User
+                        <span>←</span>
+                        <span>Kembali ke Kelola Pengguna</span>
                     </Link>
                     
-                    {/* Hero Profile Section */}
-                    <section className="relative bg-[#185FA5] rounded-3xl overflow-hidden p-8 flex flex-col md:flex-row items-center gap-8 text-white shadow-lg">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-20 -mt-20"></div>
-                        <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/20 rounded-full blur-2xl -ml-10 -mb-10"></div>
-                        
-                        <div className="relative z-10 group flex-shrink-0">
-                            <div className="w-32 h-32 rounded-3xl border-4 border-white/20 overflow-hidden shadow-2xl transition-transform group-hover:scale-105 duration-500 bg-white/20 flex items-center justify-center">
-                                {user.avatar ? (
-                                    <img 
-                                        src={`/storage/${user.avatar}`} 
-                                        alt={user.name}
-                                        className="w-full h-full object-cover"
-                                    />
-                                ) : (
-                                    <span className="text-5xl font-bold text-white">
-                                        {user.name?.charAt(0)?.toUpperCase() || '?'}
-                                    </span>
-                                )}
-                            </div>
+                    {/* Editorial Profile Header — Zero Blur Orbs */}
+                    <section className="pb-8 border-b border-neutral-200 flex flex-col md:flex-row md:items-center gap-6">
+                        <div className="w-20 h-20 rounded-full bg-neutral-950 text-white overflow-hidden shrink-0 flex items-center justify-center">
+                            {user.avatar ? (
+                                <img 
+                                    src={`/storage/${user.avatar}`} 
+                                    alt={user.name}
+                                    className="w-full h-full object-cover"
+                                />
+                            ) : (
+                                <span className="text-3xl font-semibold text-white">
+                                    {user.name?.charAt(0)?.toUpperCase() || '?'}
+                                </span>
+                            )}
                         </div>
                         
-                        <div className="relative z-10 text-center md:text-left space-y-2 flex-1">
-                            <h2 className="text-3xl md:text-4xl font-extrabold text-white">{user.name}</h2>
-                            <div className="flex flex-wrap justify-center md:justify-start gap-3 items-center">
-                                <span className={`px-4 py-1.5 bg-white/20 backdrop-blur-md rounded-full text-sm font-semibold border border-white/10 ${roleBadge.bg}`}>
+                        <div className="space-y-1.5 flex-1">
+                            <div className="flex flex-wrap items-center gap-3">
+                                <h2 className="text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">{user.name}</h2>
+                                <span className="px-3 py-0.5 rounded-full text-xs font-semibold bg-neutral-200/80 text-neutral-800">
                                     {roleBadge.label}
                                 </span>
-                                <span className="px-4 py-1.5 bg-white/20 backdrop-blur-md rounded-full text-sm font-semibold border border-white/10 flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-sm">mail</span>
-                                    {user.email}
-                                </span>
-                                <span className="px-4 py-1.5 bg-white/20 backdrop-blur-md rounded-full text-sm font-semibold border border-white/10 flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-sm">calendar_today</span>
-                                    Bergabung: {formatDate(user.created_at)}
-                                </span>
                             </div>
-                            <p className="text-sm opacity-80 pt-2 max-w-lg">
+                            <p className="text-sm text-neutral-600">
+                                {user.email} · Bergabung {formatDate(user.created_at)}
+                            </p>
+                            <p className="text-xs text-neutral-500 max-w-xl">
                                 {user.role === 'super_admin' 
                                     ? 'Super Admin yang mengelola seluruh sistem TemuBarang Kecamatan Sambikerep.' 
                                     : user.role === 'admin_kelurahan' 
@@ -141,8 +132,7 @@ export default function UserDetail() {
                                 
                                 {recentReports?.length === 0 ? (
                                     <div className="p-12 text-center">
-                                        <div className="text-5xl mb-3">📭</div>
-                                        <p className="text-gray-500 text-sm">Belum ada laporan dari user ini</p>
+                                        <p className="text-neutral-500 text-sm">Belum ada laporan dari pengguna ini.</p>
                                     </div>
                                 ) : (
                                     <div className="divide-y divide-gray-100">

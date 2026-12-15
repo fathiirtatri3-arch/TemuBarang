@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useForm, Link, router } from '@inertiajs/react';
+import { Head, useForm, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import PetaSambikerep from '@/Components/GoogleMap';
 import { isValidImei, imeiErrorMessage, formatImei } from '@/services/imei';
@@ -233,6 +233,7 @@ export default function CreateReport() {
     
     return (
         <AuthenticatedLayout>
+            <Head title="Buat Laporan" />
             {/* Toast Notification */}
             {toast.show && (
                 <div className="fixed top-5 right-5 z-50 animate-slideIn">
@@ -280,7 +281,7 @@ export default function CreateReport() {
                             <button
                                 onClick={confirmSubmit}
                                 disabled={processing}
-                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+                                className="px-5 py-2 bg-neutral-950 text-white rounded-full text-sm font-semibold hover:bg-neutral-800 transition disabled:opacity-50"
                             >
                                 {processing ? 'Menyimpan...' : 'Ya, Kirim Laporan'}
                             </button>
@@ -289,22 +290,23 @@ export default function CreateReport() {
                 </div>
             )}
             
-            <div className="min-h-screen bg-[#F8FAFC]">
-                <div className="max-w-6xl mx-auto px-4 py-6 relative">
-                    {/* Page Header */}
-                    <header className="mb-6">
-                        <div className="flex items-center gap-4 text-gray-500 mb-3">
-                            <Link href="/reports" className="group hover:text-[#185FA5] transition-colors flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-full flex items-center justify-center bg-gray-100 group-hover:bg-[#185FA5] group-hover:text-white transition-all duration-300">
-                                    <span className="material-symbols-outlined text-sm">arrow_back</span>
-                                </div>
-                                <span className="text-xs font-bold uppercase tracking-wider">Kembali ke Daftar</span>
+            <div className="min-h-screen bg-[#FAF9F7]">
+                <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10 relative">
+                    {/* Editorial Page Header */}
+                    <header className="mb-8 pb-6 border-b border-neutral-200">
+                        <div className="mb-3">
+                            <Link href="/reports" className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-950 transition-colors">
+                                <span>←</span>
+                                <span>Kembali ke Daftar Laporan</span>
                             </Link>
                         </div>
                         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                             <div>
-                                <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Buat Laporan Baru</h2>
-                                <p className="text-gray-500 text-sm mt-1">Lengkapi data untuk mempercepat proses pemulihan barang.</p>
+                                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                                    Formulir Pelaporan
+                                </p>
+                                <h2 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">Buat Laporan Baru</h2>
+                                <p className="text-neutral-500 text-sm mt-1">Lengkapi data barang, foto, dan titik peta untuk mempercepat proses pencocokan.</p>
                             </div>
                         </div>
                     </header>
@@ -460,7 +462,7 @@ export default function CreateReport() {
                                                 className={`w-full pl-12 pr-5 py-4 rounded-2xl border ${
                                                     (errors.location || liveErrors.location) ? 'border-red-500' : 'border-gray-200'
                                                 } bg-white outline-none focus:ring-4 focus:ring-blue-500 transition-all duration-300`}
-                                                placeholder={data.type === 'lost' ? "Contoh: Jl. Raya Jelidro, Taman" : "Contoh: Jl. Raya Jelidro, Taman"}
+                                                placeholder="Contoh: Jl. Raya Jelidro, depan pasar"
                                                 required
                                             />
                                         </div>
@@ -493,15 +495,14 @@ export default function CreateReport() {
                                             Tanggal Kejadian <span className="text-red-500">*</span>
                                         </label>
                                         <div className="relative group">
-                                            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#185FA5] transition-colors">calendar_month</span>
                                             <input
                                                 type="date"
                                                 value={data.date}
                                                 onChange={(e) => setData('date', e.target.value)}
                                                 max={today}
-                                                className={`w-full pl-12 pr-5 py-4 rounded-2xl border ${
-                                                    (errors.date || liveErrors.date) ? 'border-red-500' : 'border-gray-200'
-                                                } bg-white outline-none focus:ring-4 focus:ring-blue-500 transition-all duration-300`}
+                                                className={`w-full px-4 py-3.5 rounded-xl border ${
+                                                    (errors.date || liveErrors.date) ? 'border-red-500' : 'border-slate-300'
+                                                } bg-white outline-none focus:ring-2 focus:ring-blue-700/20 focus:border-blue-700 transition-all`}
                                                 required
                                             />
                                         </div>
@@ -554,8 +555,8 @@ export default function CreateReport() {
                                                             maxLength="255"
                                                         />
                                                     </div>
-                                                    <p className="mt-1.5 text-xs text-gray-500">
-                                                        🔒 Tidak ditampilkan ke publik. Hanya dilihat admin kelurahan untuk mencocokkan jawaban pemilik saat klaim. Jangan tulis ciri ini di kolom Deskripsi, karena Deskripsi tampil publik.
+                                                    <p className="mt-1.5 text-xs text-slate-500">
+                                                        Tidak ditampilkan ke publik. Hanya dilihat admin kelurahan untuk mencocokkan jawaban pemilik saat klaim. Jangan tulis ciri ini di kolom Deskripsi.
                                                     </p>
                                                     {errors.secret_feature && <p className="mt-1 text-xs text-red-500">{errors.secret_feature}</p>}
                                                 </div>
@@ -769,52 +770,38 @@ export default function CreateReport() {
                         </div>
 
                         {/* Info Sidebar - Right */}
-                        <div className="lg:col-span-4 space-y-6">
-                            {/* Illustration Card */}
-                            <div className="bg-[#185FA5]/5 rounded-3xl p-6 relative overflow-hidden border border-[#185FA5]/10">
-                                <div className="w-full h-40 rounded-2xl mb-4 bg-gradient-to-br from-[#185FA5]/20 to-[#185FA5]/5 flex items-center justify-center">
-                                    <span className="material-symbols-outlined text-7xl text-[#185FA5]/30" style={{ fontVariationSettings: '"FILL" 1' }}>inventory_2</span>
+                        <div className="lg:col-span-4 space-y-5">
+                            {/* Ketentuan & Privasi */}
+                            <div className="bg-white rounded-xl p-5 border border-slate-200 space-y-3">
+                                <div className="flex items-center gap-2.5 text-blue-900">
+                                    <span className="material-symbols-outlined text-[20px]">shield_lock</span>
+                                    <h4 className="font-bold text-sm">Perlindungan Data &amp; Privasi</h4>
                                 </div>
-                                <h4 className="font-bold text-[#185FA5] text-lg mb-2">Membantu sesama</h4>
-                                <p className="text-sm text-gray-600 leading-relaxed">
-                                    Sistem TemuBarang didesain untuk memudahkan koordinasi antara penemu dan pemilik barang di lingkungan kecamatan.
+                                <p className="text-xs text-slate-600 leading-relaxed">
+                                    Metadata EXIF/GPS foto otomatis dihapus. Foto dokumen identitas, kartu, uang, atau yang terdeteksi memuat data pribadi (NIK/wajah) akan disamarkan otomatis untuk publik.
                                 </p>
                             </div>
 
                             {/* Tips Section */}
-                            <div className="bg-gray-50/60 border border-gray-200/40 p-6 rounded-3xl space-y-4">
-                                <div className="flex items-center gap-3 text-[#185FA5]">
-                                    <div className="w-10 h-10 bg-[#185FA5]/10 rounded-xl flex items-center justify-center">
-                                        <span className="material-symbols-outlined" style={{ fontVariationSettings: '"FILL" 1' }}>lightbulb</span>
-                                    </div>
+                            <div className="bg-white border border-slate-200 p-5 rounded-xl space-y-4">
+                                <div className="flex items-center gap-2.5 text-blue-900">
+                                    <span className="material-symbols-outlined text-[20px]">lightbulb</span>
                                     <h4 className="font-bold text-sm">Tips Melapor</h4>
                                 </div>
-                                <div className="space-y-4">
-                                    <div className="flex gap-4">
-                                        <span className="flex-shrink-0 w-6 h-6 bg-white rounded-full flex items-center justify-center text-[10px] font-bold text-[#185FA5] shadow-sm">1</span>
-                                        <p className="text-sm text-gray-600 leading-snug">Sebutkan ciri khas unik (misal: stiker, goresan, gantungan kunci).</p>
+                                <div className="space-y-3">
+                                    <div className="flex gap-3">
+                                        <span className="shrink-0 w-5 h-5 bg-blue-50 border border-blue-200 rounded-full flex items-center justify-center text-[11px] font-bold text-blue-800">1</span>
+                                        <p className="text-xs text-slate-600 leading-relaxed">Sebutkan ciri khas unik (stiker, goresan, atau gantungan kunci).</p>
                                     </div>
-                                    <div className="flex gap-4">
-                                        <span className="flex-shrink-0 w-6 h-6 bg-white rounded-full flex items-center justify-center text-[10px] font-bold text-[#185FA5] shadow-sm">2</span>
-                                        <p className="text-sm text-gray-600 leading-snug">Lokasi yang spesifik (misal: "Jl. Raya Jelidro dekat minimarket").</p>
+                                    <div className="flex gap-3">
+                                        <span className="shrink-0 w-5 h-5 bg-blue-50 border border-blue-200 rounded-full flex items-center justify-center text-[11px] font-bold text-blue-800">2</span>
+                                        <p className="text-xs text-slate-600 leading-relaxed">Tulis lokasi spesifik dan tandai titik koordinat di peta Sambikerep.</p>
                                     </div>
-                                    <div className="flex gap-4">
-                                        <span className="flex-shrink-0 w-6 h-6 bg-white rounded-full flex items-center justify-center text-[10px] font-bold text-[#185FA5] shadow-sm">3</span>
-                                        <p className="text-sm text-gray-600 leading-snug">Foto barang dari sudut pandang yang jelas dan pencahayaan baik.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Live Status */}
-                            <div className="bg-[#185FA5] rounded-3xl p-6 text-white shadow-xl shadow-blue-600/20 flex items-center justify-between group overflow-hidden relative">
-                                <div className="relative z-10">
-                                    <p className="text-xs font-bold opacity-80 uppercase tracking-widest mb-1">Status Sistem</p>
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                                        <span className="font-semibold">Online &amp; Siap</span>
+                                    <div className="flex gap-3">
+                                        <span className="shrink-0 w-5 h-5 bg-blue-50 border border-blue-200 rounded-full flex items-center justify-center text-[11px] font-bold text-blue-800">3</span>
+                                        <p className="text-xs text-slate-600 leading-relaxed">Unggah foto yang jelas agar pencocokan AI bekerja optimal.</p>
                                     </div>
                                 </div>
-                                <span className="material-symbols-outlined text-5xl opacity-10 absolute -right-2 group-hover:rotate-12 transition-transform duration-500">verified_user</span>
                             </div>
                         </div>
                     </div>

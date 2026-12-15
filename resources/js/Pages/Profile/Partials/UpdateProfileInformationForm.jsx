@@ -30,9 +30,8 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                         value={data.name}
                         onChange={(e) => setData('name', e.target.value)}
                         required
-                        autoFocus
                         autoComplete="name"
-                        placeholder="Nama lengkap kamu"
+                        placeholder="Nama lengkap Anda"
                     />
                     <InputError className="mt-1.5" message={errors.name} />
                 </div>
@@ -55,7 +54,7 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                 {mustVerifyEmail && user.email_verified_at === null && (
                     <div className="p-4 bg-amber-50 border border-amber-100 rounded-xl">
                         <p className="text-sm text-amber-700">
-                            Email kamu belum terverifikasi.{' '}
+                            Email Anda belum terverifikasi.{' '}
                             <Link
                                 href={route('verification.send')}
                                 method="post"
@@ -67,7 +66,7 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                         </p>
                         {status === 'verification-link-sent' && (
                             <p className="mt-2 text-sm font-medium text-emerald-600">
-                                Link verifikasi baru telah dikirim ke email kamu.
+                                Tautan verifikasi baru telah dikirim ke email Anda.
                             </p>
                         )}
                     </div>
@@ -77,7 +76,7 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#185FA5] hover:bg-[#0C447C] disabled:opacity-50 text-white text-sm font-semibold rounded-xl shadow-md shadow-blue-200 transition-all duration-200"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-900 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-semibold rounded-lg transition-colors"
                     >
                         {processing ? (
                             <>
