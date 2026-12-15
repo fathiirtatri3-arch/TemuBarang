@@ -1,437 +1,351 @@
 import { useState, useEffect } from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import api from '@/services/api';
 
 export default function Dashboard() {
-    const { stats } = usePage().props;
-    const [greeting, setGreeting] = useState('');
-    const [greetingIcon, setGreetingIcon] = useState('');
-    const [currentDate, setCurrentDate] = useState('');
+    const { stats = {}, auth } = usePage().props;
+    const user = auth?.user;
+    const userName = user?.name || 'Pengguna';
+    const isSuperAdmin = user?.role === 'super_admin';
+    const isAdmin = isSuperAdmin || user?.role === 'admin_kelurahan';
 
+    const [greeting, setGreeting] = useState('Selamat Datang');
+    const [currentDate, setCurrentDate] = useState('');
     const [recommendations, setRecommendations] = useState([]);
     const [activities, setActivities] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    const formatIndonesianDate = () => {
-        const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-        const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-        const today = new Date();
-        return `${days[today.getDay()]}, ${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
-    };
-
     useEffect(() => {
         const hour = new Date().getHours();
-        if (hour < 12) { setGreeting('Selamat Pagi'); setGreetingIcon('🌅'); }
-        else if (hour < 15) { setGreeting('Selamat Siang'); setGreetingIcon('☀️'); }
-        else if (hour < 18) { setGreeting('Selamat Sore'); setGreetingIcon('🌤️'); }
-        else { setGreeting('Selamat Malam'); setGreetingIcon('🌙'); }
-        setCurrentDate(formatIndonesianDate());
+        if (hour < 12) setGreeting('Selamat Pagi');
+        else if (hour < 15) setGreeting('Selamat Siang');
+        else if (hour < 18) setGreeting('Selamat Sore');
+        else setGreeting('Selamat Malam');
+
+        setCurrentDate(
+            new Date().toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+            })
+        );
     }, []);
 
     useEffect(() => {
+        let mounted = true;
         const fetchData = async () => {
             try {
                 setLoading(true);
                 const [recRes, actRes] = await Promise.all([
                     api.get('/recommendations'),
-                    api.get('/activities')
+                    api.get('/activities'),
                 ]);
-                if (recRes.data.success) setRecommendations(recRes.data.data);
-                if (actRes.data.success) setActivities(actRes.data.data);
-            } catch (error) {
-                console.error('Error fetching dashboard data:', error);
-                setError('Gagal memuat data');
+                if (!mounted) return;
+                if (recRes.data?.success) setRecommendations(recRes.data.data || []);
+                if (actRes.data?.success) setActivities(actRes.data.data || []);
+            } catch {
+                if (mounted) setError('Gagal memuat ringkasan rekomendasi dan aktivitas.');
             } finally {
-                setLoading(false);
+                if (mounted) setLoading(false);
             }
         };
         fetchData();
+        return () => {
+            mounted = false;
+        };
     }, []);
 
-    const { auth } = usePage().props;
-    const user = auth?.user;
-    const userName = user?.name || 'Pengguna';
-    const isAdmin = user?.role === 'super_admin' || user?.role === 'admin_kelurahan';
+    const totalReports = stats.total_reports ?? 0;
+    const pendingReports = stats.pending_reports ?? 0;
+    const resolvedReports = stats.resolved_reports ?? 0;
+    const activeReports = Math.max(totalReports - resolvedReports, 0);
+
+    const roleLabel = isSuperAdmin
+        ? 'Admin Kecamatan'
+        : isAdmin
+            ? (user?.region_name ? `Admin ${user.region_name}` : 'Admin Kelurahan')
+            : 'Warga Sambikerep';
+
+    const statItems = [
+        {
+            key: 'total',
+            label: 'Total Laporan',
+            value: totalReports,
+            sub: isAdmin ? 'Dalam cakupan wilayah Anda' : 'Laporan yang Anda buat',
+            href: '/reports',
+        },
+        {
+            key: 'pending',
+            label: 'Menunggu Verifikasi',
+            value: pendingReports,
+            sub: pendingReports > 0 ? 'Perlu ditinjau admin kelurahan' : 'Tidak ada antrean tertunda',
+            href: isAdmin ? '/admin' : '/reports',
+        },
+        {
+            key: 'resolved',
+            label: 'Laporan Selesai',
+            value: resolvedReports,
+            sub: 'Telah diserahkan atau ditindaklanjuti',
+            href: '/reports',
+        },
+        {
+            key: 'active',
+            label: 'Dalam Proses',
+            value: activeReports,
+            sub: 'Aktif dicocokkan lintas kelurahan',
+            href: '/reports',
+        },
+    ];
+
+    const quickLinks = [
+        { label: 'Buat Laporan', desc: 'Laporkan barang hilang atau temuan baru', href: '/reports/create' },
+        { label: 'Papan Temuan', desc: 'Lihat barang tersimpan di 4 kelurahan', href: '/barang-temuan' },
+        { label: 'Cari Barang', desc: 'Filter berdasarkan kategori dan wilayah', href: '/search' },
+        { label: 'Pencocokan AI', desc: 'Tinjau kandidat kecocokan otomatis', href: '/matches' },
+    ];
 
     const tips = [
-        { icon: 'label', title: 'Label Nama', desc: 'Berikan inisial atau nama pada barang pribadi.' },
-        { icon: 'photo_camera', title: 'Foto Inventaris', desc: 'Simpan foto detail sebagai bukti klaim valid.' },
-        { icon: 'notifications_active', title: 'Push Notif', desc: 'Aktifkan notifikasi untuk kecocokan real-time.' },
-    ];
-
-    const quickActions = [
-        { icon: 'add_box', label: 'Lapor Barang', href: '/reports/create', bgColor: 'bg-[#EAF1FF]', hoverBg: 'group-hover:bg-[#185FA5]', textColor: 'text-[#185FA5]' },
-        { icon: 'search', label: 'Cari Temuan', href: '/reports', bgColor: 'bg-green-50', hoverBg: 'group-hover:bg-green-600', textColor: 'text-green-700' },
-        { icon: 'auto_awesome', label: 'AI Matcher', href: '/matches', bgColor: 'bg-purple-50', hoverBg: 'group-hover:bg-purple-600', textColor: 'text-purple-700' },
-        { icon: 'print', label: 'Cetak Label', href: '#', bgColor: 'bg-orange-50', hoverBg: 'group-hover:bg-orange-600', textColor: 'text-orange-700' },
-    ];
-
-    // Stat cards sesuai Stitch: angka besar + label + badge kecil di kanan
-    const statCards = [
         {
-            key: 'total', label: 'Total Laporan', value: stats.total_reports,
-            icon: 'description', valueColor: 'text-[#185FA5]',
-            badge: '+5%', badgeColor: 'text-green-600', badgeLabel: '',
-            href: '/reports'
+            num: '01',
+            title: 'Catat Ciri Khusus atau IMEI',
+            desc: 'Untuk perangkat elektronik, simpan nomor IMEI 15 digit. Untuk barang lain, catat ciri unik yang tidak terlihat pada foto.',
         },
         {
-            key: 'pending', label: 'Menunggu Verifikasi', value: stats.pending_reports,
-            icon: 'hourglass_empty', valueColor: 'text-yellow-500',
-            badge: 'ACTION REQ.', badgeColor: 'text-yellow-600', badgeLabel: '',
-            href: '/reports?status=pending'
+            num: '02',
+            title: 'Gunakan Foto Jelas dan Terang',
+            desc: 'Foto dengan pencahayaan baik meningkatkan akurasi pencocokan Computer Vision lintas kelurahan.',
         },
         {
-            key: 'resolved', label: 'Telah Selesai', value: stats.resolved_reports,
-            icon: 'verified', valueColor: 'text-green-500',
-            badge: '', badgeColor: '', badgeLabel: '',
-            href: '/reports?status=resolved'
-        },
-        {
-            key: 'searching', label: 'Masih Dicari', value: stats.total_reports - stats.resolved_reports,
-            icon: 'search', valueColor: 'text-red-500',
-            badge: 'ACTIVE', badgeColor: 'text-red-500', badgeLabel: '',
-            href: '/reports'
+            num: '03',
+            title: 'Serah Terima di Kantor Kelurahan',
+            desc: 'Seluruh proses pengambilan barang dilakukan gratis dan terverifikasi resmi di kantor kelurahan terkait.',
         },
     ];
 
     return (
         <AuthenticatedLayout>
-            <div className="min-h-screen bg-[#F8FAFC]">
-                <main className="w-full">
-                    {/* ===== BANNER BIRU ===== */}
-                    <div
-                        className="relative flex flex-col justify-end overflow-hidden"
-                        style={{
-                            backgroundColor: '#185FA5',
-                            backgroundImage: `
-                                radial-gradient(at 0% 0%, rgba(0,71,130,0.6) 0px, transparent 55%),
-                                radial-gradient(at 100% 0%, rgba(24,95,165,0.5) 0px, transparent 50%)
-                            `,
-                            paddingBottom: '2.5rem',
-                        }}
-                    >
-                        {/* Decorative blobs */}
-                        <div className="absolute top-0 right-0 w-80 h-80 bg-white/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+            <Head title="Dashboard" />
 
-                        <div className="relative z-10 w-full px-6 md:px-10 pt-8">
-                            {/* Top row: title + buttons */}
-                            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-                                <div className="text-white">
-                                    <div className="flex items-center gap-2 mb-1 opacity-80">
-                                        <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>location_city</span>
-                                        <p className="text-[10px] font-black uppercase tracking-widest">Sistem Informasi Kecamatan</p>
-                                    </div>
-                                    <h2 style={{ fontSize: '2.8rem', fontWeight: 900, lineHeight: 1.1 }} className="mb-1 text-white">Portal Kecamatan</h2>
-                                    <p className="text-sm opacity-75 max-w-sm">
-                                        Lacak, kelola, dan kembalikan barang hilang di area kecamatan dengan sistem otomasi AI.
-                                    </p>
-                                </div>
-                                <div className="flex items-center gap-2 flex-shrink-0">
-                                    <Link href="/search" className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm text-white border border-white/30 hover:bg-white/15 transition-all">
-                                        <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>search</span>
-                                        Cari Barang
-                                    </Link>
-                                    <Link href="/reports/create" className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-white text-[#185FA5] shadow-lg hover:scale-105 transition-all">
-                                        <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>add</span>
-                                        Buat Laporan
-                                    </Link>
-                                </div>
-                            </div>
-
-                            {/* Greeting card — style Stitch: dark semi-transparent, no hard border */}
-                            <div
-                                className="rounded-2xl px-5 py-4"
-                                style={{ background: 'rgba(255,255,255,0.12)' }}
-                            >
-                                <div className="flex flex-col md:flex-row justify-between items-center gap-3">
-                                    {/* Avatar + greeting */}
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
-                                            style={{ background: 'rgba(255,255,255,0.15)' }}>
-                                            {isAdmin ? '🏛️' : '👤'}
-                                        </div>
-                                        <div className="text-white">
-                                            <div className="flex items-center gap-2 mb-0.5">
-                                                <span className="text-sm opacity-80">{greetingIcon} {greeting},</span>
-                                                <span className="bg-yellow-400 text-yellow-900 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wide">
-                                                    {isAdmin ? 'Admin' : 'Warga'}
-                                                </span>
-                                            </div>
-                                            <h3 className="text-xl font-black">{userName}</h3>
-                                        </div>
-                                    </div>
-
-                                    {/* Date + status */}
-                                    <div className="flex gap-8 text-white/85 text-right">
-                                        <div>
-                                            <p className="text-[10px] uppercase tracking-wider opacity-60 mb-0.5">Hari Ini</p>
-                                            <p className="text-sm font-semibold">{currentDate}</p>
-                                        </div>
-                                        <div className="w-px bg-white/20 self-stretch hidden md:block"></div>
-                                        <div>
-                                            <p className="text-[10px] uppercase tracking-wider opacity-60 mb-0.5">Status Aktivitas</p>
-                                            <p className="text-sm font-semibold flex items-center gap-1 justify-end">
-                                                <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse inline-block"></span>
-                                                {stats.pending_reports} Laporan Baru
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+            <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10 space-y-10">
+                {/* Editorial Greeting Header */}
+                <section className="pb-8 border-b border-neutral-200 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                    <div>
+                        <p className="text-xs font-medium text-neutral-500">
+                            {roleLabel} · {currentDate}
+                        </p>
+                        <h1 className="mt-2 text-3xl sm:text-4xl font-semibold text-neutral-950 tracking-[-0.03em]">
+                            {greeting}, {userName}
+                        </h1>
+                        {pendingReports > 0 && (
+                            <p className="mt-2 text-sm text-amber-800">
+                                Terdapat <strong className="tabular-nums">{pendingReports}</strong> laporan yang sedang menunggu verifikasi admin kelurahan.
+                            </p>
+                        )}
                     </div>
 
-                    {/* ===== KONTEN UTAMA (putih) ===== */}
-                    <div className="w-full px-6 md:px-10 py-8">
+                    <div className="flex flex-wrap items-center gap-3 shrink-0">
+                        <Link
+                            href="/search"
+                            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full border border-neutral-300 bg-white text-neutral-900 text-sm font-medium hover:bg-neutral-50 transition-colors"
+                        >
+                            Cari Barang
+                        </Link>
+                        <Link
+                            href="/reports/create"
+                            className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-neutral-800 transition-colors"
+                        >
+                            Buat Laporan
+                        </Link>
+                    </div>
+                </section>
 
-                        {/* STAT CARDS — Sesuai Stitch: angka besar, label kecil, badge kecil */}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 md:gap-6 mb-10">
-                            {statCards.map((stat) => (
-                                <Link
-                                    key={stat.key}
-                                    href={stat.href}
-                                    className="group py-4 px-2 hover:opacity-80 transition-all cursor-pointer"
-                                >
-                                    {/* Label atas */}
-                                    <p className="text-xs text-gray-400 font-medium mb-2">{stat.label}</p>
-
-                                    {/* Nilai + badge sejajar langsung di samping angka */}
-                                    <div className="flex items-end gap-2">
-                                        <span className={`leading-none ${stat.valueColor}`} style={{ fontSize: '2.8rem', fontWeight: 900 }}>
-                                            {stat.value}
-                                        </span>
-                                        {stat.badge && (
-                                            <span className={`text-[11px] font-black uppercase ${stat.badgeColor} mb-1`}>
-                                                {stat.badge}
-                                            </span>
-                                        )}
-                                        {stat.key === 'resolved' && (
-                                            <span className="material-symbols-outlined text-green-500 mb-1" style={{ fontSize: '20px' }}>verified</span>
-                                        )}
-                                    </div>
-
-                                    {/* Garis bawah warna */}
-                                    <div className={`mt-3 h-0.5 rounded-full w-8 ${
-                                        stat.key === 'total' ? 'bg-[#185FA5]' :
-                                        stat.key === 'pending' ? 'bg-yellow-400' :
-                                        stat.key === 'resolved' ? 'bg-green-500' :
-                                        'bg-red-400'
-                                    }`}></div>
-                                </Link>
-                            ))}
-                        </div>
-
-                        {/* GRID: Rekomendasi + Tips */}
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
-
-                            {/* Rekomendasi Kecocokan */}
-                            <div className="lg:col-span-8">
-                                <div className="flex items-center justify-between mb-4">
-                                    <div>
-                                        <h3 className="text-xl font-black text-gray-900">Rekomendasi Kecocokan</h3>
-                                        <p className="text-xs text-gray-400 mt-0.5">Hasil pencocokan pintar berbasis AI</p>
-                                    </div>
-                                    <Link href="/matches" className="text-[#185FA5] font-bold text-sm flex items-center gap-1 hover:underline">
-                                        Semua
-                                        <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>arrow_forward</span>
-                                    </Link>
-                                </div>
-
-                                <div className="space-y-3">
-                                    {loading ? (
-                                        <div className="bg-white rounded-2xl p-10 text-center">
-                                            <div className="inline-block animate-spin rounded-full h-8 w-8 border-2 border-[#185FA5] border-t-transparent mb-3"></div>
-                                            <p className="text-gray-400 text-sm">Memuat rekomendasi...</p>
-                                        </div>
-                                    ) : error ? (
-                                        <div className="bg-white rounded-2xl p-10 text-center">
-                                            <div className="text-4xl mb-2">⚠️</div>
-                                            <p className="text-gray-400 text-sm">{error}</p>
-                                        </div>
-                                    ) : recommendations.length === 0 ? (
-                                        <div className="bg-white rounded-2xl p-10 text-center">
-                                            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                                                <span className="text-3xl">🔍</span>
-                                            </div>
-                                            <p className="text-gray-400 text-sm">Belum ada rekomendasi kecocokan</p>
-                                            <p className="text-gray-300 text-xs mt-1">Buat laporan untuk mendapatkan rekomendasi</p>
-                                        </div>
-                                    ) : (
-                                        recommendations.slice(0, 3).map((item, idx) => {
-                                            console.log('Item recommendation:', item);
-                                            const score = item.match_score || item.similarity || 0;
-                                            const isHighMatch = score >= 80;
-                                            const isMidMatch = score >= 60 && score < 80;
-                                            return (
-                                                <div
-                                                    key={idx}
-                                                    className="group bg-white rounded-2xl border border-gray-100 hover:border-[#185FA5]/20 hover:shadow-md transition-all overflow-hidden"
-                                                >
-                                                    <div className="flex gap-4 p-4">
-                                                        {/* Image */}
-                                                        <div className="w-24 h-24 rounded-xl bg-gray-100 overflow-hidden flex-shrink-0">
-                                                            {item.matched_photo ?(
-                                                                <img
-                                                                    src={`/storage/${item.matched_photo}`}
-                                                                    alt={item.matched_report_name}
-                                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                                                />
-                                                            ) : (
-                                                                <div className="w-full h-full flex items-center justify-center">
-                                                                    <span className="text-3xl">📦</span>
-                                                                </div>
-                                                            )}
-                                                        </div>
-
-                                                        {/* Content */}
-                                                        <div className="flex-1 min-w-0">
-                                                            {/* Name + Badge */}
-                                                            <div className="flex items-start justify-between gap-2 mb-1.5">
-                                                                <h4 className="font-bold text-gray-900 text-base leading-snug">
-                                                                    {item.matched_report_name || item.name}
-                                                                </h4>
-                                                                <span className={`flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-black ${
-                                                                    isHighMatch ? 'bg-green-100 text-green-700' :
-                                                                    isMidMatch ? 'bg-yellow-100 text-yellow-700' :
-                                                                    'bg-blue-100 text-blue-700'
-                                                                }`}>
-                                                                    {score}% MATCH
-                                                                </span>
-                                                            </div>
-
-                                                            <p className="text-sm text-gray-500 line-clamp-2 mb-3">
-                                                                {item.description || 'Ditemukan di area kecamatan.'}
-                                                            </p>
-
-                                                            {/* Footer: date + button */}
-                                                            <div className="flex items-center justify-between">
-                                                                <div className="flex items-center gap-1.5 text-xs text-gray-400">
-                                                                    <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>calendar_today</span>
-                                                                    {item.created_at
-                                                                        ? new Date(item.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'numeric', year: 'numeric' })
-                                                                        : 'Baru saja'}
-                                                                </div>
-                                                                <Link
-                                                                    href={`/reports/${item.matched_report_id || item.id}`}
-                                                                    className="px-4 py-1.5 rounded-lg text-sm font-bold bg-[#D4E3FF] text-[#004883] hover:bg-[#185FA5] hover:text-white transition-all"
-                                                                >
-                                                                    Verifikasi Detail
-                                                                </Link>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            );
-                                        })
-                                    )}
-                                </div>
+                {/* Segmented Hairline KPI Bar */}
+                <section className="bg-white border border-neutral-200 rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 sm:divide-x divide-neutral-200 overflow-hidden">
+                    {statItems.map((stat) => (
+                        <Link
+                            key={stat.key}
+                            href={stat.href}
+                            className="group block p-5 sm:p-6 hover:bg-neutral-50/80 transition-colors"
+                        >
+                            <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500 group-hover:text-neutral-900 transition-colors">
+                                {stat.label}
                             </div>
-
-                            {/* Tips Pencegahan */}
-                            <div className="lg:col-span-4">
-                                <div className="bg-[#F2F3FA] rounded-2xl p-5">
-                                    <h3 className="text-lg font-bold text-gray-900 mb-5">Tips Pencegahan</h3>
-                                    <div className="space-y-5">
-                                        {tips.map((tip, idx) => (
-                                            <div key={idx} className="flex gap-3">
-                                                <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center flex-shrink-0 shadow-sm">
-                                                    <span className="material-symbols-outlined text-[#185FA5]" style={{ fontSize: '18px' }}>{tip.icon}</span>
-                                                </div>
-                                                <div>
-                                                    <h4 className="font-bold text-sm text-gray-800">{tip.title}</h4>
-                                                    <p className="text-xs text-gray-500 leading-snug mt-0.5">{tip.desc}</p>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <div className="mt-6 bg-[#185FA5] rounded-xl p-4 text-white text-center">
-                                        <p className="text-sm font-medium mb-2">Ingin tips lengkap?</p>
-                                        <button className="w-full py-2 rounded-lg font-bold text-xs transition-colors hover:bg-white/20" style={{ background: 'rgba(255,255,255,0.15)' }}>
-                                            Unduh Panduan Warga
-                                        </button>
-                                    </div>
-                                </div>
+                            <div className="mt-2 text-3xl sm:text-4xl font-semibold text-neutral-950 tabular-nums tracking-[-0.03em]">
+                                {stat.value}
                             </div>
-                        </div>
+                            <p className="mt-1.5 text-xs text-neutral-500 leading-relaxed">{stat.sub}</p>
+                        </Link>
+                    ))}
+                </section>
 
-                        {/* REKAMAN AKTIVITAS */}
-                        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-8">
-                            <div className="flex items-center justify-between mb-5">
-                                <h3 className="text-xl font-bold text-gray-900">Rekaman Aktivitas</h3>
-                                <div className="flex gap-1.5">
-                                    <span className="w-2 h-2 rounded-full bg-[#185FA5]"></span>
-                                    <span className="w-2 h-2 rounded-full bg-gray-200"></span>
-                                </div>
+                {/* Quick Navigation Strip — Minimal Hairline Columns */}
+                <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {quickLinks.map((action) => (
+                        <Link
+                            key={action.href}
+                            href={action.href}
+                            className="group bg-white border border-neutral-200 rounded-xl p-5 hover:border-neutral-950 transition-colors flex flex-col justify-between"
+                        >
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-sm font-semibold text-neutral-950">{action.label}</span>
+                                <span className="text-neutral-400 group-hover:text-neutral-950 group-hover:translate-x-0.5 transition-all text-sm">
+                                    →
+                                </span>
                             </div>
+                            <p className="mt-2 text-xs text-neutral-500 leading-relaxed">{action.desc}</p>
+                        </Link>
+                    ))}
+                </section>
 
-                            <div className="space-y-0">
-                                {loading ? (
-                                    <div className="text-center py-8">
-                                        <div className="inline-block animate-spin rounded-full h-8 w-8 border-2 border-[#185FA5] border-t-transparent mb-3"></div>
-                                        <p className="text-gray-400 text-sm">Memuat aktivitas...</p>
-                                    </div>
-                                ) : activities.length === 0 ? (
-                                    <div className="text-center py-8">
-                                        <div className="text-4xl mb-2">📭</div>
-                                        <p className="text-gray-400 text-sm">Belum ada aktivitas terkini</p>
-                                    </div>
-                                ) : (
-                                    activities.slice(0, 4).map((activity, idx) => {
-                                        const isResolved = activity.type === 'resolved';
-                                        const isVerified = activity.type === 'verified';
-                                        const dotColor = isResolved ? 'bg-green-500' : isVerified ? 'bg-[#185FA5]' : 'bg-yellow-400';
-                                        const typeLabel = isResolved ? 'Selesai' : isVerified ? 'Terverifikasi' : 'Baru';
-                                        const typeLabelColor = isResolved ? 'text-green-600' : isVerified ? 'text-[#185FA5]' : 'text-yellow-600';
-                                        return (
-                                            <div key={idx} className="flex items-start gap-3 py-3 border-b border-gray-50 last:border-0 group">
-                                                <div className={`mt-2 w-2 h-2 rounded-full flex-shrink-0 ${dotColor} group-hover:scale-125 transition-transform`}></div>
-                                                <div className="flex-1">
-                                                    <div className="flex items-center justify-between gap-2">
-                                                        <p className="text-sm font-semibold text-gray-800">
-                                                            {activity.title || 'Update Laporan'}
-                                                        </p>
-                                                        <span className={`text-[10px] font-black uppercase ${typeLabelColor}`}>
-                                                            {typeLabel}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex items-center gap-1 mt-0.5 text-xs text-gray-400">
-                                                        <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>schedule</span>
-                                                        {activity.created_at || 'Baru saja'}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        );
-                                    })
-                                )}
+                {/* Main Split: Rekomendasi AI + Panduan */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <section className="lg:col-span-8 bg-white border border-neutral-200 rounded-xl p-6">
+                        <div className="flex items-baseline justify-between pb-4 border-b border-neutral-200">
+                            <div>
+                                <h2 className="text-base font-semibold text-neutral-950">Rekomendasi Kecocokan AI</h2>
+                                <p className="text-xs text-neutral-500 mt-0.5">
+                                    Kandidat barang yang berpotensi cocok dengan laporan terverifikasi Anda
+                                </p>
                             </div>
-
                             <Link
-                                href="/notifications"
-                                className="block text-center text-sm font-bold text-[#185FA5] mt-4 pt-3 border-t border-gray-100 hover:opacity-75 transition-opacity"
+                                href="/matches"
+                                className="text-xs font-semibold text-neutral-900 hover:text-neutral-600 transition-colors shrink-0"
                             >
-                                Muat Aktivitas Lainnya
+                                Lihat semua →
                             </Link>
                         </div>
 
-                        {/* QUICK ACTIONS */}
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                            {quickActions.map((action, idx) => (
-                                <Link
-                                    key={idx}
-                                    href={action.href}
-                                    className="flex flex-col items-center justify-center p-5 bg-white rounded-2xl border border-gray-100 hover:shadow-lg hover:-translate-y-1 transition-all group"
-                                >
-                                    <div className={`w-14 h-14 rounded-2xl ${action.bgColor} ${action.textColor} flex items-center justify-center mb-3 ${action.hoverBg} group-hover:text-white transition-all`}>
-                                        <span className="material-symbols-outlined" style={{ fontSize: '24px' }}>{action.icon}</span>
+                        {loading ? (
+                            <div className="py-10 text-sm text-neutral-500">
+                                Memuat rekomendasi kecocokan...
+                            </div>
+                        ) : error ? (
+                            <div className="py-10 text-sm text-amber-800">
+                                {error}
+                            </div>
+                        ) : recommendations.length === 0 ? (
+                            <div className="py-10">
+                                <p className="text-sm font-semibold text-neutral-900">
+                                    Belum ada rekomendasi kecocokan saat ini.
+                                </p>
+                                <p className="text-xs text-neutral-500 mt-1 max-w-md leading-relaxed">
+                                    Rekomendasi muncul otomatis setelah laporan Anda diverifikasi oleh admin kelurahan dan ditemukan kecocokan lintas wilayah.
+                                </p>
+                            </div>
+                        ) : (
+                            <div className="divide-y divide-neutral-200 mt-1">
+                                {recommendations.slice(0, 4).map((item, idx) => {
+                                    const score = item.match_score || item.similarity || 0;
+                                    const scoreTone =
+                                        score >= 80
+                                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                            : score >= 60
+                                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                                : 'bg-neutral-100 text-neutral-700 border-neutral-200';
+                                    return (
+                                        <Link
+                                            key={idx}
+                                            href={`/reports/${item.matched_report_id || item.id}`}
+                                            className="group py-4 flex items-center gap-4 hover:bg-neutral-50 transition-colors px-2 -mx-2 rounded-lg"
+                                        >
+                                            <div className="w-14 h-14 rounded-md bg-neutral-200/70 overflow-hidden shrink-0 flex items-center justify-center">
+                                                {item.matched_photo ? (
+                                                    <img
+                                                        src={`/storage/${item.matched_photo}`}
+                                                        alt={item.matched_report_name}
+                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                    />
+                                                ) : (
+                                                    <span className="material-symbols-outlined text-neutral-400 text-[20px]">inventory_2</span>
+                                                )}
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center gap-2.5 flex-wrap">
+                                                    <h3 className="font-semibold text-neutral-950 text-sm truncate">
+                                                        {item.matched_report_name || item.name}
+                                                    </h3>
+                                                    <span className={`px-2 py-0.5 rounded-full border text-[11px] font-semibold tabular-nums ${scoreTone}`}>
+                                                        {score}% cocok
+                                                    </span>
+                                                </div>
+                                                <p className="text-xs text-neutral-500 mt-0.5 truncate">
+                                                    Cocok dengan: {item.user_report_name}
+                                                </p>
+                                            </div>
+                                            <span className="text-xs text-neutral-400 group-hover:text-neutral-950 transition-colors shrink-0">
+                                                Lihat →
+                                            </span>
+                                        </Link>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </section>
+
+                    <aside className="lg:col-span-4 bg-white border border-neutral-200 rounded-xl p-6">
+                        <div className="pb-4 border-b border-neutral-200">
+                            <h2 className="text-base font-semibold text-neutral-950">Panduan Pelaporan</h2>
+                        </div>
+                        <div className="divide-y divide-neutral-200">
+                            {tips.map((tip) => (
+                                <div key={tip.num} className="py-4 last:pb-0">
+                                    <div className="text-[11px] font-semibold text-neutral-400 tabular-nums">
+                                        {tip.num}
                                     </div>
-                                    <span className={`font-bold text-sm ${action.textColor}`}>{action.label}</span>
-                                </Link>
+                                    <h3 className="mt-1 text-sm font-semibold text-neutral-950">{tip.title}</h3>
+                                    <p className="mt-1 text-xs text-neutral-600 leading-relaxed">{tip.desc}</p>
+                                </div>
                             ))}
                         </div>
+                    </aside>
+                </div>
+
+                {/* Aktivitas Terkini */}
+                <section className="bg-white border border-neutral-200 rounded-xl p-6">
+                    <div className="flex items-baseline justify-between pb-4 border-b border-neutral-200">
+                        <div>
+                            <h2 className="text-base font-semibold text-neutral-950">Aktivitas Terkini</h2>
+                            <p className="text-xs text-neutral-500 mt-0.5">Notifikasi dan pembaruan status laporan terbaru</p>
+                        </div>
+                        <Link
+                            href="/notifications"
+                            className="text-xs font-semibold text-neutral-900 hover:text-neutral-600 transition-colors"
+                        >
+                            Buka notifikasi →
+                        </Link>
                     </div>
-                </main>
+
+                    {loading ? (
+                        <div className="py-8 text-sm text-neutral-500">Memuat aktivitas...</div>
+                    ) : activities.length === 0 ? (
+                        <div className="py-8 text-sm text-neutral-500">
+                            Belum ada aktivitas terkini.
+                        </div>
+                    ) : (
+                        <div className="divide-y divide-neutral-200">
+                            {activities.slice(0, 5).map((activity, idx) => (
+                                <div key={idx} className="py-4 last:pb-0 flex items-baseline justify-between gap-6">
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-semibold text-neutral-950 truncate">
+                                            {activity.title || 'Pembaruan Laporan'}
+                                        </p>
+                                        {activity.message && (
+                                            <p className="text-xs text-neutral-500 mt-0.5 line-clamp-1">
+                                                {activity.message}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <span className="text-xs text-neutral-400 shrink-0 whitespace-nowrap tabular-nums">
+                                        {activity.created_at || 'Baru saja'}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </section>
             </div>
         </AuthenticatedLayout>
     );

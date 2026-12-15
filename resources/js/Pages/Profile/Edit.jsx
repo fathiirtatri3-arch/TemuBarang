@@ -7,140 +7,83 @@ import UpdateProfileInformationForm from './Partials/UpdateProfileInformationFor
 export default function Edit({ mustVerifyEmail, status }) {
     const { auth } = usePage().props;
     const user = auth?.user;
+    const isSuperAdmin = user?.role === 'super_admin';
+    const isAdminKelurahan = user?.role === 'admin_kelurahan';
+
+    const roleLabel = isSuperAdmin
+        ? 'Admin Kecamatan'
+        : isAdminKelurahan
+            ? (user?.region_name ? `Admin ${user.region_name}` : 'Admin Kelurahan')
+            : 'Warga Sambikerep';
 
     return (
         <AuthenticatedLayout>
-            <Head title="Profil Saya - TemuBarang" />
+            <Head title="Profil Saya" />
 
-            <div className="min-h-screen bg-[#F8FAFC]">
-                <div className="max-w-6xl mx-auto px-4 md:px-6 py-6">
-                    
-                    {/* Page Header */}
-                    <header className="flex justify-between items-center mb-6">
-                        <div>
-                            <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Profil Saya</h2>
-                            <p className="text-gray-500 text-sm">Kelola informasi akun dan keamanan kamu</p>
-                        </div>
-                    </header>
+            <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10 space-y-10">
+                {/* Editorial Page Header */}
+                <div className="pb-6 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                            Pengaturan Akun
+                        </p>
+                        <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">
+                            Profil Saya
+                        </h1>
+                    </div>
 
-                    {/* Profile Hero Card */}
-                    <section className="relative overflow-hidden bg-white rounded-3xl shadow-sm border border-gray-200/50 mb-6">
-                        {/* Cover Pattern */}
-                        <div className="h-32 w-full relative bg-gradient-to-r from-[#185FA5] to-[#0C447C]">
-                            <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, #ffffff 1px, transparent 1px)', backgroundSize: '28px 28px' }}></div>
-                            <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/5"></div>
-                            <div className="absolute -bottom-10 -left-10 w-48 h-48 rounded-full bg-white/10"></div>
+                    <div className="flex items-center gap-3.5">
+                        <div className="w-11 h-11 rounded-full bg-neutral-950 text-white flex items-center justify-center text-base font-semibold shrink-0">
+                            {user?.name?.charAt(0)?.toUpperCase() || '?'}
                         </div>
-                        
-                        <div className="px-6 pb-6 flex flex-col md:flex-row items-end -mt-12 gap-6">
-                            {/* Avatar */}
-                            <div className="relative group">
-                                <div className="w-28 h-28 rounded-full border-4 border-white shadow-xl overflow-hidden bg-gray-200">
-                                    {user?.avatar ? (
-                                        <img 
-                                            src={`/storage/${user.avatar}`} 
-                                            alt={user.name}
-                                            className="w-full h-full object-cover"
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#185FA5] to-[#0C447C] text-white text-4xl font-bold">
-                                            {user?.name?.charAt(0)?.toUpperCase() || '?'}
-                                        </div>
-                                    )}
-                                </div>
-                                <button className="absolute bottom-1 right-1 p-1 bg-[#185FA5] text-white rounded-full shadow-lg border-2 border-white hover:scale-110 transition-transform">
-                                    <span className="material-symbols-outlined text-sm">edit</span>
-                                </button>
+                        <div className="min-w-0">
+                            <div className="text-sm font-semibold text-neutral-950 truncate">
+                                {user?.name || 'Pengguna'}
                             </div>
-                            
-                            {/* User Info */}
-                            <div className="flex-1 pb-2">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                    <h3 className="text-xl md:text-2xl font-bold text-gray-900">{user?.name || 'Pengguna'}</h3>
-                                    <span className="px-3 py-1 bg-[#185FA5]/10 text-[#185FA5] text-xs font-semibold rounded-full border border-[#185FA5]/20 flex items-center gap-1">
-                                        <span className="material-symbols-outlined text-sm">location_city</span>
-                                        {user?.role === 'super_admin' || user?.role === 'admin_kelurahan' ? 'Admin Kecamatan' : 'Warga'}
-                                    </span>
-                                </div>
-                                <p className="text-sm text-gray-500">{user?.email}</p>
+                            <div className="text-xs text-neutral-500 truncate">
+                                {roleLabel} · {user?.email}
                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Bordered Profile Sections */}
+                <div className="space-y-6">
+                    <section className="bg-white border border-neutral-200 rounded-xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <div className="lg:col-span-4">
+                            <h2 className="text-base font-semibold text-neutral-950">Informasi Profil</h2>
+                            <p className="mt-1 text-sm text-neutral-500 leading-relaxed">
+                                Perbarui nama lengkap dan alamat email yang digunakan pada laporan maupun notifikasi.
+                            </p>
+                        </div>
+                        <div className="lg:col-span-8 max-w-xl">
+                            <UpdateProfileInformationForm mustVerifyEmail={mustVerifyEmail} status={status} />
                         </div>
                     </section>
 
-                    {/* Bento Grid Settings */}
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        {/* Left Column - Informasi Profil & Password */}
-                        <div className="lg:col-span-2 space-y-6">
-                            {/* Update Profile */}
-                            <section className="bg-white p-6 rounded-3xl shadow-sm border border-gray-200/50 hover:shadow-md transition-shadow group">
-                                <div className="flex items-center gap-3 mb-5">
-                                    <div className="p-2 bg-[#185FA5]/10 rounded-2xl group-hover:bg-[#185FA5]/20 transition-colors">
-                                        <span className="material-symbols-outlined text-[#185FA5]">badge</span>
-                                    </div>
-                                    <div>
-                                        <h4 className="font-bold text-gray-900">Informasi Profil</h4>
-                                        <p className="text-xs text-gray-500">Perbarui nama dan alamat email akun kamu</p>
-                                    </div>
-                                </div>
-                                <UpdateProfileInformationForm mustVerifyEmail={mustVerifyEmail} status={status} />
-                            </section>
-
-                            {/* Update Password */}
-                            <section className="bg-white p-6 rounded-3xl shadow-sm border border-gray-200/50 hover:shadow-md transition-shadow group">
-                                <div className="flex items-center gap-3 mb-5">
-                                    <div className="p-2 bg-emerald-50 rounded-2xl group-hover:bg-emerald-100/50 transition-colors">
-                                        <span className="material-symbols-outlined text-emerald-600">lock</span>
-                                    </div>
-                                    <div>
-                                        <h4 className="font-bold text-gray-900">Ubah Password</h4>
-                                        <p className="text-xs text-gray-500">Gunakan password yang panjang dan acak agar lebih aman</p>
-                                    </div>
-                                </div>
-                                <UpdatePasswordForm />
-                            </section>
+                    <section className="bg-white border border-neutral-200 rounded-xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <div className="lg:col-span-4">
+                            <h2 className="text-base font-semibold text-neutral-950">Ubah Kata Sandi</h2>
+                            <p className="mt-1 text-sm text-neutral-500 leading-relaxed">
+                                Gunakan kombinasi kata sandi minimal 8 karakter yang sulit ditebak untuk menjaga keamanan akun.
+                            </p>
                         </div>
-
-                        {/* Right Column - Stats & Delete */}
-                        <div className="space-y-6">
-                            {/* Stats Card */}
-                            <section className="bg-gradient-to-br from-[#185FA5] to-[#0C447C] p-6 rounded-3xl shadow-xl text-white relative overflow-hidden">
-                                <div className="absolute -right-4 -bottom-4 opacity-10">
-                                    <span className="material-symbols-outlined text-[120px]">verified</span>
-                                </div>
-                                <div className="relative z-10">
-                                    <h4 className="text-xs font-semibold mb-4 opacity-80 uppercase tracking-widest">Statistik Profil</h4>
-                                    <div className="space-y-3">
-                                        <div className="flex items-center justify-between">
-                                            <span className="text-sm">Laporan Selesai</span>
-                                            <span className="font-bold text-xl">{user?.reports_count || 0}</span>
-                                        </div>
-                                        <div className="flex items-center justify-between">
-                                            <span className="text-sm">Barang Kembali</span>
-                                            <span className="font-bold text-xl">{user?.returned_count || 0}</span>
-                                        </div>
-                                        <div className="pt-3 border-t border-white/20">
-                                            <p className="text-xs opacity-90 italic">"Terima kasih telah membantu warga kecamatan!"</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </section>
-
-                            {/* Delete Account */}
-                            <section className="bg-white p-6 rounded-3xl shadow-sm border border-rose-100 hover:shadow-md transition-shadow">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <div className="p-2 bg-rose-50 rounded-2xl">
-                                        <span className="material-symbols-outlined text-rose-600">delete_forever</span>
-                                    </div>
-                                    <div>
-                                        <h4 className="font-bold text-rose-700 text-sm">Hapus Akun</h4>
-                                        <p className="text-xs text-rose-400">Tindakan ini tidak dapat dibatalkan</p>
-                                    </div>
-                                </div>
-                                <DeleteUserForm />
-                            </section>
+                        <div className="lg:col-span-8 max-w-xl">
+                            <UpdatePasswordForm />
                         </div>
-                    </div>
+                    </section>
 
+                    <section className="bg-white border border-rose-200 rounded-xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <div className="lg:col-span-4">
+                            <h2 className="text-base font-semibold text-rose-700">Hapus Akun</h2>
+                            <p className="mt-1 text-sm text-neutral-500 leading-relaxed">
+                                Tindakan ini bersifat permanen dan akan menghapus data akun Anda dari sistem.
+                            </p>
+                        </div>
+                        <div className="lg:col-span-8 max-w-xl">
+                            <DeleteUserForm />
+                        </div>
+                    </section>
                 </div>
             </div>
         </AuthenticatedLayout>

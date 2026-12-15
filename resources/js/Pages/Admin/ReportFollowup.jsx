@@ -1,4 +1,4 @@
-import { Link, usePage, router, useForm } from '@inertiajs/react';
+import { Head, Link, usePage, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
@@ -14,7 +14,7 @@ export default function ReportFollowup() {
         activeClaims = 0,
     } = usePage().props;
 
-    const { post, processing, errors } = useForm({
+    const form = useForm({
         action: recommendedAction || 'donated',
         document_no: '',
         recipient_name: '',
@@ -27,6 +27,7 @@ export default function ReportFollowup() {
         note: '',
         photo: null,
     });
+    const { post, processing, errors } = form;
 
     const [preview, setPreview] = useState(null);
 
@@ -52,30 +53,34 @@ export default function ReportFollowup() {
     };
 
     const onFileChange = (e) => {
-        const file = e.target.files?.[0];
+        const file = e.target.files?.[0] || null;
         setPreview(file ? URL.createObjectURL(file) : null);
-        form.photo = file;
+        form.setData('photo', file);
     };
 
     return (
         <AuthenticatedLayout>
-            <div className="max-w-5xl mx-auto space-y-5">
+            <Head title="Berita Acara Tindak Lanjut" />
+            <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10 space-y-6">
 
-                {/* Header */}
-                <div className="flex items-start justify-between gap-4 flex-wrap">
+                {/* Editorial Header */}
+                <div className="flex items-end justify-between gap-4 flex-wrap pb-6 border-b border-neutral-200">
                     <div>
-                        <Link href={`/reports/${report.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-[#185FA5] hover:underline mb-2">
-                            <span className="material-symbols-outlined text-sm">arrow_back</span>
-                            Kembali ke detail laporan
+                        <Link href={`/reports/${report.id}`} className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-950 mb-2">
+                            <span>←</span>
+                            <span>Kembali ke detail laporan</span>
                         </Link>
-                        <h1 className="text-xl font-black text-gray-900">Berita Acara Tindak Lanjut</h1>
-                        <p className="text-sm text-gray-500 mt-1">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                            Administrasi Pelepasan
+                        </p>
+                        <h1 className="mt-1 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">Berita Acara Tindak Lanjut</h1>
+                        <p className="text-sm text-neutral-500 mt-1">
                             {report.item_name} &middot; {report.category} &middot; {report.region?.name || '-'}
                         </p>
                     </div>
                     <Link
                         href={`/reports/${report.id}`}
-                        className="px-4 py-2 border border-gray-200 text-gray-700 rounded-xl font-bold text-xs hover:bg-gray-50 transition"
+                        className="px-5 py-2 bg-white border border-neutral-300 text-neutral-800 rounded-full font-medium text-xs hover:bg-neutral-50 transition"
                     >
                         Lihat Laporan
                     </Link>

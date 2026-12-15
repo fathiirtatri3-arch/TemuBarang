@@ -1,265 +1,257 @@
 import { useState } from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function MatchesList() {
-    const { matches, stats } = usePage().props;
+    const { matches = [], stats = {} } = usePage().props;
     const [filter, setFilter] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
+    const [refreshing, setRefreshing] = useState(false);
 
-    console.log('📊 Data Matches:', matches);
-    console.log('📊 Sample Match (pertama):', matches[0]);
-    console.log('📊 Field yang ada di match:', Object.keys(matches[0] || {}));
-    
-    const filteredMatches = matches.filter(match => {
-        const matchesFilter = filter === 'all' || 
+    const handleRefresh = () => {
+        setRefreshing(true);
+        router.reload({
+            only: ['matches', 'stats'],
+            onFinish: () => setRefreshing(false),
+        });
+    };
+
+    const filteredMatches = matches.filter((match) => {
+        const matchesFilter =
+            filter === 'all' ||
             (filter === 'high' && match.match_score >= 65) ||
-            (filter === 'medium' && match.match_score >= 35 && match.match_score < 65) ||
-            (filter === 'low' && match.match_score < 35);
-        
-        const matchesSearch = searchTerm === '' ||
-            match.user_report_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            match.matched_report_name.toLowerCase().includes(searchTerm.toLowerCase());
-        
+            (filter === 'medium' && match.match_score >= 35 && match.match_score < 65);
+
+        const q = searchTerm.trim().toLowerCase();
+        const matchesSearch =
+            q === '' ||
+            (match.user_report_name || '').toLowerCase().includes(q) ||
+            (match.matched_report_name || '').toLowerCase().includes(q);
+
         return matchesFilter && matchesSearch;
     });
-    
-    const getScoreColor = (score) => {
-        if (score >= 65) return 'bg-green-100 text-green-700';
-        if (score >= 35) return 'bg-amber-100 text-amber-700';
-        return 'bg-gray-100 text-gray-600';
-    };
-    
-    const getScoreLabel = (score) => {
-        if (score >= 65) return 'Sangat Cocok';
-        if (score >= 35) return 'Cukup Cocok';
-        return 'Kemungkinan Cocok';
-    };
-    
+
     const formatDate = (date) => {
+        if (!date) return 'Tanggal tidak tersedia';
         return new Date(date).toLocaleDateString('id-ID', {
             day: 'numeric',
             month: 'short',
-            year: 'numeric'
+            year: 'numeric',
         });
     };
-    
+
     return (
         <AuthenticatedLayout>
-            <div className="min-h-screen bg-[#F8FAFC]">
-                <div className="max-w-7xl mx-auto px-4 md:px-6 py-6">
-                    
-                    {/* Header */}
-                    <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
-                        <div className="flex items-center gap-4">
-                            <div className="w-14 h-14 rounded-2xl bg-white shadow-lg border border-[#185FA5]/10 flex items-center justify-center">
-                                <span className="material-symbols-outlined text-3xl text-[#185FA5]" style={{ fontVariationSettings: '"FILL" 1' }}>compare_arrows</span>
-                            </div>
-                            <div>
-                                <h1 className="text-2xl md:text-3xl font-extrabold text-[#185FA5]">Pencocokan Barang Otomatis</h1>
-                                <p className="text-gray-500 text-sm">Sistem AI membandingkan laporan Anda dengan barang yang ditemukan secara real-time.</p>
-                            </div>
-                        </div>
-                        <button className="bg-[#185FA5] text-white px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 shadow-lg hover:shadow-[#185FA5]/20 transition-all active:scale-95">
-                            <span className="material-symbols-outlined text-sm">refresh</span>
-                            Refresh Data
-                        </button>
+            <Head title="Pencocokan AI" />
+
+            <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10 space-y-8">
+                {/* Editorial Header */}
+                <div className="pb-6 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                            Analisis Otomatis
+                        </p>
+                        <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">
+                            Pencocokan Barang AI
+                        </h1>
+                        <p className="text-sm text-neutral-500 mt-1">
+                            Membandingkan laporan terverifikasi Anda lintas 4 kelurahan memakai IMEI, teks, dan Computer Vision.
+                        </p>
                     </div>
-                    
-                    {/* Stats Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                        <div className="bg-white border-l-4 border-purple-500 p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                            <div className="flex justify-between items-start mb-2">
-                                <p className="text-gray-600 font-bold text-sm">Total Kecocokan</p>
-                                <span className="material-symbols-outlined text-purple-500 p-2 bg-purple-50 rounded-lg">hub</span>
-                            </div>
-                            <h2 className="text-3xl md:text-4xl font-extrabold text-purple-900 leading-none">{stats.total_matches || 0}</h2>
-                            <div className="mt-3 text-green-600 text-xs font-bold flex items-center gap-1 bg-green-50 w-fit px-2 py-1 rounded">
-                                <span className="material-symbols-outlined text-sm">trending_up</span> +3 Baru
-                            </div>
+
+                    <button
+                        type="button"
+                        onClick={handleRefresh}
+                        disabled={refreshing}
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-sm font-semibold transition-colors disabled:opacity-50 shrink-0"
+                    >
+                        <span className={`material-symbols-outlined text-[17px] ${refreshing ? 'animate-spin' : ''}`}>
+                            refresh
+                        </span>
+                        <span>{refreshing ? 'Memperbarui...' : 'Perbarui Data'}</span>
+                    </button>
+                </div>
+
+                {/* Segmented Hairline KPI Bar */}
+                <div className="bg-white border border-neutral-200 rounded-xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 overflow-hidden">
+                    <div className="p-5 sm:p-6">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">
+                            Total Kecocokan
                         </div>
-                        <div className="bg-white border-l-4 border-green-500 p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                            <div className="flex justify-between items-start mb-2">
-                                <p className="text-gray-600 font-bold text-sm">Sangat Cocok (65%+)</p>
-                                <span className="material-symbols-outlined text-green-500 p-2 bg-green-50 rounded-lg">verified</span>
-                            </div>
-                            <h2 className="text-3xl md:text-4xl font-extrabold text-green-700 leading-none">{stats.high_score || 0}</h2>
-                            <div className="mt-3 text-gray-500 text-xs font-medium">Memerlukan verifikasi segera</div>
+                        <div className="mt-2 text-3xl sm:text-4xl font-semibold text-neutral-950 tabular-nums tracking-[-0.03em]">
+                            {stats.total_matches || 0}
                         </div>
-                        <div className="bg-white border-l-4 border-amber-500 p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                            <div className="flex justify-between items-start mb-2">
-                                <p className="text-gray-600 font-bold text-sm">Cukup Cocok (35-64%)</p>
-                                <span className="material-symbols-outlined text-amber-500 p-2 bg-amber-50 rounded-lg">search_check</span>
-                            </div>
-                            <h2 className="text-3xl md:text-4xl font-extrabold text-amber-700 leading-none">{stats.medium_score || 0}</h2>
-                            <div className="mt-3 text-gray-500 text-xs font-medium">Perlu pengecekan manual detail</div>
-                        </div>
+                        <p className="mt-1 text-xs text-neutral-500">Kandidat dengan skor minimal 35%</p>
                     </div>
-                    
-                    {/* Controls - Search & Filter */}
-                    <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 mb-6 flex flex-col md:flex-row gap-4 items-center">
-                        <div className="relative flex-grow w-full">
-                            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">search</span>
-                            <input
-                                type="text"
-                                placeholder="Cari barang atau ID laporan..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#185FA5] focus:border-[#185FA5] outline-none text-sm transition-all"
-                            />
+
+                    <div className="p-5 sm:p-6">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">
+                            Sangat Cocok (≥65%)
                         </div>
-                        <div className="flex items-center gap-1 w-full md:w-auto bg-white p-1 rounded-xl shadow-sm border border-gray-200">
+                        <div className="mt-2 text-3xl sm:text-4xl font-semibold text-emerald-700 tabular-nums tracking-[-0.03em]">
+                            {stats.high_score || 0}
+                        </div>
+                        <p className="mt-1 text-xs text-neutral-500">Prioritas untuk segera diperiksa</p>
+                    </div>
+
+                    <div className="p-5 sm:p-6">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">
+                            Cukup Cocok (35–64%)
+                        </div>
+                        <div className="mt-2 text-3xl sm:text-4xl font-semibold text-amber-700 tabular-nums tracking-[-0.03em]">
+                            {stats.medium_score || 0}
+                        </div>
+                        <p className="mt-1 text-xs text-neutral-500">Perlu pengecekan detail manual</p>
+                    </div>
+                </div>
+
+                {/* Filter Controls */}
+                <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
+                    <div className="relative flex-1">
+                        <span className="material-symbols-outlined text-[18px] text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                            search
+                        </span>
+                        <input
+                            type="text"
+                            placeholder="Cari nama barang..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full pl-10 pr-4 py-2 bg-white border border-neutral-300 rounded-lg text-sm focus:border-neutral-950 focus:ring-1 focus:ring-neutral-950"
+                        />
+                    </div>
+                    <div className="flex items-center gap-1.5 overflow-x-auto shrink-0">
+                        {[
+                            { id: 'all', label: 'Semua' },
+                            { id: 'high', label: 'Sangat Cocok' },
+                            { id: 'medium', label: 'Cukup Cocok' },
+                        ].map((tab) => (
                             <button
-                                onClick={() => setFilter('all')}
-                                className={`px-4 py-2 rounded-lg font-bold text-sm transition-all ${
-                                    filter === 'all' 
-                                        ? 'bg-[#185FA5] text-white' 
-                                        : 'text-gray-600 hover:bg-gray-100'
+                                key={tab.id}
+                                type="button"
+                                onClick={() => setFilter(tab.id)}
+                                className={`px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
+                                    filter === tab.id
+                                        ? 'bg-neutral-950 text-white'
+                                        : 'bg-white border border-neutral-200 text-neutral-600 hover:text-neutral-950'
                                 }`}
                             >
-                                Semua
+                                {tab.label}
                             </button>
-                            <button
-                                onClick={() => setFilter('high')}
-                                className={`px-4 py-2 rounded-lg font-bold text-sm transition-all ${
-                                    filter === 'high' 
-                                        ? 'bg-[#185FA5] text-white' 
-                                        : 'text-gray-600 hover:bg-gray-100'
-                                }`}
-                            >
-                                Sangat Cocok
-                            </button>
-                            <button
-                                onClick={() => setFilter('medium')}
-                                className={`px-4 py-2 rounded-lg font-bold text-sm transition-all ${
-                                    filter === 'medium' 
-                                        ? 'bg-[#185FA5] text-white' 
-                                        : 'text-gray-600 hover:bg-gray-100'
-                                }`}
-                            >
-                                Cukup Cocok
-                            </button>
-                        </div>
+                        ))}
                     </div>
-                    
-                    {/* Results */}
-                    {filteredMatches.length === 0 ? (
-                        <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
-                            <div className="text-6xl mb-4">🔍</div>
-                            <h3 className="text-lg font-semibold text-gray-900 mb-2">Belum Ada Kecocokan</h3>
-                            <p className="text-gray-500">
-                                {searchTerm ? 'Tidak ada hasil yang sesuai dengan pencarian Anda' : 'Belum ditemukan barang yang cocok dengan laporan Anda'}
-                            </p>
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                            {filteredMatches.map((match, idx) => (
-                                <div key={idx} className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col">
-                                    <div className="p-5 flex-1">
-                                        {/* Header Match */}
-                                        <div className="flex justify-between items-center mb-4">
-                                            <span className={`px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm ${
-                                                match.match_score >= 65 ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
-                                            }`}>
-                                                <span className="material-symbols-outlined text-sm">
-                                                    {match.match_score >= 65 ? 'stars' : 'info'}
-                                                </span>
-                                                {match.match_score}% Match
+                </div>
+
+                {/* Results */}
+                {filteredMatches.length === 0 ? (
+                    <div className="bg-white border border-neutral-200 rounded-xl py-16 px-6 text-center">
+                        <h3 className="text-base font-semibold text-neutral-950">Belum Ada Kecocokan</h3>
+                        <p className="text-sm text-neutral-500 mt-1 max-w-md mx-auto">
+                            {searchTerm
+                                ? 'Tidak ada kandidat yang sesuai dengan kata kunci pencarian Anda.'
+                                : 'Hasil pencocokan muncul otomatis setelah laporan Anda diverifikasi dan ada laporan lawan tipe yang sesuai.'}
+                        </p>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {filteredMatches.map((match, idx) => (
+                            <article
+                                key={`${match.user_report_id}-${match.matched_report_id}-${idx}`}
+                                className="bg-white rounded-xl border border-neutral-200 overflow-hidden flex flex-col hover:border-neutral-400 transition-colors"
+                            >
+                                <div className="p-5 flex-1 space-y-4">
+                                    {/* Top Score Row */}
+                                    <div className="flex items-center justify-between gap-2 pb-3 border-b border-neutral-200">
+                                        <span
+                                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold tabular-nums ${
+                                                match.match_score >= 65
+                                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                                    : 'bg-amber-50 text-amber-800 border-amber-200'
+                                            }`}
+                                        >
+                                            <span className="material-symbols-outlined text-[15px]">
+                                                {match.match_score >= 65 ? 'verified' : 'info'}
                                             </span>
-                                            <span className="text-xs text-gray-400 font-bold">#MATCH-{String(match.id || idx + 1).padStart(4, '0')}</span>
-                                        </div>
-                                        
-                                        {/* Comparison Content */}
-                                        <div className="flex flex-col gap-4">
-                                            {/* Your Report - SEKARANG BISA TAMPIL FOTO */}
-                                            <div className="p-3 bg-gray-50 rounded-xl border border-gray-200/50">
-                                                <p className="text-[10px] font-extrabold text-[#185FA5] uppercase tracking-tighter mb-2">
-                                                    {match.user_report_type === 'lost' ? '🔴 Laporan Hilang Anda' : '🟢 Laporan Temuan Anda'}
-                                                </p>
-                                                <div className="flex gap-3">
-                                                    <div className="w-14 h-14 rounded-xl bg-gray-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                                                        {match.user_report_photo ? (
-                                                            <img 
-                                                                src={`/storage/${match.user_report_photo}`} 
-                                                                alt={match.user_report_name}
-                                                                className="w-full h-full object-cover"
-                                                            />
-                                                        ) : (
-                                                            <span className="text-2xl">{match.user_report_type === 'lost' ? '🔍' : '📦'}</span>
-                                                        )}
-                                                    </div>
-                                                    <div>
-                                                        <h4 className="font-bold text-gray-800 text-sm leading-tight">{match.user_report_name}</h4>
-                                                        <p className="text-[11px] text-gray-500">ID Laporan: #{match.user_report_id}</p>
-                                                    </div>
-                                                </div>
+                                            {match.match_score}% Cocok
+                                        </span>
+                                        <span className="text-xs text-neutral-500 tabular-nums">
+                                            Teks {match.text_score}% · Foto {match.photo_score}%
+                                        </span>
+                                    </div>
+
+                                    {/* Laporan Anda */}
+                                    <div className="p-3.5 bg-[#FAF9F7] rounded-lg border border-neutral-200">
+                                        <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-neutral-500 mb-2">
+                                            {match.user_report_type === 'lost' ? 'Laporan Hilang Anda' : 'Laporan Temuan Anda'}
+                                        </p>
+                                        <div className="flex items-center gap-3.5">
+                                            <div className="w-14 h-14 rounded-lg bg-neutral-200/70 overflow-hidden shrink-0 flex items-center justify-center">
+                                                {match.user_report_photo ? (
+                                                    <img
+                                                        src={`/storage/${match.user_report_photo}`}
+                                                        alt={match.user_report_name}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                ) : (
+                                                    <span className="material-symbols-outlined text-neutral-400 text-[22px]">inventory_2</span>
+                                                )}
                                             </div>
-                                            
-                                            {/* Arrow */}
-                                            <div className="flex justify-center">
-                                                <span className="material-symbols-outlined text-[#185FA5] text-2xl rotate-90">compare_arrows</span>
-                                            </div>
-                                            
-                                            {/* Matched Report */}
-                                            <div className="p-3 bg-[#185FA5]/5 rounded-xl border border-[#185FA5]/20">
-                                                <p className="text-[10px] font-extrabold text-[#185FA5] uppercase tracking-tighter mb-2">
-                                                    {match.matched_report_type === 'lost' ? '🔴 Laporan Hilang' : '🟢 Laporan Temuan'}
+                                            <div className="min-w-0">
+                                                <h4 className="font-semibold text-neutral-950 text-sm truncate">
+                                                    {match.user_report_name}
+                                                </h4>
+                                                <p className="text-xs text-neutral-500 tabular-nums mt-0.5">
+                                                    ID #{match.user_report_id}
                                                 </p>
-                                                <div className="flex gap-3">
-                                                    <div className="w-14 h-14 rounded-xl bg-gray-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                                                        {/* MATCHED REPORT PUNYA FOTO - PAKAI matched_photo */}
-                                                        {match.matched_photo ? (
-                                                            <img 
-                                                                src={`/storage/${match.matched_photo}`} 
-                                                                alt={match.matched_report_name}
-                                                                className="w-full h-full object-cover"
-                                                            />
-                                                        ) : (
-                                                            <span className="text-2xl">{match.matched_report_type === 'lost' ? '🔍' : '📦'}</span>
-                                                        )}
-                                                    </div>
-                                                    <div>
-                                                        <h4 className="font-bold text-gray-800 text-sm leading-tight">{match.matched_report_name}</h4>
-                                                        <p className="text-[11px] text-gray-500">{match.matched_location || 'Lokasi tidak tersedia'} • {match.matched_date ? formatDate(match.matched_date) : 'Tanggal tidak tersedia'}</p>
-                                                    </div>
-                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                    
-                                    {/* Actions */}
-                                    <div className="p-4 bg-gray-50 border-t border-gray-100 flex gap-3">
-                                        <button className="flex-1 py-2.5 bg-white border border-gray-200 text-gray-600 font-bold rounded-xl hover:bg-gray-100 transition-all text-sm">
-                                            Abaikan
-                                        </button>
-                                        <Link
-                                            href={
-                                                match.user_report_type === 'lost' && match.matched_report_type === 'found'
-                                                    ? `/reports/${match.matched_report_id}?lost_report_id=${match.user_report_id}`
-                                                    : `/reports/${match.matched_report_id}`
-                                            }
-                                            className="flex-[2] py-2.5 bg-[#185FA5] text-white font-bold rounded-xl hover:bg-[#0C447C] transition-all shadow-md text-sm flex items-center justify-center gap-1"
-                                        >
-                                            <span className="material-symbols-outlined text-sm">visibility</span>
-                                            Lihat Detail
-                                        </Link>
+
+                                    {/* Kandidat Cocok */}
+                                    <div className="p-3.5 bg-white rounded-lg border border-neutral-300">
+                                        <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-neutral-950 mb-2">
+                                            {match.matched_report_type === 'lost' ? 'Kandidat Laporan Hilang' : 'Kandidat Barang Temuan'}
+                                        </p>
+                                        <div className="flex items-center gap-3.5">
+                                            <div className="w-14 h-14 rounded-lg bg-neutral-200/70 overflow-hidden shrink-0 flex items-center justify-center">
+                                                {match.matched_photo ? (
+                                                    <img
+                                                        src={`/storage/${match.matched_photo}`}
+                                                        alt={match.matched_report_name}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                ) : (
+                                                    <span className="material-symbols-outlined text-neutral-400 text-[22px]">inventory_2</span>
+                                                )}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <h4 className="font-semibold text-neutral-950 text-sm truncate">
+                                                    {match.matched_report_name}
+                                                </h4>
+                                                <p className="text-xs text-neutral-500 truncate mt-0.5">
+                                                    {match.matched_location || 'Lokasi tidak tersedia'} · {formatDate(match.matched_date)}
+                                                </p>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                            ))}
-                        </div>
-                    )}
-                    
-                    {/* Load More */}
-                    {filteredMatches.length > 4 && (
-                        <div className="mt-6 flex justify-center">
-                            <button className="text-[#185FA5] font-bold text-sm flex items-center gap-1 hover:underline bg-white px-6 py-3 rounded-full shadow-sm border border-gray-200 transition-all hover:shadow-md">
-                                Tampilkan Lebih Banyak
-                                <span className="material-symbols-outlined text-sm">expand_more</span>
-                            </button>
-                        </div>
-                    )}
-                    
-                </div>
+
+                                <div className="px-5 py-3.5 bg-[#FAF9F7] border-t border-neutral-200 flex justify-end">
+                                    <Link
+                                        href={
+                                            match.user_report_type === 'lost' && match.matched_report_type === 'found'
+                                                ? `/reports/${match.matched_report_id}?lost_report_id=${match.user_report_id}`
+                                                : `/reports/${match.matched_report_id}`
+                                        }
+                                        className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white font-semibold text-xs transition-colors"
+                                    >
+                                        <span className="material-symbols-outlined text-[16px]">visibility</span>
+                                        <span>Lihat Detail &amp; Klaim</span>
+                                    </Link>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                )}
             </div>
         </AuthenticatedLayout>
     );

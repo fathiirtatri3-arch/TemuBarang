@@ -12,10 +12,40 @@ use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\Admin\UserController;
 
 Route::get('/', function () {
+    $resolvedCount = Report::where('status', 'resolved')->count();
+    $activeFoundCount = Report::where('type', 'found')
+        ->whereIn('status', ['verified', 'expired'])
+        ->whereNull('released_at')
+        ->count();
+    $kelurahanCount = \App\Models\Region::where('type', 'kelurahan')->count() ?: 4;
+
+    $recentFound = Report::with('region:id,name')
+        ->where('type', 'found')
+        ->whereIn('status', ['verified', 'expired'])
+        ->whereNull('released_at')
+        ->latest('created_at')
+        ->take(4)
+        ->get()
+        ->map(fn (Report $r) => [
+            'id' => $r->id,
+            'item_name' => $r->item_name,
+            'category' => $r->category,
+            'region' => $r->region?->name,
+            'date' => $r->date?->format('d M Y'),
+            'photo' => $r->photo,
+            'photo_blurred' => $r->isPhotoBlurred(),
+        ]);
+
     return Inertia::render('Welcome', [
         'auth' => [
             'user' => auth()->user(),
         ],
+        'publicStats' => [
+            'resolved_count' => $resolvedCount,
+            'active_found_count' => $activeFoundCount,
+            'kelurahan_count' => $kelurahanCount,
+        ],
+        'recentFound' => $recentFound,
     ]);
 })->name('welcome');
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { usePage, Link, router } from '@inertiajs/react';
+import { Head, usePage, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function Users() {
@@ -117,6 +117,7 @@ export default function Users() {
     
     return (
         <AuthenticatedLayout>
+            <Head title="Kelola Pengguna" />
             {/* Modal: tunjuk / ubah wilayah Admin Kelurahan */}
             {roleModal && (
                 <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
@@ -169,100 +170,66 @@ export default function Users() {
                     </div>
                 </div>
             )}
-            <div className="min-h-screen bg-[#F8FAFC]">
-                <div className="max-w-7xl mx-auto px-4 md:px-6 py-6">
+            <div className="min-h-screen bg-[#FAF9F7]">
+                <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10">
                     
-                    {/* Header */}
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-                        <div>
-                            <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Manajemen Akses Pengguna</h2>
-                            <p className="text-gray-500 text-sm max-w-2xl mt-1">
-                                Kelola akun pengguna TemuBarang, tunjuk admin kelurahan beserta wilayahnya, dan jaga keamanan data warga.
-                            </p>
-                        </div>
+                    {/* Editorial Header */}
+                    <div className="pb-6 border-b border-neutral-200 mb-8">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                            Administrasi Kecamatan
+                        </p>
+                        <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">
+                            Kelola Pengguna
+                        </h1>
+                        <p className="text-neutral-500 text-sm mt-1 max-w-2xl">
+                            Kelola akun pengguna TemuBarang, tunjuk admin kelurahan beserta wilayahnya, dan jaga keamanan data warga.
+                        </p>
                     </div>
                     
                     {/* Pesan sukses / error */}
                     {(flash?.success || flash?.error) && (
-                        <div className={`mb-4 px-4 py-3 rounded-xl text-sm font-medium border ${
-                            flash.success ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'
+                        <div className={`mb-6 px-4 py-3 rounded-lg text-sm font-medium border ${
+                            flash.success ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'
                         }`}>
                             {flash.success || flash.error}
                         </div>
                     )}
 
-                    {/* Stats Cards */}
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                        {/* Card 1: Total Pengguna */}
-                        <div className="bg-white p-5 rounded-2xl border border-gray-200 hover:shadow-xl transition-all duration-300">
-                            <div className="flex justify-between items-start mb-3">
-                                <div className="bg-[#D4E3FF] p-3 rounded-xl">
-                                    <span className="material-symbols-outlined text-[#185FA5]">groups</span>
-                                </div>
-                                <span className="text-[#185FA5] font-bold text-xs bg-[#D4E3FF]/30 px-2 py-1 rounded-lg">+4%</span>
-                            </div>
-                            <p className="text-xs text-gray-500">Total Pengguna</p>
-                            <h3 className="text-3xl font-extrabold text-gray-900">{stats.total}</h3>
+                    {/* Segmented Hairline KPI Bar */}
+                    <div className="bg-white border border-neutral-200 rounded-xl grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 sm:divide-x divide-neutral-200 overflow-hidden mb-8">
+                        <div className="p-5 sm:p-6">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Pengguna Terdaftar</p>
+                            <h3 className="mt-1.5 text-3xl sm:text-4xl font-semibold text-neutral-950 tabular-nums tracking-tight">{stats.total}</h3>
                         </div>
-
-                        {/* Card 2: Super Admin */}
-                        <div className="bg-white p-5 rounded-2xl border border-gray-200 hover:shadow-xl transition-all duration-300">
-                            <div className="flex justify-between items-start mb-3">
-                                <div className="bg-purple-100 p-3 rounded-xl">
-                                    <span className="material-symbols-outlined text-purple-700">admin_panel_settings</span>
-                                </div>
-                            </div>
-                            <p className="text-xs text-gray-500">Super Admin</p>
-                            <h3 className="text-3xl font-extrabold text-gray-900">{stats.superAdmin}</h3>
+                        <div className="p-5 sm:p-6">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Super Admin</p>
+                            <h3 className="mt-1.5 text-3xl sm:text-4xl font-semibold text-neutral-950 tabular-nums tracking-tight">{stats.superAdmin}</h3>
                         </div>
-
-                        {/* Card 3: Admin Kelurahan */}
-                        <div className="bg-white p-5 rounded-2xl border border-gray-200 hover:shadow-xl transition-all duration-300">
-                            <div className="flex justify-between items-start mb-3">
-                                <div className="bg-[#D4E3FF] p-3 rounded-xl">
-                                    <span className="material-symbols-outlined text-[#185FA5]">location_city</span>
-                                </div>
-                            </div>
-                            <p className="text-xs text-gray-500">Admin Kelurahan</p>
-                            <h3 className="text-3xl font-extrabold text-gray-900">{stats.adminKelurahan}</h3>
+                        <div className="p-5 sm:p-6">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Admin Kelurahan</p>
+                            <h3 className="mt-1.5 text-3xl sm:text-4xl font-semibold text-neutral-950 tabular-nums tracking-tight">{stats.adminKelurahan}</h3>
                         </div>
-
-                        {/* Card 4: Warga */}
-                        <div className="bg-white p-5 rounded-2xl border border-gray-200 hover:shadow-xl transition-all duration-300">
-                            <div className="flex justify-between items-start mb-3">
-                                <div className="bg-green-100 p-3 rounded-xl">
-                                    <span className="material-symbols-outlined text-green-700">person</span>
-                                </div>
-                            </div>
-                            <p className="text-xs text-gray-500">Warga</p>
-                            <h3 className="text-3xl font-extrabold text-gray-900">{stats.warga}</h3>
+                        <div className="p-5 sm:p-6">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Warga</p>
+                            <h3 className="mt-1.5 text-3xl sm:text-4xl font-semibold text-neutral-950 tabular-nums tracking-tight">{stats.warga}</h3>
                         </div>
                     </div>
                     
                     {/* Table Section */}
-                    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+                    <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
                         {/* Filters Bar */}
-                        <div className="p-4 flex flex-wrap items-center justify-between gap-3 bg-[#F8F9FF] border-b border-gray-200">
+                        <div className="p-4 flex flex-wrap items-center justify-between gap-3 bg-white border-b border-neutral-200">
                             <div className="flex items-center gap-3 flex-wrap">
                                 <span className="text-xs font-semibold text-gray-500">Filter berdasarkan:</span>
                                 <select
                                     value={roleFilter}
                                     onChange={(e) => setRoleFilter(e.target.value)}
-                                    className="bg-white border border-gray-200 rounded-lg text-sm font-medium px-4 py-2 pr-10 focus:ring-2 focus:ring-[#185FA5] appearance-none"
+                                    className="bg-white border border-slate-300 rounded-lg text-sm font-medium px-3.5 py-2 pr-9 focus:ring-1 focus:ring-blue-700 focus:border-blue-700"
                                 >
                                     <option value="all">Semua Peran</option>
                                     <option value="super_admin">Super Admin</option>
                                     <option value="admin_kelurahan">Admin Kelurahan</option>
                                     <option value="user">Warga</option>
-                                </select>
-                                <select
-                                    value={statusFilter}
-                                    onChange={(e) => setStatusFilter(e.target.value)}
-                                    className="bg-white border border-gray-200 rounded-lg text-sm font-medium px-4 py-2 pr-10 focus:ring-2 focus:ring-[#185FA5] appearance-none"
-                                >
-                                    <option value="all">Semua Status</option>
-                                    <option value="active">Aktif</option>
-                                    <option value="inactive">Non-aktif</option>
                                 </select>
                             </div>
                             <div className="text-xs text-gray-500">
@@ -300,9 +267,9 @@ export default function Users() {
                                 <tbody className="divide-y divide-gray-100">
                                     {filteredUsers.length === 0 ? (
                                         <tr>
-                                            <td colSpan="6" className="px-4 py-12 text-center text-gray-500">
-                                                <div className="text-4xl mb-2">👤</div>
-                                                <p>Tidak ada user ditemukan</p>
+                                            <td colSpan="6" className="px-4 py-12 text-center text-slate-500">
+                                                <span className="material-symbols-outlined text-4xl text-slate-300">person_off</span>
+                                                <p className="mt-2 text-sm">Tidak ada pengguna ditemukan</p>
                                             </td>
                                         </tr>
                                     ) : (
@@ -324,33 +291,38 @@ export default function Users() {
                                                     </td>
                                                     <td className="px-4 py-3 text-sm text-gray-600">{user.email}</td>
                                                     <td className="px-4 py-3">
-                                                        <span className={`px-3 py-1 rounded-full text-xs font-bold ${badge.bg}`}>
-                                                            {getRoleLabel(user.role)}
-                                                        </span>
+                                                        <div className="flex items-center gap-1.5">
+                                                            <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap ${badge.bg}`}>
+                                                                {getRoleLabel(user.role)}
+                                                            </span>
                                                             {user.role === 'admin_kelurahan' && (
                                                                 <button
+                                                                    type="button"
                                                                     onClick={() => openRegionModal(user)}
-                                                                    className="p-2 text-[#185FA5] hover:bg-[#D4E3FF] rounded-lg transition-colors"
+                                                                    className="p-1.5 text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
                                                                     title="Ubah Wilayah"
                                                                 >
-                                                                    <span className="material-symbols-outlined text-sm">edit_location_alt</span>
+                                                                    <span className="material-symbols-outlined text-[16px]">edit_location_alt</span>
                                                                 </button>
                                                             )}
-                                                            {user.role === 'admin_kelurahan' && (
-                                                            <p className="text-[11px] text-gray-400 mt-1">
-                                                                {user.region_name ? `Kel. ${user.region_name}` : 'Wilayah belum diatur'}
+                                                        </div>
+                                                        {user.role === 'admin_kelurahan' && (
+                                                            <p className="text-xs text-slate-500 mt-1 whitespace-nowrap">
+                                                                {user.region_name
+                                                                    ? (user.region_name.toLowerCase().startsWith('kelurahan') ? user.region_name : `Kel. ${user.region_name}`)
+                                                                    : 'Wilayah belum diatur'}
                                                             </p>
                                                         )}
                                                     </td>
-                                                    <td className="px-4 py-3 text-sm text-gray-600">{formatDate(user.created_at)}</td>
+                                                    <td className="px-4 py-3 text-sm text-slate-600 whitespace-nowrap">{formatDate(user.created_at)}</td>
                                                     <td className="px-4 py-3">
-                                                        <span className={`flex items-center gap-1.5 text-xs font-bold ${status.bg}`}>
+                                                        <span className={`inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${status.bg}`}>
                                                             <span className={`w-2 h-2 rounded-full ${status.dot}`}></span>
                                                             {status.label}
                                                         </span>
                                                     </td>
                                                     <td className="px-4 py-3 text-right">
-                                                        <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                        <div className="flex justify-end gap-1">
                                                             <Link
                                                                 href={`/admin/users/${user.id}`}
                                                                 className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"
@@ -440,7 +412,11 @@ export default function Users() {
                             </div>
                             
                             <button 
-                                className="px-4 py-2 text-[#185FA5] text-sm font-medium hover:bg-[#D4E3FF] rounded-lg flex items-center gap-1 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className={`px-4 py-2 text-sm font-medium rounded-lg flex items-center gap-1 transition-colors ${
+                                    users.next_page_url
+                                        ? 'text-blue-800 hover:bg-blue-50'
+                                        : 'text-slate-400 cursor-not-allowed'
+                                }`}
                                 disabled={!users.next_page_url}
                                 onClick={() => users.next_page_url && router.visit(users.next_page_url)}
                             >

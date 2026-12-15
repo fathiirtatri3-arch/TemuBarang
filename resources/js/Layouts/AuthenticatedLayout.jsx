@@ -2,298 +2,261 @@ import { useState, useEffect } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 
 export default function AuthenticatedLayout({ children }) {
-    const { auth, user: globalUser, url } = usePage().props;
+    const { auth, user: globalUser, flash } = usePage().props;
     const { url: currentUrl } = usePage();
     const user = auth?.user || globalUser;
     const isAdmin = user?.role === 'super_admin' || user?.role === 'admin_kelurahan';
     const isSuperAdmin = user?.role === 'super_admin';
     const [unreadCount, setUnreadCount] = useState(0);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     useEffect(() => {
+        let active = true;
         const fetchUnreadCount = async () => {
             try {
                 const response = await fetch('/api/notifications/unread-count', {
-                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 });
+                if (!response.ok) return;
                 const data = await response.json();
-                setUnreadCount(data.count || 0);
-            } catch (error) {
-                console.error('Gagal mengambil jumlah notifikasi:', error);
+                if (active) setUnreadCount(data.count || 0);
+            } catch {
+                // abaikan error jaringan sementara
             }
         };
         fetchUnreadCount();
         const interval = setInterval(fetchUnreadCount, 30000);
-        return () => clearInterval(interval);
+        return () => {
+            active = false;
+            clearInterval(interval);
+        };
     }, []);
 
-    // Helper: cek apakah path saat ini aktif
+    useEffect(() => {
+        setMobileMenuOpen(false);
+    }, [currentUrl]);
+
     const isActive = (path) => {
         const currentPath = currentUrl.split('?')[0];
-        
-        // Khusus path yang bisa jadi prefix path lain
-        if (path === '/admin') {
-            return currentPath === '/admin';
+        if (path === '/admin' || path === '/reports' || path === '/notifications') {
+            return currentPath === path;
         }
-        if (path === '/reports') {
-            return currentPath === '/reports';
-        }
-        if (path === '/notifications') {
-            return currentPath === '/notifications';
-        }
-        
         return currentPath === path || currentPath.startsWith(path + '/');
     };
 
-    const NavItem = ({ href, icon, label, badge, danger }) => {
+    const roleLabel = isSuperAdmin
+        ? 'Admin Kecamatan'
+        : isAdmin
+            ? (user?.region_name ? `Admin ${user.region_name}` : 'Admin Kelurahan')
+            : 'Warga Sambikerep';
+
+    const NavItem = ({ href, icon, label, badge }) => {
         const active = isActive(href);
         return (
             <Link
                 href={href}
-                className="tb-nav-item"
-                style={{
-                    background: active ? (danger ? '#FFF1F0' : '#EAF2FF') : 'transparent',
-                    color: active ? (danger ? '#C0392B' : '#185FA5') : (danger ? '#94A3B8' : '#64748B'),
-                    fontWeight: active ? 600 : 500,
-                }}
+                className={`flex items-center gap-3 px-3.5 py-2 rounded-full text-[13px] transition-colors ${
+                    active
+                        ? 'bg-neutral-950 text-white font-semibold'
+                        : 'text-neutral-600 font-medium hover:bg-neutral-100 hover:text-neutral-950'
+                }`}
             >
-                <span style={{
-                    width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    color: active ? (danger ? '#C0392B' : '#185FA5') : '#94A3B8',
-                    flexShrink: 0,
-                }}>
+                <span className={`material-symbols-outlined text-[18px] shrink-0 ${active ? 'text-white' : 'text-neutral-400'}`}>
                     {icon}
                 </span>
-                <span style={{ flex: 1 }}>{label}</span>
+                <span className="flex-1 truncate">{label}</span>
                 {badge > 0 && (
-                    <span className="tb-nav-badge">{badge > 99 ? '99+' : badge}</span>
-                )}
-                {active && (
-                    <span style={{
-                        position: 'absolute', left: 0, top: '50%', transform: 'translateY(-50%)',
-                        width: 3, height: 16, borderRadius: '0 3px 3px 0',
-                        background: danger ? '#C0392B' : '#185FA5',
-                    }}></span>
+                    <span
+                        className={`px-2 py-0.5 text-[11px] font-semibold rounded-full tabular-nums ${
+                            active ? 'bg-white text-neutral-950' : 'bg-neutral-900 text-white'
+                        }`}
+                    >
+                        {badge > 99 ? '99+' : badge}
+                    </span>
                 )}
             </Link>
         );
     };
 
-    return (
-        <div style={{ display: 'flex', minHeight: '100vh', background: '#F8FAFC', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-            <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-                @keyframes fadeIn {
-                    from { opacity: 0; transform: translateY(6px); }
-                    to { opacity: 1; transform: translateY(0); }
-                }
-                .tb-nav-item {
-                    position: relative;
-                    display: flex; align-items: center; gap: 11px;
-                    padding: 9px 12px; border-radius: 10px;
-                    font-size: 13.5px;
-                    cursor: pointer; margin-bottom: 3px;
-                    text-decoration: none;
-                    transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
-                }
-                .tb-nav-item:hover { background: #F1F5F9 !important; color: #0F172A !important; }
-                .tb-nav-item:hover span:first-child { color: #185FA5 !important; }
-                .tb-nav-item:active { transform: scale(0.98); }
-                .tb-user-chip {
-                    display: flex; align-items: center; gap: 10px;
-                    padding: 9px 10px; border-radius: 10px;
-                    cursor: pointer; text-decoration: none;
-                    transition: background 0.15s ease;
-                }
-                .tb-user-chip:hover { background: #F1F5F9; }
-                .tb-logout-btn {
-                    display: flex; align-items: center; gap: 11px;
-                    padding: 9px 12px; border-radius: 10px;
-                    font-size: 13.5px; font-weight: 500;
-                    color: #C0392B; cursor: pointer; margin-top: 4px;
-                    text-decoration: none; transition: background 0.15s ease;
-                    background: none; border: none; width: 100%;
-                    font-family: inherit; text-align: left;
-                }
-                .tb-logout-btn:hover { background: #FFF1F0; }
-                .tb-nav-badge {
-                    background: #185FA5; color: #fff;
-                    font-size: 10px; padding: 2px 7px; border-radius: 99px;
-                    font-weight: 700; flex-shrink: 0;
-                }
-                .tb-section-label {
-                    font-size: 10.5px; font-weight: 700; color: #B0B9C6;
-                    text-transform: uppercase; letter-spacing: 1px;
-                    padding: 0 0.65rem; margin: 18px 0 8px 0;
-                }
-                .tb-section-label:first-of-type { margin-top: 4px; }
-            `}</style>
+    const SidebarContent = () => (
+        <div className="flex flex-col h-full bg-white">
+            {/* Brand Header */}
+            <div className="flex items-center justify-between px-5 h-16 border-b border-neutral-200">
+                <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
+                    <img
+                        src="/images/logo_temubarang_bg.png"
+                        alt="Logo TemuBarang"
+                        className="w-7 h-7 object-contain shrink-0"
+                    />
+                    <div className="min-w-0">
+                        <div className="text-[15px] font-bold text-neutral-950 leading-tight tracking-[-0.02em] truncate">
+                            TemuBarang
+                        </div>
+                        <div className="text-[11px] font-medium text-neutral-500 truncate">
+                            Sambikerep · Surabaya
+                        </div>
+                    </div>
+                </Link>
+                <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="lg:hidden p-1.5 rounded-full text-neutral-500 hover:bg-neutral-100"
+                    aria-label="Tutup menu"
+                >
+                    <span className="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
 
-            {/* ── SIDEBAR ── */}
-            <aside style={{
-                width: 232,
-                flexShrink: 0,
-                background: '#fff',
-                borderRight: '1px solid #EDF1F7',
-                display: 'flex',
-                flexDirection: 'column',
-                padding: '0 0 1rem 0',
-                position: 'fixed',
-                top: 0, left: 0,
-                height: '100vh',
-                zIndex: 10,
-                overflowY: 'auto',
-            }}>
-                {/* Logo */}
-                <div style={{ padding: '1.4rem 1.25rem', borderBottom: '1px solid #EDF1F7', marginBottom: '0.5rem' }}>
-                    <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 11, textDecoration: 'none' }}>
-                        <div style={{
-                            width: 40, height: 40,
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            flexShrink: 0,
-                        }}>
-                            <img
-                                src="/images/logo_temubarang_bg.png"
-                                alt="Logo TemuBarang"
-                                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                            />
-                        </div>
-                        <div>
-                            <div style={{ fontSize: 14.5, fontWeight: 800, color: '#0F172A', lineHeight: 1.2, letterSpacing: '-0.01em' }}>TemuBarang</div>
-                            <div style={{ fontSize: 10, color: '#94A3B8', lineHeight: 1.4, fontWeight: 500 }}>Kecamatan Sambikerep</div>
-                        </div>
-                    </Link>
+            {/* Navigation */}
+            <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
+                <div>
+                    <p className="px-3.5 mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+                        Menu Utama
+                    </p>
+                    <div className="space-y-1">
+                        <NavItem href="/dashboard" icon="grid_view" label="Dashboard" />
+                        <NavItem href="/reports/create" icon="add_circle" label="Buat Laporan" />
+                        <NavItem href="/reports" icon="description" label="Semua Laporan" />
+                        <NavItem href="/search" icon="search" label="Cari Barang" />
+                        <NavItem href="/barang-temuan" icon="inventory_2" label="Papan Temuan" />
+                        <NavItem href="/matches" icon="compare_arrows" label="Pencocokan AI" />
+                    </div>
                 </div>
 
-                {/* Menu utama */}
-                <div style={{ padding: '0 0.65rem' }}>
-                    <div className="tb-section-label">Menu</div>
-
-                    <NavItem href="/dashboard" label="Dashboard" icon={
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-                            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
-                        </svg>
-                    } />
-
-                    <NavItem href="/reports/create" label="Buat Laporan" icon={
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                        </svg>
-                    } />
-
-                    <NavItem href="/reports" label="Semua Laporan" icon={
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
-                        </svg>
-                    } />
-
-                    <NavItem href="/search" label="Cari Barang" icon={
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                        </svg>
-                    } />
-
-                    <NavItem href="/barang-temuan" label="Papan Temuan" icon={
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
-                        </svg>
-                    } />
-
-                    <NavItem href="/matches" label="Pencocokan" icon={
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
-                            <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
-                        </svg>
-                    } />
-
-                    {isAdmin && (
-                        <>
-                            <div className="tb-section-label">Admin</div>
-
-                            <NavItem href="/admin" label="Verifikasi Laporan" icon={
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M9 11l3 3L22 4"/>
-                                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-                                </svg>
-                            } />
-
-                            <NavItem href="/admin/claims" label="Manajemen Klaim" icon={
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                                    <circle cx="12" cy="7" r="4"/>
-                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                                    <path d="M8 12.5a4 4 0 0 1 0-7.75"/>
-                                </svg>
-                            } />
-
-                            {/* ⭐ MENU KELOLA USER HANYA UNTUK SUPER ADMIN ⭐ */}
+                {isAdmin && (
+                    <div>
+                        <p className="px-3.5 mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+                            Administrasi
+                        </p>
+                        <div className="space-y-1">
+                            <NavItem href="/admin" icon="fact_check" label="Verifikasi Laporan" />
+                            <NavItem href="/admin/claims" icon="assignment_turned_in" label="Manajemen Klaim" />
                             {isSuperAdmin && (
-                                <NavItem href="/admin/users" label="Kelola User" icon={
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                                        <circle cx="9" cy="7" r="4"/>
-                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                                    </svg>
-                                } />
+                                <NavItem href="/admin/users" icon="manage_accounts" label="Kelola Pengguna" />
                             )}
-                        </>
+                        </div>
+                    </div>
+                )}
+
+                <div>
+                    <p className="px-3.5 mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+                        Akun
+                    </p>
+                    <div className="space-y-1">
+                        <NavItem href="/notifications" icon="notifications" label="Notifikasi" badge={unreadCount} />
+                        <NavItem href="/profile" icon="person" label="Profil Saya" />
+                    </div>
+                </div>
+            </nav>
+
+            {/* User Footer */}
+            <div className="p-3.5 border-t border-neutral-200 bg-[#FAF9F7]">
+                <Link
+                    href="/profile"
+                    className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-neutral-200/50 transition-colors"
+                >
+                    <div className="w-8 h-8 rounded-full bg-neutral-950 text-white flex items-center justify-center text-xs font-semibold shrink-0">
+                        {user?.name?.charAt(0)?.toUpperCase() || '?'}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                        <div className="text-[13px] font-semibold text-neutral-950 truncate">
+                            {user?.name || 'Pengguna'}
+                        </div>
+                        <div className="text-[11px] text-neutral-500 truncate">{roleLabel}</div>
+                    </div>
+                </Link>
+
+                <Link
+                    method="post"
+                    href="/logout"
+                    as="button"
+                    className="mt-1 w-full flex items-center gap-2.5 px-3 py-2 rounded-full text-xs font-medium text-neutral-600 hover:bg-rose-50 hover:text-rose-700 transition-colors"
+                >
+                    <span className="material-symbols-outlined text-[17px]">logout</span>
+                    <span>Keluar</span>
+                </Link>
+            </div>
+        </div>
+    );
+
+    return (
+        <div className="min-h-screen bg-[#FAF9F7] text-neutral-950 flex flex-col lg:flex-row antialiased">
+            {/* Mobile / Tablet Topbar */}
+            <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 h-14 bg-white border-b border-neutral-200">
+                <div className="flex items-center gap-2.5">
+                    <button
+                        type="button"
+                        onClick={() => setMobileMenuOpen(true)}
+                        className="p-2 -ml-2 rounded-full text-neutral-700 hover:bg-neutral-100"
+                        aria-label="Buka menu navigasi"
+                    >
+                        <span className="material-symbols-outlined text-[21px]">menu</span>
+                    </button>
+                    <Link href="/dashboard" className="flex items-center gap-2">
+                        <img src="/images/logo_temubarang_bg.png" alt="TemuBarang" className="w-6 h-6 object-contain" />
+                        <span className="font-bold text-neutral-950 text-sm tracking-[-0.02em]">TemuBarang</span>
+                    </Link>
+                </div>
+                <Link
+                    href="/notifications"
+                    className="relative p-2 rounded-full text-neutral-600 hover:bg-neutral-100"
+                    aria-label="Notifikasi"
+                >
+                    <span className="material-symbols-outlined text-[21px]">notifications</span>
+                    {unreadCount > 0 && (
+                        <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-neutral-950" />
                     )}
+                </Link>
+            </header>
 
-                    <div className="tb-section-label">Akun</div>
+            {/* Mobile Drawer Backdrop */}
+            {mobileMenuOpen && (
+                <div
+                    className="lg:hidden fixed inset-0 z-40 bg-neutral-950/40 backdrop-blur-[1px]"
+                    onClick={() => setMobileMenuOpen(false)}
+                />
+            )}
 
-                    <NavItem href="/notifications" label="Notifikasi" badge={unreadCount} icon={
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-                        </svg>
-                    } />
-
-                    <NavItem href="/profile" label="Profil" icon={
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                        </svg>
-                    } />
-                </div>
-
-                {/* Footer — user + logout */}
-                <div style={{ marginTop: 'auto', padding: '0.85rem 0.65rem 0', borderTop: '1px solid #EDF1F7' }}>
-                    <Link href="/profile" className="tb-user-chip">
-                        <div style={{
-                            width: 32, height: 32, borderRadius: '50%',
-                            background: 'linear-gradient(135deg, #185FA5, #0F4C85)', color: '#fff',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            fontSize: 13, fontWeight: 700, flexShrink: 0,
-                        }}>
-                            {user?.name?.charAt(0)?.toUpperCase() || '?'}
-                        </div>
-                        <div style={{ minWidth: 0 }}>
-                            <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                {user?.name || 'User'}
-                            </div>
-                            <div style={{ fontSize: 11, color: '#94A3B8', fontWeight: 500 }}>
-                                {isSuperAdmin ? 'Admin Kecamatan' : isAdmin ? (user?.region_name ? `Admin ${user.region_name}` : 'Admin Kelurahan') : 'Warga'}
-                            </div>
-                        </div>
-                    </Link>
-
-                    <Link method="post" href="/logout" as="button" className="tb-logout-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-                        </svg>
-                        Logout
-                    </Link>
-                </div>
+            {/* Mobile Slide-Over Sidebar */}
+            <aside
+                className={`lg:hidden fixed inset-y-0 left-0 z-50 w-64 border-r border-neutral-200 transform transition-transform duration-200 ease-out ${
+                    mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+                }`}
+            >
+                <SidebarContent />
             </aside>
 
-            {/* ── MAIN CONTENT ── */}
-            <main style={{ marginLeft: 232, flex: 1, minWidth: 0 }}>
-                <div
-                    key={currentUrl}
-                    style={{
-                        animation: 'fadeIn 0.25s ease-in-out',
-                    }}
-                >
+            {/* Desktop Fixed Sidebar */}
+            <aside className="hidden lg:block fixed inset-y-0 left-0 z-20 w-60 border-r border-neutral-200 bg-white">
+                <SidebarContent />
+            </aside>
+
+            {/* Full-Width Main Content */}
+            <main className="flex-1 min-w-0 lg:pl-60">
+                {(flash?.success || flash?.error || flash?.warning) && (
+                    <div className="w-full px-6 sm:px-10 lg:px-12 pt-5">
+                        {flash?.success && (
+                            <div className="mb-3 flex items-center gap-2.5 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm">
+                                <span className="material-symbols-outlined text-[18px] text-emerald-700">check_circle</span>
+                                <span>{flash.success}</span>
+                            </div>
+                        )}
+                        {flash?.warning && (
+                            <div className="mb-3 flex items-center gap-2.5 px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-sm">
+                                <span className="material-symbols-outlined text-[18px] text-amber-700">warning</span>
+                                <span>{flash.warning}</span>
+                            </div>
+                        )}
+                        {flash?.error && (
+                            <div className="mb-3 flex items-center gap-2.5 px-4 py-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-950 text-sm">
+                                <span className="material-symbols-outlined text-[18px] text-rose-700">error</span>
+                                <span>{flash.error}</span>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                <div key={currentUrl} className="min-h-screen">
                     {children}
                 </div>
             </main>

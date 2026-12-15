@@ -1,5 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { useForm, usePage, Link, router } from '@inertiajs/react';
+import { Head, useForm, usePage, Link, router } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 import PetaSambikerep from '@/Components/GoogleMap';
 import { isValidImei, imeiErrorMessage, formatImei } from '@/services/imei';
@@ -230,6 +230,7 @@ export default function EditReport() {
     
     return (
         <AuthenticatedLayout>
+            <Head title="Edit Laporan" />
             {/* Toast Notification */}
             {toast.show && (
                 <div className="fixed top-5 right-5 z-50 animate-slideIn">
@@ -284,7 +285,7 @@ export default function EditReport() {
                             <button
                                 onClick={confirmSubmit}
                                 disabled={processing}
-                                className="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition disabled:opacity-50"
+                                className="px-5 py-2 bg-neutral-950 text-white rounded-full text-sm font-semibold hover:bg-neutral-800 transition disabled:opacity-50"
                             >
                                 {processing ? 'Menyimpan...' : 'Ya, Simpan Perubahan'}
                             </button>
@@ -293,9 +294,9 @@ export default function EditReport() {
                 </div>
             )}
             
-            <div className="max-w-3xl mx-auto px-4 py-8">
-                {/* Header */}
-                <div className="flex justify-between items-center mb-6">
+            <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10">
+                {/* Editorial Header */}
+                <div className="flex justify-between items-end pb-6 border-b border-neutral-200 mb-8">
                     <div>
                         <h1 className="text-2xl font-bold text-gray-900">✏️ Edit Laporan</h1>
                         <p className="text-gray-500 text-sm mt-1">Perbarui informasi barang #{report.id}</p>

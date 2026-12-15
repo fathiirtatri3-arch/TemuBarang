@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { usePage, router, Link } from '@inertiajs/react';
+import { Head, usePage, router, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function AdminClaims() {
@@ -107,6 +107,7 @@ export default function AdminClaims() {
     
     return (
         <AuthenticatedLayout>
+            <Head title="Manajemen Klaim" />
             {/* Verification Modal */}
             {showModal && selectedClaim && (
                 <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center animate-fadeIn">
@@ -152,17 +153,17 @@ export default function AdminClaims() {
                         <div className="flex gap-3">
                             <button
                                 onClick={() => verifyClaim('approved')}
-                                className="flex-1 py-2.5 bg-green-600 text-white rounded-xl hover:bg-green-700 transition font-semibold text-sm"
+                                className="flex-1 py-2.5 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 transition font-semibold text-sm"
                             >
-                                ✅ Setujui
+                                Setujui
                             </button>
                             <button
                                 onClick={() => verifyClaim('rejected')}
                                 disabled={!adminNote.trim()}
                                 title={!adminNote.trim() ? 'Isi alasan penolakan terlebih dahulu' : ''}
-                                className="flex-1 py-2.5 bg-red-600 text-white rounded-xl hover:bg-red-700 transition font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="flex-1 py-2.5 bg-rose-600 text-white rounded-lg hover:bg-rose-700 transition font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed"
                             >
-                                ❌ Tolak
+                                Tolak
                             </button>
                             <button
                                 onClick={() => setShowModal(false)}
@@ -175,59 +176,52 @@ export default function AdminClaims() {
                 </div>
             )}
             
-            <div className="min-h-screen bg-[#F8FAFC]">
-                <div className="max-w-7xl mx-auto px-4 md:px-6 py-6">
+            <div className="min-h-screen bg-[#FAF9F7]">
+                <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10">
                     
-                    {/* Header */}
-                    <div className="mb-6">
-                        <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Manajemen Klaim</h2>
-                        <p className="text-gray-500 text-sm max-w-2xl">
-                            Halaman verifikasi klaim barang hilang. Pastikan identitas pengklaim sesuai dengan bukti kepemilikan sebelum menyetujui penyerahan barang.
+                    {/* Editorial Header */}
+                    <div className="pb-6 border-b border-neutral-200 mb-8">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                            Verifikasi Kepemilikan
+                        </p>
+                        <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">
+                            Manajemen Klaim
+                        </h1>
+                        <p className="text-neutral-500 text-sm mt-1 max-w-2xl">
+                            Verifikasi pengajuan klaim dan klaim tebus. Cocokkan bukti kepemilikan dan IMEI sebelum menyetujui serah terima.
                         </p>
                     </div>
                     
-                    {/* Stat Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                        <div className="bg-[#185FA5] text-white p-6 rounded-2xl shadow-sm relative overflow-hidden">
-                            <div className="relative z-10">
-                                <span className="material-symbols-outlined text-4xl mb-2" style={{ fontVariationSettings: '"FILL" 1' }}>pending_actions</span>
-                                <h4 className="text-xs font-semibold uppercase tracking-wider opacity-80">Menunggu Verifikasi</h4>
-                                <div className="flex items-baseline gap-2 mt-3">
-                                    <span className="text-4xl font-extrabold">{totalPending}</span>
-                                    <span className="text-sm opacity-70">Klaim Baru</span>
-                                </div>
-                            </div>
-                            <div className="absolute -right-8 -bottom-8 opacity-10">
-                                <span className="material-symbols-outlined text-[160px]">inventory_2</span>
+                    {/* Segmented Hairline KPI Bar */}
+                    <div className="bg-white border border-neutral-200 rounded-xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 overflow-hidden mb-8">
+                        <div className="p-5 sm:p-6">
+                            <h4 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Menunggu Verifikasi</h4>
+                            <div className="flex items-baseline gap-2.5 mt-2">
+                                <span className="text-3xl sm:text-4xl font-semibold text-amber-700 tabular-nums tracking-tight">{totalPending}</span>
+                                <span className="text-xs text-neutral-500">perlu keputusan</span>
                             </div>
                         </div>
                         
-                        <div className="bg-white border border-gray-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                            <div className="flex items-start justify-between">
-                                <div>
-                                    <span className="material-symbols-outlined text-3xl text-green-600 mb-2">check_circle</span>
-                                    <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Disetujui</h4>
-                                    <div className="flex items-baseline gap-2 mt-3">
-                                        <span className="text-3xl font-extrabold text-gray-900">{totalApproved}</span>
-                                        <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">+12%</span>
-                                    </div>
-                                </div>
+                        <div className="p-5 sm:p-6">
+                            <h4 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Disetujui</h4>
+                            <div className="flex items-baseline gap-2.5 mt-2">
+                                <span className="text-3xl sm:text-4xl font-semibold text-emerald-700 tabular-nums tracking-tight">{totalApproved}</span>
+                                <span className="text-xs text-neutral-500">klaim disetujui</span>
                             </div>
                         </div>
                         
-                        <div className="bg-white border border-gray-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                            <span className="material-symbols-outlined text-3xl text-red-600 mb-2">cancel</span>
-                            <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Ditolak</h4>
-                            <div className="flex items-baseline gap-2 mt-3">
-                                <span className="text-3xl font-extrabold text-gray-900">{totalRejected}</span>
-                                <span className="text-sm text-gray-400 opacity-60">Total</span>
+                        <div className="p-5 sm:p-6">
+                            <h4 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Ditolak</h4>
+                            <div className="flex items-baseline gap-2.5 mt-2">
+                                <span className="text-3xl sm:text-4xl font-semibold text-rose-700 tabular-nums tracking-tight">{totalRejected}</span>
+                                <span className="text-xs text-neutral-500">klaim ditolak</span>
                             </div>
                         </div>
                     </div>
                     
-                    {/* Filters */}
-                    <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-4">
-                        <div className="flex bg-gray-100 p-1.5 rounded-xl border border-gray-200 w-full md:w-auto flex-wrap">
+                    {/* Filters + Search */}
+                    <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-4">
+                        <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200 overflow-x-auto">
                             <button 
                                 onClick={() => { setFilter('all'); setCurrentPage(1); }}
                                 className={`px-6 py-2 rounded-lg font-semibold text-sm transition ${

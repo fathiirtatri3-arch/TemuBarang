@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { usePage, router, Link } from '@inertiajs/react';
+import { Head, usePage, router, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import PetaSambikerepView from '@/Components/GoogleMapView';
 
@@ -412,6 +412,7 @@ export default function ClaimDetail() {
 
     return (
         <AuthenticatedLayout>
+            <Head title="Detail Klaim" />
             {/* Confirm Verify Modal */}
             {showVerifyModal && (
                 <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
@@ -614,30 +615,30 @@ export default function ClaimDetail() {
                 </div>
             )}
 
-            <div className="min-h-screen bg-[#F8FAFC]">
-                <div className="max-w-6xl mx-auto px-4 md:px-6 pt-6 pb-28 md:pb-10">
+            <div className="min-h-screen bg-[#FAF9F7]">
+                <div className="w-full px-6 sm:px-10 lg:px-12 pt-8 pb-28 md:pb-12">
 
-                    {/* Breadcrumb / Back Button (header tidak diubah) */}
-                    <div className="mb-8">
+                    {/* Breadcrumb + Editorial Header */}
+                    <div className="pb-6 border-b border-neutral-200 mb-8">
                         <Link
                             href="/admin/claims"
-                            className="group inline-flex items-center gap-2 text-gray-500 hover:text-[#185FA5] transition text-sm font-medium"
+                            className="inline-flex items-center gap-1.5 text-neutral-500 hover:text-neutral-950 transition text-xs font-medium"
                         >
-                            <span className="material-symbols-outlined text-sm group-hover:-translate-x-1 transition-transform">arrow_back</span>
-                            Kembali ke Manajemen Klaim
+                            <span>←</span>
+                            <span>Kembali ke Manajemen Klaim</span>
                         </Link>
 
-                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mt-4">
+                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mt-3">
                             <div>
-                                <div className="flex items-center gap-3">
-                                    <span className="material-symbols-outlined text-[#185FA5] text-3xl">package_2</span>
-                                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Detail Klaim</h1>
-                                </div>
-                                <p className="text-gray-500 text-sm mt-1">Informasi lengkap permintaan klaim barang temuan</p>
+                                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                                    Verifikasi Klaim
+                                </p>
+                                <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">Detail Klaim</h1>
+                                <p className="text-neutral-500 text-sm mt-1">Informasi lengkap permintaan klaim barang temuan</p>
                             </div>
-                            <div className={`flex items-center gap-2 px-4 py-2 ${statusBadge.bg} rounded-full shadow-sm`}>
-                                <span className={`w-2 h-2 rounded-full ${statusBadge.dot} animate-pulse`}></span>
-                                <span className={`text-sm font-semibold ${statusBadge.text}`}>{statusBadge.label}</span>
+                            <div className={`inline-flex items-center gap-2 px-4 py-1.5 ${statusBadge.bg} rounded-full`}>
+                                <span className={`w-1.5 h-1.5 rounded-full ${statusBadge.dot}`}></span>
+                                <span className={`text-xs font-semibold ${statusBadge.text}`}>{statusBadge.label}</span>
                             </div>
                         </div>
                     </div>

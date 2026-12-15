@@ -1,22 +1,19 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Link, usePage, router } from '@inertiajs/react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { debounce } from 'lodash';
 
 export default function SearchPage() {
-    const { auth } = usePage().props;
     const [searchResults, setSearchResults] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [categories, setCategories] = useState([]);
-    const [regions, setRegions] = useState([]); 
+    const [regions, setRegions] = useState([]);
     const [pagination, setPagination] = useState({
         current_page: 1,
         last_page: 1,
         per_page: 12,
-        total: 0
+        total: 0,
     });
-    
-    // Filter states
+
     const [filters, setFilters] = useState({
         keyword: '',
         type: 'all',
@@ -26,120 +23,83 @@ export default function SearchPage() {
         date_from: '',
         date_to: '',
         sort_by: 'latest',
-        per_page: 12
+        per_page: 12,
     });
-    
-    // Toast notification
-    const [toast, setToast] = useState({ show: false, message: '', type: '' });
-    
-    const showToast = (message, type = 'success') => {
-        setToast({ show: true, message, type });
-        setTimeout(() => setToast({ show: false, message: '', type: '' }), 3000);
+
+    const [toast, setToast] = useState({ show: false, message: '' });
+    const debounceRef = useRef(null);
+
+    const showToast = (message) => {
+        setToast({ show: true, message });
+        setTimeout(() => setToast({ show: false, message: '' }), 3000);
     };
-    
-    // Fetch categories from API
+
     useEffect(() => {
-        const fetchCategories = async () => {
+        const loadMaster = async () => {
             try {
-                const response = await fetch('/api/search-categories');
-                const data = await response.json();
-                setCategories(data.categories || data.data || []);
-            } catch (error) {
-                console.error('Failed to fetch categories:', error);
+                const [catRes, regRes] = await Promise.all([
+                    fetch('/api/categories', { credentials: 'include', headers: { Accept: 'application/json' } }),
+                    fetch('/api/regions', { credentials: 'include', headers: { Accept: 'application/json' } }),
+                ]);
+                const catData = await catRes.json();
+                const regData = await regRes.json();
+                setCategories(catData.data || catData.categories || []);
+                if (regData.success) setRegions(regData.data || []);
+            } catch {
+                // abaikan error master
             }
         };
-        fetchCategories();
+        loadMaster();
     }, []);
 
-    // ⭐ TAMBAHKAN INI - Fetch regions untuk filter kelurahan
-    useEffect(() => {
-        const fetchRegions = async () => {
-            try {
-                const response = await fetch('/api/regions', {
-                    credentials: 'include',
-                    headers: { 'Accept': 'application/json' }
-                });
-                const data = await response.json();
-                if (data.success) {
-                    setRegions(data.data);
-                }
-            } catch (error) {
-                console.error('Failed to fetch regions:', error);
-            }
-        };
-        fetchRegions();
-    }, []);
-    
-    // Fetch search results
-    const fetchResults = useCallback(async (page = 1) => {
+    const fetchResults = useCallback(async (activeFilters, page = 1) => {
         setLoading(true);
         try {
             const params = new URLSearchParams({
-                page: page,
-                per_page: filters.per_page,
-                ...(filters.keyword && { keyword: filters.keyword }),
-                ...(filters.type !== 'all' && { type: filters.type }),
-                ...(filters.category && { category: filters.category }),
-                ...(filters.location && { location: filters.location }),
-                ...(filters.region_id && { region_id: filters.region_id }),
-                ...(filters.date_from && { date_from: filters.date_from }),
-                ...(filters.date_to && { date_to: filters.date_to }),
-                sort_by: filters.sort_by
+                page: String(page),
+                per_page: String(activeFilters.per_page),
+                sort_by: activeFilters.sort_by,
+                ...(activeFilters.keyword && { keyword: activeFilters.keyword }),
+                ...(activeFilters.type !== 'all' && { type: activeFilters.type }),
+                ...(activeFilters.category && { category: activeFilters.category }),
+                ...(activeFilters.location && { location: activeFilters.location }),
+                ...(activeFilters.region_id && { region_id: activeFilters.region_id }),
+                ...(activeFilters.date_from && { date_from: activeFilters.date_from }),
+                ...(activeFilters.date_to && { date_to: activeFilters.date_to }),
             });
-            
+
             const response = await fetch(`/api/search?${params}`);
             const data = await response.json();
-            console.log('API Response:', data);
-            console.log('Total:', data.total);
-            console.log('Data length:', data.data?.length); 
-            
+
             setSearchResults(data.data || []);
             const p = data.pagination || {};
             setPagination({
                 current_page: p.current_page || 1,
                 last_page: p.last_page || 1,
-                per_page: p.per_page || 12,
-                total: p.total ?? data.data?.length ?? 0
+                per_page: p.per_page || activeFilters.per_page,
+                total: p.total ?? data.data?.length ?? 0,
             });
-        } catch (error) {
-            console.error('Search error:', error);
-            showToast('Gagal melakukan pencarian', 'error');
+        } catch {
+            showToast('Gagal melakukan pencarian. Silakan coba lagi.');
             setSearchResults([]);
         } finally {
             setLoading(false);
         }
-    }, [filters]);
-    
-    // Debounced search for keyword
-    const debouncedSearch = useCallback(
-        debounce(() => {
-            fetchResults(1);
-        }, 500),
-        [fetchResults]
-    );
-    
-    // Trigger search when filters change
+    }, []);
+
     useEffect(() => {
-        if (filters.keyword) {
-            debouncedSearch();
-        } else {
-            fetchResults(1);
-        }
-        }, [filters.type, filters.category, filters.location, filters.region_id, filters.date_from, filters.date_to, filters.sort_by, filters.per_page]);
-    
-    // Handle keyword change with debounce
-    useEffect(() => {
-        if (filters.keyword !== undefined) {
-            debouncedSearch();
-        }
-    }, [filters.keyword]);
-    
-    // Handle filter changes
+        clearTimeout(debounceRef.current);
+        const delay = filters.keyword || filters.location ? 350 : 0;
+        debounceRef.current = setTimeout(() => {
+            fetchResults(filters, 1);
+        }, delay);
+        return () => clearTimeout(debounceRef.current);
+    }, [filters, fetchResults]);
+
     const handleFilterChange = (name, value) => {
-        setFilters(prev => ({ ...prev, [name]: value }));
+        setFilters((prev) => ({ ...prev, [name]: value }));
     };
-    
-    // Reset all filters
+
     const resetFilters = () => {
         setFilters({
             keyword: '',
@@ -150,519 +110,350 @@ export default function SearchPage() {
             date_from: '',
             date_to: '',
             sort_by: 'latest',
-            per_page: 12
+            per_page: 12,
         });
     };
-    
-    // Handle page change
+
     const handlePageChange = (page) => {
         if (page >= 1 && page <= pagination.last_page) {
-            fetchResults(page);
+            fetchResults(filters, page);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     };
-    
-    // Format date
+
     const formatDate = (date) => {
         if (!date) return '-';
         return new Date(date).toLocaleDateString('id-ID', {
             day: 'numeric',
             month: 'short',
-            year: 'numeric'
+            year: 'numeric',
         });
     };
-    
-    // Get status badge
+
     const getStatusBadge = (status) => {
-        switch(status) {
-            case 'pending': return { bg: 'bg-yellow-100', text: 'text-yellow-800', label: '⏳ Menunggu' };
-            case 'verified': return { bg: 'bg-blue-100', text: 'text-blue-800', label: '✅ Terverifikasi' };
-            case 'resolved': return { bg: 'bg-green-100', text: 'text-green-800', label: '🎉 Selesai' };
-            default: return { bg: 'bg-gray-100', text: 'text-gray-800', label: status };
+        switch (status) {
+            case 'pending':
+                return { cls: 'bg-amber-50 text-amber-800 border-amber-200', label: 'Menunggu' };
+            case 'verified':
+                return { cls: 'bg-neutral-100 text-neutral-800 border-neutral-300', label: 'Terverifikasi' };
+            case 'resolved':
+                return { cls: 'bg-emerald-50 text-emerald-800 border-emerald-200', label: 'Selesai' };
+            default:
+                return { cls: 'bg-neutral-100 text-neutral-700 border-neutral-200', label: status };
         }
     };
-    
-    // Sorting options
+
+    const hasActiveFilter = Boolean(
+        filters.keyword ||
+        filters.type !== 'all' ||
+        filters.category ||
+        filters.location ||
+        filters.region_id ||
+        filters.date_from ||
+        filters.date_to
+    );
+
     const sortOptions = [
         { value: 'latest', label: 'Terbaru' },
         { value: 'oldest', label: 'Terlama' },
-        { value: 'name_asc', label: 'Nama (A-Z)' },
-        { value: 'name_desc', label: 'Nama (Z-A)' },
-        { value: 'location_asc', label: 'Lokasi (A-Z)' },
+        { value: 'name_asc', label: 'Nama (A–Z)' },
+        { value: 'name_desc', label: 'Nama (Z–A)' },
+        { value: 'location_asc', label: 'Lokasi (A–Z)' },
     ];
-    
-    // Per page options
-    const perPageOptions = [12, 24, 48, 96];
-    
+
     return (
         <AuthenticatedLayout>
-            {/* Toast Notification */}
+            <Head title="Cari Barang" />
+
             {toast.show && (
-                <div className="fixed top-5 right-5 z-50 animate-slideIn">
-                    <div className={`rounded-lg shadow-lg p-4 flex items-center gap-3 ${
-                        toast.type === 'success' ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'
-                    }`}>
-                        {toast.type === 'success' ? (
-                            <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
-                        ) : (
-                            <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        )}
-                        <span className={`text-sm font-medium ${toast.type === 'success' ? 'text-green-800' : 'text-red-800'}`}>
-                            {toast.message}
-                        </span>
-                    </div>
+                <div className="fixed top-5 right-5 z-50 bg-rose-50 border border-rose-200 text-rose-900 px-4 py-3 rounded-lg shadow-md text-sm font-medium">
+                    {toast.message}
                 </div>
             )}
-            
-            <div className="min-h-screen bg-[#F8FAFC]">
-                <div className="max-w-7xl mx-auto px-4 md:px-6 py-6">
-                    
-                    {/* Header */}
-                    <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                        <div className="flex items-center gap-4">
-                            <div className="w-14 h-14 rounded-2xl bg-white shadow-lg border border-[#185FA5]/10 flex items-center justify-center">
-                                <span className="material-symbols-outlined text-3xl text-[#185FA5]" style={{ fontVariationSettings: '"FILL" 1' }}>search</span>
-                            </div>
-                            <div>
-                                <h1 className="text-2xl md:text-3xl font-extrabold text-[#185FA5]">Cari Barang Temuan &amp; Hilang</h1>
-                                <p className="text-gray-500 text-sm max-w-2xl">
-                                    Gunakan pencarian cerdas kami untuk menemukan kembali barang berharga Anda yang hilang di lingkungan Kecamatan Sambikerep.
-                                </p>
+
+            <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10 space-y-8">
+                {/* Editorial Header */}
+                <div className="pb-6 border-b border-neutral-200">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                        Pencarian Lintas Kelurahan
+                    </p>
+                    <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">
+                        Cari Barang Hilang &amp; Temuan
+                    </h1>
+                    <p className="text-sm text-neutral-500 mt-1">
+                        Telusuri seluruh laporan terverifikasi di Kecamatan Sambikerep berdasarkan kata kunci, kategori, atau wilayah.
+                    </p>
+                </div>
+
+                {/* Search Input Bar */}
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        fetchResults(filters, 1);
+                    }}
+                    className="flex flex-col sm:flex-row gap-3"
+                >
+                    <div className="relative flex-1">
+                        <span className="material-symbols-outlined text-[19px] text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                            search
+                        </span>
+                        <input
+                            type="text"
+                            placeholder="Cari nama barang atau deskripsi (mis. Dompet, Kunci Motor, HP)..."
+                            value={filters.keyword}
+                            onChange={(e) => handleFilterChange('keyword', e.target.value)}
+                            className="w-full pl-11 pr-4 py-2.5 text-sm bg-white border border-neutral-300 rounded-lg focus:border-neutral-950 focus:ring-1 focus:ring-neutral-950"
+                        />
+                    </div>
+                    <button
+                        type="submit"
+                        className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-neutral-800 transition-colors shrink-0"
+                    >
+                        Cari
+                    </button>
+                </form>
+
+                {/* Results Count Bar */}
+                <div className="flex items-center justify-between text-xs text-neutral-500 border-b border-neutral-200 pb-3">
+                    <span className="tabular-nums">
+                        {loading
+                            ? 'Memuat hasil pencarian...'
+                            : `Menampilkan ${searchResults.length} dari ${pagination.total} laporan`}
+                    </span>
+                    {hasActiveFilter && (
+                        <button
+                            type="button"
+                            onClick={resetFilters}
+                            className="font-semibold text-neutral-950 hover:underline underline-offset-4"
+                        >
+                            Reset semua filter
+                        </button>
+                    )}
+                </div>
+
+                {/* Main Split */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                    {/* Bordered Filter Sidebar */}
+                    <aside className="lg:col-span-3 bg-white border border-neutral-200 rounded-xl p-5 space-y-5">
+                        <div>
+                            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500 mb-2">
+                                Tipe Laporan
+                            </label>
+                            <div className="space-y-2">
+                                {[
+                                    { value: 'all', label: 'Semua Laporan' },
+                                    { value: 'lost', label: 'Barang Hilang' },
+                                    { value: 'found', label: 'Barang Temuan' },
+                                ].map((opt) => (
+                                    <label key={opt.value} className="flex items-center gap-2.5 cursor-pointer text-sm text-neutral-700">
+                                        <input
+                                            type="radio"
+                                            name="report_type"
+                                            value={opt.value}
+                                            checked={filters.type === opt.value}
+                                            onChange={() => handleFilterChange('type', opt.value)}
+                                            className="w-4 h-4 text-neutral-950 border-neutral-300 focus:ring-neutral-950"
+                                        />
+                                        <span>{opt.label}</span>
+                                    </label>
+                                ))}
                             </div>
                         </div>
-                    </header>
-                    
-                    {/* Prominent Search Bar */}
-                    <div className="flex flex-col md:flex-row gap-3 p-3 bg-white rounded-2xl border border-gray-200 shadow-lg focus-within:ring-2 focus-within:ring-[#185FA5]/20 transition-all duration-300 mb-6">
-                        <div className="flex-1 flex items-center gap-3 px-2">
-                            <span className="material-symbols-outlined text-[#185FA5]">search</span>
+
+                        <div>
+                            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500 mb-1.5">
+                                Kategori
+                            </label>
+                            <select
+                                value={filters.category}
+                                onChange={(e) => handleFilterChange('category', e.target.value)}
+                                className="w-full rounded-lg border border-neutral-300 text-sm bg-white py-2 px-3 focus:border-neutral-950 focus:ring-1 focus:ring-neutral-950"
+                            >
+                                <option value="">Semua Kategori</option>
+                                {categories.map((cat) => (
+                                    <option key={cat} value={cat}>{cat}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500 mb-1.5">
+                                Kelurahan
+                            </label>
+                            <select
+                                value={filters.region_id}
+                                onChange={(e) => handleFilterChange('region_id', e.target.value)}
+                                className="w-full rounded-lg border border-neutral-300 text-sm bg-white py-2 px-3 focus:border-neutral-950 focus:ring-1 focus:ring-neutral-950"
+                            >
+                                <option value="">Semua Kelurahan</option>
+                                {regions.map((region) => (
+                                    <option key={region.id} value={region.id}>{region.name}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500 mb-1.5">
+                                Lokasi Spesifik
+                            </label>
                             <input
                                 type="text"
-                                placeholder="Apa yang Anda cari? (Contoh: Kunci, Botol Minum, Jaket...)"
-                                value={filters.keyword}
-                                onChange={(e) => handleFilterChange('keyword', e.target.value)}
-                                className="flex-1 border-none focus:ring-0 text-base placeholder:text-gray-400 p-2 outline-none"
+                                placeholder="Nama jalan atau tempat"
+                                value={filters.location}
+                                onChange={(e) => handleFilterChange('location', e.target.value)}
+                                className="w-full px-3 py-2 border border-neutral-300 bg-white rounded-lg text-sm focus:border-neutral-950 focus:ring-1 focus:ring-neutral-950"
                             />
                         </div>
-                        <button 
-                            className="bg-[#185FA5] text-white px-8 py-3 rounded-xl font-bold hover:bg-[#0C447C] transition-colors shadow-md flex items-center justify-center gap-2"
-                        >
-                            <span className="material-symbols-outlined text-sm">search</span>
-                            Search
-                        </button>
-                    </div>
-                    
-                    {/* Results Info & Sort */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4 border-b border-gray-200 pb-3">
-                        <span className="text-sm text-gray-500">
-                            {!loading && (
-                                <>Menampilkan <span className="text-[#185FA5] font-bold">{searchResults.length}</span> dari <span className="font-bold text-gray-700">{pagination.total}</span> hasil</>
-                            )}
-                            {loading && (
-                                <span className="text-gray-400">Mencari...</span>
-                            )}
-                        </span>
-                    </div>
-                    
-                    {/* Filter Section - Sidebar Style */}
-                    <div className="flex flex-col lg:flex-row gap-6">
-                        {/* Left Sidebar - Filters */}
-                        <aside className="w-full lg:w-[280px] flex-shrink-0 space-y-4">
-                            {/* Filters Card */}
-                            <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-                                <div className="flex items-center justify-between mb-4">
-                                    <h3 className="font-bold text-[#185FA5]">Filters</h3>
-                                    <button 
+
+                        <div className="space-y-2">
+                            <span className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">
+                                Rentang Tanggal
+                            </span>
+                            <input
+                                type="date"
+                                value={filters.date_from}
+                                onChange={(e) => handleFilterChange('date_from', e.target.value)}
+                                className="w-full rounded-lg border border-neutral-300 text-sm bg-white py-1.5 px-3 focus:border-neutral-950 focus:ring-1 focus:ring-neutral-950"
+                            />
+                            <input
+                                type="date"
+                                value={filters.date_to}
+                                onChange={(e) => handleFilterChange('date_to', e.target.value)}
+                                className="w-full rounded-lg border border-neutral-300 text-sm bg-white py-1.5 px-3 focus:border-neutral-950 focus:ring-1 focus:ring-neutral-950"
+                            />
+                        </div>
+
+                        <div>
+                            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500 mb-1.5">
+                                Urutkan
+                            </label>
+                            <select
+                                value={filters.sort_by}
+                                onChange={(e) => handleFilterChange('sort_by', e.target.value)}
+                                className="w-full rounded-lg border border-neutral-300 text-sm bg-white py-2 px-3 focus:border-neutral-950 focus:ring-1 focus:ring-neutral-950"
+                            >
+                                {sortOptions.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </aside>
+
+                    {/* Results Grid */}
+                    <div className="lg:col-span-9">
+                        {loading ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-7">
+                                {[...Array(6)].map((_, i) => (
+                                    <div key={i} className="animate-pulse space-y-3">
+                                        <div className="aspect-[4/3] bg-neutral-200 rounded-lg" />
+                                        <div className="h-4 bg-neutral-200 rounded w-3/4" />
+                                        <div className="h-3 bg-neutral-200 rounded w-1/2" />
+                                    </div>
+                                ))}
+                            </div>
+                        ) : searchResults.length === 0 ? (
+                            <div className="py-16 text-center border-y border-neutral-200">
+                                <h3 className="text-base font-semibold text-neutral-950">Tidak ada hasil ditemukan</h3>
+                                <p className="text-sm text-neutral-500 mt-1 max-w-sm mx-auto">
+                                    {hasActiveFilter
+                                        ? 'Coba ubah kata kunci atau reset filter pencarian Anda.'
+                                        : 'Belum ada laporan terverifikasi yang tersedia untuk dicari saat ini.'}
+                                </p>
+                                {hasActiveFilter && (
+                                    <button
+                                        type="button"
                                         onClick={resetFilters}
-                                        className="text-xs text-[#185FA5] hover:underline"
+                                        className="mt-5 px-5 py-2.5 bg-neutral-950 text-white rounded-full text-sm font-semibold hover:bg-neutral-800 transition-colors"
                                     >
-                                        Reset All
+                                        Reset Filter
                                     </button>
-                                </div>
-                                
-                                {/* Report Type */}
-                                <div className="mb-5">
-                                    <span className="block font-semibold text-sm text-gray-700 mb-3">Report Type</span>
-                                    <div className="space-y-2">
-                                        <label className="flex items-center gap-3 cursor-pointer group">
-                                            <input 
-                                                type="radio" 
-                                                name="report_type" 
-                                                value="all"
-                                                checked={filters.type === 'all'}
-                                                onChange={() => handleFilterChange('type', 'all')}
-                                                className="w-4 h-4 text-[#185FA5] border-gray-300 focus:ring-[#185FA5]"
-                                            />
-                                            <span className="text-sm text-gray-600 group-hover:text-[#185FA5] transition-colors">Semua Laporan</span>
-                                        </label>
-                                        <label className="flex items-center gap-3 cursor-pointer group">
-                                            <input 
-                                                type="radio" 
-                                                name="report_type"
-                                                value="lost"
-                                                checked={filters.type === 'lost'}
-                                                onChange={() => handleFilterChange('type', 'lost')}
-                                                className="w-4 h-4 text-[#185FA5] border-gray-300 focus:ring-[#185FA5]"
-                                            />
-                                            <span className="text-sm text-gray-600 group-hover:text-[#185FA5] transition-colors">Barang Hilang</span>
-                                        </label>
-                                        <label className="flex items-center gap-3 cursor-pointer group">
-                                            <input 
-                                                type="radio" 
-                                                name="report_type"
-                                                value="found"
-                                                checked={filters.type === 'found'}
-                                                onChange={() => handleFilterChange('type', 'found')}
-                                                className="w-4 h-4 text-[#185FA5] border-gray-300 focus:ring-[#185FA5]"
-                                            />
-                                            <span className="text-sm text-gray-600 group-hover:text-[#185FA5] transition-colors">Barang Ditemukan</span>
-                                        </label>
-                                    </div>
-                                </div>
-                                
-                                {/* Categories */}
-                                <div className="mb-5">
-                                    <span className="block font-semibold text-sm text-gray-700 mb-3">Categories</span>
-                                    <div className="space-y-2 max-h-40 overflow-y-auto custom-scrollbar">
-                                        <label className="flex items-center gap-3 cursor-pointer group">
-                                            <input 
-                                                type="radio"
-                                                name="category"
-                                                value=""
-                                                checked={filters.category === ''}
-                                                onChange={() => handleFilterChange('category', '')}
-                                                className="w-4 h-4 text-[#185FA5] border-gray-300 focus:ring-[#185FA5]"
-                                            />
-                                            <span className="text-sm text-gray-600 group-hover:text-[#185FA5] transition-colors">Semua Kategori</span>
-                                        </label>
-                                        {categories.map(cat => (
-                                            <label key={cat} className="flex items-center gap-3 cursor-pointer group">
-                                                <input 
-                                                    type="radio"
-                                                    name="category"
-                                                    value={cat}
-                                                    checked={filters.category === cat}
-                                                    onChange={() => handleFilterChange('category', cat)}
-                                                    className="w-4 h-4 text-[#185FA5] border-gray-300 focus:ring-[#185FA5]"
-                                                />
-                                                <span className="text-sm text-gray-600 group-hover:text-[#185FA5] transition-colors">{cat}</span>
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
-                                
-                                {/* Location */}
-                                <div className="mb-5">
-                                    <span className="block font-semibold text-sm text-gray-700 mb-2">Lokasi</span>
-                                    <input
-                                        type="text"
-                                        placeholder="Cari berdasarkan lokasi..."
-                                        value={filters.location}
-                                        onChange={(e) => handleFilterChange('location', e.target.value)}
-                                        className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#185FA5] focus:border-transparent text-sm"
-                                    />
-                                </div>
-
-                                {/* ⭐ Kelurahan - TAMBAHKAN DI SINI ⭐ */}
-                                <div className="mb-5">
-                                    <span className="block font-semibold text-sm text-gray-700 mb-2">Kelurahan</span>
-                                    <select
-                                        value={filters.region_id}
-                                        onChange={(e) => handleFilterChange('region_id', e.target.value)}
-                                        className="w-full rounded-lg border-gray-200 focus:border-[#185FA5] focus:ring-[#185FA5] text-sm bg-white p-2"
-                                    >
-                                        <option value="">Semua Kelurahan</option>
-                                        {regions.map(region => (
-                                            <option key={region.id} value={region.id}>{region.name}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                                
-                                {/* Date Range */}
-                                <div className="mb-5">
-                                    <span className="block font-semibold text-sm text-gray-700 mb-2">Date Range</span>
-                                    <div className="space-y-2">
-                                        <div>
-                                            <label className="text-[10px] font-bold text-gray-400 block uppercase tracking-wider mb-1">From</label>
-                                            <input 
-                                                type="date"
-                                                value={filters.date_from}
-                                                onChange={(e) => handleFilterChange('date_from', e.target.value)}
-                                                className="w-full rounded-lg border-gray-200 focus:border-[#185FA5] focus:ring-[#185FA5] text-sm bg-white p-2"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="text-[10px] font-bold text-gray-400 block uppercase tracking-wider mb-1">To</label>
-                                            <input 
-                                                type="date"
-                                                value={filters.date_to}
-                                                onChange={(e) => handleFilterChange('date_to', e.target.value)}
-                                                className="w-full rounded-lg border-gray-200 focus:border-[#185FA5] focus:ring-[#185FA5] text-sm bg-white p-2"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                {/* ⭐ TAMBAHKAN INI - SORTING DI SIDEBAR ⭐ */}
-                                <div className="mb-5">
-                                    <span className="block font-semibold text-sm text-gray-700 mb-2">Urutkan</span>
-                                    <select
-                                        value={filters.sort_by}
-                                        onChange={(e) => handleFilterChange('sort_by', e.target.value)}
-                                        className="w-full rounded-lg border-gray-200 focus:border-[#185FA5] focus:ring-[#185FA5] text-sm bg-white p-2"
-                                    >
-                                        {sortOptions.map(opt => (
-                                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                {/* Per Page */}
-                                <div>
-                                    <span className="block font-semibold text-sm text-gray-700 mb-2">Per Halaman</span>
-                                    <select
-                                        value={filters.per_page}
-                                        onChange={(e) => handleFilterChange('per_page', parseInt(e.target.value))}
-                                        className="w-full rounded-lg border-gray-200 focus:border-[#185FA5] focus:ring-[#185FA5] text-sm bg-white p-2"
-                                    >
-                                        {perPageOptions.map(opt => (
-                                            <option key={opt} value={opt}>{opt} per halaman</option>
-                                        ))}
-                                    </select>
-                                </div>
+                                )}
                             </div>
-                            
-                            {/* Tips Card */}
-                            <div className="bg-[#185FA5] rounded-2xl p-5 text-white shadow-xl overflow-hidden relative group">
-                                <div className="absolute -right-8 -top-8 w-32 h-32 bg-white/10 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700"></div>
-                                <div className="relative z-10">
-                                    <h4 className="font-bold text-lg mb-2">Ingin Barang Anda Cepat Ketemu?</h4>
-                                    <p className="text-sm opacity-90 mb-4">Pastikan deskripsi barang Anda sangat detail. Berikan informasi ciri khas seperti stiker, goresan, atau merk spesifik.</p>
-                                    <div className="space-y-2">
-                                        <div className="flex items-center gap-3 px-4 py-2 bg-white/20 rounded-full backdrop-blur-md border border-white/30">
-                                            <span className="material-symbols-outlined">photo_camera</span>
-                                            <span className="text-sm font-medium">Gunakan Foto Jelas</span>
-                                        </div>
-                                        <div className="flex items-center gap-3 px-4 py-2 bg-white/20 rounded-full backdrop-blur-md border border-white/30">
-                                            <span className="material-symbols-outlined">history</span>
-                                            <span className="text-sm font-medium">Cek Riwayat Berkala</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </aside>
-                        
-                        {/* Right Content - Results */}
-                        <div className="flex-1">
-                            {/* Search Results Grid */}
-                            {loading ? (
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    {[...Array(6)].map((_, i) => (
-                                        <div key={i} className="bg-white rounded-2xl border border-gray-200 overflow-hidden animate-pulse">
-                                            <div className="h-48 bg-gray-200"></div>
-                                            <div className="p-4">
-                                                <div className="h-5 bg-gray-200 rounded w-3/4 mb-2"></div>
-                                                <div className="h-4 bg-gray-200 rounded w-1/2 mb-3"></div>
-                                                <div className="h-3 bg-gray-200 rounded w-full mb-1"></div>
-                                                <div className="h-3 bg-gray-200 rounded w-2/3"></div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : searchResults.length === 0 ? (
-                                <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
-                                    <div className="text-6xl mb-4">🔍</div>
-                                    <h3 className="text-lg font-semibold text-gray-900 mb-2">Tidak ada hasil ditemukan</h3>
-                                    <p className="text-gray-500 mb-4">
-                                        {filters.keyword || filters.category || filters.location || filters.date_from || filters.date_to 
-                                            ? 'Coba gunakan kata kunci atau filter yang berbeda'
-                                            : 'Mulai cari barang dengan mengetikkan kata kunci di atas'}
-                                    </p>
-                                    {filters.keyword && (
-                                        <button
-                                            onClick={() => handleFilterChange('keyword', '')}
-                                            className="px-4 py-2 bg-[#185FA5] text-white rounded-lg hover:bg-[#0C447C] transition"
-                                        >
-                                            Hapus Pencarian
-                                        </button>
-                                    )}
-                                </div>
-                            ) : (
-                                <>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        {searchResults.map((report) => {
-                                            const statusBadge = getStatusBadge(report.status);
-                                            return (
-                                                <Link 
-                                                    key={report.id} 
-                                                    href={`/reports/${report.id}`}
-                                                    className="group bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
-                                                >
-                                                    {/* Image Section */}
-                                                    <div className="h-48 relative overflow-hidden bg-gray-100">
-                                                        <div className="absolute top-3 left-3 z-10">
-                                                            <span className={`px-3 py-1 font-bold text-[10px] rounded-full uppercase tracking-widest backdrop-blur-md ${
-                                                                report.type === 'lost' 
-                                                                    ? 'bg-red-500/10 text-red-600' 
-                                                                    : 'bg-green-500/10 text-green-600'
-                                                            }`}>
-                                                                {report.type === 'lost' ? 'Hilang' : 'Ditemukan'}
-                                                            </span>
-                                                        </div>
-                                                        <div className="absolute top-3 right-3 z-10">
-                                                            <span className={`px-3 py-1 font-bold text-[10px] rounded-full uppercase tracking-widest backdrop-blur-md ${statusBadge.bg} ${statusBadge.text}`}>
-                                                                {statusBadge.label}
-                                                            </span>
-                                                        </div>
-                                                        {report.photo ? (
-                                                            <img 
-                                                                src={`/storage/${report.photo}`} 
-                                                                alt={report.item_name}
-                                                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                                                            />
-                                                        ) : (
-                                                            <div className="w-full h-full flex items-center justify-center">
-                                                                <span className="text-5xl">{report.type === 'lost' ? '🔍' : '📦'}</span>
-                                                            </div>
-                                                        )}
-                                                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                                                    </div>
-                                                    
-                                                    {/* Content */}
-                                                    <div className="p-4 space-y-2">
-                                                        <div>
-                                                            <div className="flex justify-between items-start">
-                                                                <h3 className="font-bold text-gray-900 group-hover:text-[#185FA5] transition-colors text-lg">
-                                                                    {report.item_name}
-                                                                </h3>
-                                                                <span className="text-xs text-gray-400">#{report.id}</span>
-                                                            </div>
-                                                            <p className="text-sm text-gray-500 mt-1 line-clamp-2">
-                                                                {report.description || `Barang ${report.type === 'lost' ? 'hilang' : 'ditemukan'} di area kecamatan.`}
-                                                            </p>
-                                                        </div>
-                                                        
-                                                        <div className="flex flex-col gap-2 pt-2">
-                                                            <div className="flex items-center gap-2 text-xs text-gray-500">
-                                                                <span className="material-symbols-outlined text-sm">location_on</span>
-                                                                {report.location}
-                                                            </div>
-                                                            {report.region && (
-                                                                <div className="flex items-center gap-2 text-xs text-gray-500">
-                                                                    <span className="material-symbols-outlined text-sm">map</span>
-                                                                    {report.region.name}
-                                                                </div>
-                                                            )}
-                                                            <div className="flex items-center gap-2 text-xs text-gray-500">
-                                                                <span className="material-symbols-outlined text-sm">calendar_today</span>
-                                                                {formatDate(report.date)}
-                                                            </div>
-                                                        </div>
-                                                        
-                                                        <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
-                                                            {report.category && (
-                                                                <span className="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded-full">
-                                                                    {report.category}
-                                                                </span>
-                                                            )}
-                                                            {report.color && (
-                                                                <span className="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded-full flex items-center gap-1">
-                                                                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: report.color.toLowerCase() }}></span>
-                                                                    {report.color}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </Link>
-                                            );
-                                        })}
-                                    </div>
-                                    
-                                    {/* Pagination */}
-                                    {pagination.last_page > 1 && (
-                                        <div className="flex justify-center items-center gap-2 mt-8">
-                                            <button
-                                                onClick={() => handlePageChange(pagination.current_page - 1)}
-                                                disabled={pagination.current_page === 1}
-                                                className="p-2 border border-gray-200 rounded-lg text-gray-400 hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                        ) : (
+                            <>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-7">
+                                    {searchResults.map((report) => {
+                                        const st = getStatusBadge(report.status);
+                                        return (
+                                            <Link
+                                                key={report.id}
+                                                href={`/reports/${report.id}`}
+                                                className="group bg-white border border-neutral-200 rounded-xl overflow-hidden hover:border-neutral-400 transition-colors flex flex-col"
                                             >
-                                                <span className="material-symbols-outlined text-sm">chevron_left</span>
-                                            </button>
-                                            
-                                            {[...Array(Math.min(5, pagination.last_page))].map((_, i) => {
-                                                let pageNum;
-                                                if (pagination.last_page <= 5) {
-                                                    pageNum = i + 1;
-                                                } else if (pagination.current_page <= 3) {
-                                                    pageNum = i + 1;
-                                                } else if (pagination.current_page >= pagination.last_page - 2) {
-                                                    pageNum = pagination.last_page - 4 + i;
-                                                } else {
-                                                    pageNum = pagination.current_page - 2 + i;
-                                                }
-                                                
-                                                return (
-                                                    <button
-                                                        key={pageNum}
-                                                        onClick={() => handlePageChange(pageNum)}
-                                                        className={`w-10 h-10 rounded-lg font-medium transition ${
-                                                            pagination.current_page === pageNum
-                                                                ? 'bg-[#185FA5] text-white shadow-md'
-                                                                : 'border border-gray-200 text-gray-600 hover:bg-gray-50'
+                                                <div className="aspect-[4/3] relative bg-neutral-100 overflow-hidden">
+                                                    <span
+                                                        className={`absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 text-[11px] font-semibold rounded-full ${
+                                                            report.type === 'lost'
+                                                                ? 'bg-rose-600 text-white'
+                                                                : 'bg-neutral-950 text-white'
                                                         }`}
                                                     >
-                                                        {pageNum}
-                                                    </button>
-                                                );
-                                            })}
-                                            
-                                            <button
-                                                onClick={() => handlePageChange(pagination.current_page + 1)}
-                                                disabled={pagination.current_page === pagination.last_page}
-                                                className="p-2 border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                                            >
-                                                <span className="material-symbols-outlined text-sm">chevron_right</span>
-                                            </button>
-                                        </div>
-                                    )}
-                                </>
-                            )}
-                        </div>
+                                                        {report.type === 'lost' ? 'Hilang' : 'Temuan'}
+                                                    </span>
+                                                    {report.photo ? (
+                                                        <img
+                                                            src={`/storage/${report.photo}`}
+                                                            alt={report.item_name}
+                                                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                                                        />
+                                                    ) : (
+                                                        <div className="w-full h-full flex items-center justify-center text-neutral-400">
+                                                            <span className="material-symbols-outlined text-4xl">
+                                                                {report.type === 'lost' ? 'search' : 'inventory_2'}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                </div>
+
+                                                <div className="p-4 flex-1 flex flex-col">
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <h3 className="font-semibold text-neutral-950 group-hover:underline underline-offset-4 text-sm">
+                                                            {report.item_name}
+                                                        </h3>
+                                                        <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-full border shrink-0 ${st.cls}`}>
+                                                            {st.label}
+                                                        </span>
+                                                    </div>
+                                                    <p className="text-xs text-neutral-500 mt-1 line-clamp-2">
+                                                        {report.description || `Barang ${report.type === 'lost' ? 'hilang' : 'ditemukan'} di Kecamatan Sambikerep.`}
+                                                    </p>
+                                                    <div className="mt-2 text-xs text-neutral-400 truncate">
+                                                        {report.location}{report.region ? `, ${report.region.name}` : ''} · {formatDate(report.date)}
+                                                    </div>
+                                                </div>
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+
+                                {pagination.last_page > 1 && (
+                                    <div className="flex justify-center items-center gap-2 mt-10">
+                                        <button
+                                            type="button"
+                                            onClick={() => handlePageChange(pagination.current_page - 1)}
+                                            disabled={pagination.current_page === 1}
+                                            className="px-4 py-2 border border-neutral-300 rounded-full text-xs font-medium text-neutral-700 bg-white hover:bg-neutral-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                                        >
+                                            Sebelumnya
+                                        </button>
+                                        <span className="text-xs font-medium text-neutral-500 px-3 tabular-nums">
+                                            Halaman {pagination.current_page} / {pagination.last_page}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => handlePageChange(pagination.current_page + 1)}
+                                            disabled={pagination.current_page === pagination.last_page}
+                                            className="px-4 py-2 border border-neutral-300 rounded-full text-xs font-medium text-neutral-700 bg-white hover:bg-neutral-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                                        >
+                                            Selanjutnya
+                                        </button>
+                                    </div>
+                                )}
+                            </>
+                        )}
                     </div>
-                    
                 </div>
             </div>
-            
-            <style>{`
-                @keyframes slideIn {
-                    from { transform: translateX(100%); opacity: 0; }
-                    to { transform: translateX(0); opacity: 1; }
-                }
-                .animate-slideIn { animation: slideIn 0.3s ease-out; }
-                .line-clamp-1 {
-                    display: -webkit-box;
-                    -webkit-line-clamp: 1;
-                    -webkit-box-orient: vertical;
-                    overflow: hidden;
-                }
-                .line-clamp-2 {
-                    display: -webkit-box;
-                    -webkit-line-clamp: 2;
-                    -webkit-box-orient: vertical;
-                    overflow: hidden;
-                }
-                .custom-scrollbar::-webkit-scrollbar {
-                    width: 4px;
-                }
-                .custom-scrollbar::-webkit-scrollbar-thumb {
-                    background: #e1e2e9;
-                    border-radius: 10px;
-                }
-            `}</style>
         </AuthenticatedLayout>
     );
 }
