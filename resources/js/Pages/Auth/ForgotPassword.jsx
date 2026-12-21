@@ -19,13 +19,13 @@ export default function ForgotPassword({ status }) {
             <Head title="Lupa Kata Sandi" />
 
             <div className="mb-6">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-500">
                     Pemulihan Akses
                 </p>
-                <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">
+                <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">
                     Reset Kata Sandi
                 </h1>
-                <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
+                <p className="mt-2 text-sm text-ink-600 leading-relaxed">
                     Masukkan alamat email terdaftar Anda. Kami akan mengirimkan tautan untuk mengatur ulang kata sandi.
                 </p>
             </div>
@@ -38,7 +38,7 @@ export default function ForgotPassword({ status }) {
 
             <form onSubmit={submit} className="space-y-4">
                 <div>
-                    <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-[0.08em] text-neutral-600 mb-2">
+                    <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-600 mb-2">
                         Alamat Email
                     </label>
                     <TextInput
@@ -55,7 +55,7 @@ export default function ForgotPassword({ status }) {
                 </div>
 
                 <div className="pt-2 flex items-center justify-between gap-4">
-                    <Link href={route('login')} className="text-xs font-medium text-neutral-500 hover:text-neutral-950">
+                    <Link href={route('login')} className="text-xs font-medium text-ink-500 hover:text-ink-950">
                         ← Kembali masuk
                     </Link>
                     <PrimaryButton disabled={processing}>

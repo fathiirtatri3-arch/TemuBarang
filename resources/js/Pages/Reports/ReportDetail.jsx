@@ -214,12 +214,12 @@ export default function ReportDetail() {
     const isLost = report.type === 'lost';
     const statusConfig = {
         pending: { label: 'Menunggu Verifikasi', bg: 'bg-amber-100', text: 'text-amber-800', dot: 'bg-amber-500' },
-        verified: { label: 'Terverifikasi', bg: 'bg-blue-100', text: 'text-blue-800', dot: 'bg-blue-600' },
+        verified: { label: 'Terverifikasi', bg: 'bg-brand-100', text: 'text-brand-800', dot: 'bg-brand-600' },
         resolved: { label: 'Selesai', bg: 'bg-emerald-100', text: 'text-emerald-800', dot: 'bg-emerald-600' },
         matched: { label: 'Serah Terima', bg: 'bg-indigo-100', text: 'text-indigo-800', dot: 'bg-indigo-600' },
         expired: { label: 'Kedaluwarsa', bg: 'bg-amber-100', text: 'text-amber-800', dot: 'bg-amber-600' },
         rejected: { label: 'Ditolak', bg: 'bg-rose-100', text: 'text-rose-800', dot: 'bg-rose-600' },
-    }[report.status] || { label: report.status, bg: 'bg-slate-100', text: 'text-slate-700', dot: 'bg-slate-400' };
+    }[report.status] || { label: report.status, bg: 'bg-ink-100', text: 'text-ink-700', dot: 'bg-ink-400' };
 
     return (
         <AuthenticatedLayout>
@@ -229,9 +229,9 @@ export default function ReportDetail() {
                 <div className="fixed top-5 right-5 z-50" style={{ animation: 'slideIn 0.3s ease-out' }}>
                     <div className={`rounded-xl shadow-lg px-4 py-3 flex items-center gap-3 border ${
                         toast.type === 'success' ? 'bg-green-50 border-green-200' :
-                        toast.type === 'error' ? 'bg-red-50 border-red-200' : 'bg-blue-50 border-blue-200'
+                        toast.type === 'error' ? 'bg-red-50 border-red-200' : 'bg-brand-50 border-brand-200'
                     }`}>
-                        <span className={`text-sm font-semibold ${toast.type === 'success' ? 'text-green-800' : toast.type === 'error' ? 'text-red-800' : 'text-blue-800'}`}>
+                        <span className={`text-sm font-semibold ${toast.type === 'success' ? 'text-green-800' : toast.type === 'error' ? 'text-red-800' : 'text-brand-800'}`}>
                             {toast.message}
                         </span>
                     </div>
@@ -242,16 +242,16 @@ export default function ReportDetail() {
             {showReceiveModal && (
                 <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
                     <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
-                        <h3 className="text-lg font-bold text-gray-900 mb-1">Catat Barang Diterima</h3>
-                        <p className="text-gray-500 text-sm mb-4">
+                        <h3 className="text-lg font-bold text-ink-900 mb-1">Catat Barang Diterima</h3>
+                        <p className="text-ink-500 text-sm mb-4">
                             Baca nomor seri atau IMEI langsung dari <strong>fisik perangkat</strong> (bukan dari pengakuan penemu).
                             {report.category === 'Elektronik' && (
-                                <span className="block mt-2 text-xs text-gray-600 bg-blue-50 border border-blue-200 rounded-lg p-2">
+                                <span className="block mt-2 text-xs text-ink-600 bg-brand-50 border border-brand-200 rounded-lg p-2">
                                     💡 Untuk barang elektronik, isi IMEI 15 digit yang sah. Nilainya akan dibandingkan otomatis dengan yang dilaporkan penemu — kalau berbeda, sistem memberi peringatan.
                                 </span>
                             )}
                         </p>
-                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
+                        <label className="block text-xs font-bold text-ink-500 uppercase tracking-wider mb-1.5">
                             Nomor seri / IMEI <span className="text-red-500">*</span>
                         </label>
                         <input
@@ -259,7 +259,7 @@ export default function ReportDetail() {
                             inputMode="numeric"
                             value={serialInput}
                             onChange={(e) => setSerialInput(e.target.value.replace(/[^\d\s-]/g, ''))}
-                            className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#185FA5]"
+                            className="w-full px-4 py-2.5 border border-ink-200 rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#1E6862]"
                             placeholder="Mis. 352099001761481 (15 digit)"
                         />
                         {serialInput && report.category === 'Elektronik' && (
@@ -270,7 +270,7 @@ export default function ReportDetail() {
                             </p>
                         )}
                         <div className="flex gap-3 justify-end mt-5">
-                            <button onClick={() => setShowReceiveModal(false)} className="px-4 py-2 border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 transition text-sm font-semibold">
+                            <button onClick={() => setShowReceiveModal(false)} className="px-4 py-2 border border-ink-200 rounded-xl text-ink-600 hover:bg-ink-50 transition text-sm font-semibold">
                                 Batal
                             </button>
                             <button onClick={receiveItem} className="px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition text-sm font-bold">
@@ -285,10 +285,10 @@ export default function ReportDetail() {
             {showDeleteModal && (
                 <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
                     <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
-                        <h3 className="text-lg font-bold text-gray-900 mb-2">Hapus Laporan</h3>
-                        <p className="text-gray-500 text-sm mb-6">Apakah Anda yakin ingin menghapus laporan "<strong>{report.item_name}</strong>"? Tindakan ini tidak dapat dibatalkan.</p>
+                        <h3 className="text-lg font-bold text-ink-900 mb-2">Hapus Laporan</h3>
+                        <p className="text-ink-500 text-sm mb-6">Apakah Anda yakin ingin menghapus laporan "<strong>{report.item_name}</strong>"? Tindakan ini tidak dapat dibatalkan.</p>
                         <div className="flex gap-3 justify-end">
-                            <button onClick={() => setShowDeleteModal(false)} className="px-4 py-2 border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 transition text-sm font-semibold">Batal</button>
+                            <button onClick={() => setShowDeleteModal(false)} className="px-4 py-2 border border-ink-200 rounded-xl text-ink-600 hover:bg-ink-50 transition text-sm font-semibold">Batal</button>
                             <button onClick={handleDelete} disabled={processing} className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition text-sm font-semibold disabled:opacity-50">
                                 {processing ? 'Menghapus...' : 'Ya, Hapus'}
                             </button>
@@ -301,24 +301,24 @@ export default function ReportDetail() {
             {selectedImage && (
                 <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center cursor-pointer" onClick={() => setSelectedImage(null)}>
                     <img src={selectedImage} alt="Full size" className="max-w-full max-h-full object-contain p-4" />
-                    <button className="absolute top-4 right-4 text-white text-3xl hover:text-gray-300">✕</button>
+                    <button className="absolute top-4 right-4 text-white text-3xl hover:text-ink-300">✕</button>
                 </div>
             )}
 
-            <div className="min-h-screen bg-[#FAF9F7]">
+            <div className="min-h-screen bg-[#F3F1EA]">
                 <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10">
 
                     {/* Breadcrumb + Editorial Header */}
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-neutral-200 mb-8">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-ink-200 mb-8">
                         <div>
-                            <nav className="flex items-center gap-1.5 text-xs text-neutral-500 mb-2">
-                                <Link href="/reports" className="hover:text-neutral-950 transition">Laporan</Link>
+                            <nav className="flex items-center gap-1.5 text-xs text-ink-500 mb-2">
+                                <Link href="/reports" className="hover:text-ink-950 transition">Laporan</Link>
                                 <span>/</span>
                                 <span>{isLost ? 'Barang Hilang' : 'Barang Temuan'}</span>
                                 <span>/</span>
-                                <span className="text-neutral-950 font-semibold tabular-nums">#{report.id}</span>
+                                <span className="text-ink-950 font-semibold tabular-nums">#{report.id}</span>
                             </nav>
-                            <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">Detail Laporan</h1>
+                            <h1 className="text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">Detail Laporan</h1>
                         </div>
                         <div className="flex items-center gap-2.5">
                             {/* Status badge */}
@@ -329,7 +329,7 @@ export default function ReportDetail() {
                             {/* Share */}
                             <button
                                 onClick={() => { navigator.clipboard.writeText(window.location.href); showToast('Link disalin!', 'success'); }}
-                                className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white border border-neutral-300 rounded-full text-xs font-medium text-neutral-700 hover:bg-neutral-50 transition"
+                                className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white border border-ink-300 rounded-full text-xs font-medium text-ink-700 hover:bg-ink-50 transition"
                             >
                                 <span className="material-symbols-outlined text-[15px]">share</span>
                                 Bagikan
@@ -344,9 +344,9 @@ export default function ReportDetail() {
                         <div className="lg:col-span-2 space-y-5">
 
                             {/* Photo Card */}
-                            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                            <div className="bg-white rounded-2xl border border-ink-100 shadow-sm overflow-hidden">
                                 {/* Foto besar */}
-                                <div className="relative h-80 md:h-96 overflow-hidden bg-gray-100 group cursor-pointer"
+                                <div className="relative h-80 md:h-96 overflow-hidden bg-ink-100 group cursor-pointer"
                                     onClick={() => photoSrc && setSelectedImage(photoSrc)}>
                                     {photoSrc ? (
                                         <img
@@ -358,7 +358,7 @@ export default function ReportDetail() {
                                         <div className="w-full h-full flex items-center justify-center">
                                             <div className="text-center">
                                                 <div className="text-7xl mb-3">{isLost ? '🔍' : '📦'}</div>
-                                                <p className="text-gray-400 text-sm">Tidak ada foto</p>
+                                                <p className="text-ink-400 text-sm">Tidak ada foto</p>
                                             </div>
                                         </div>
                                     )}
@@ -378,7 +378,7 @@ export default function ReportDetail() {
                                             {isLost ? 'Barang Hilang' : 'Barang Temuan'}
                                         </span>
                                         {report.category && (
-                                            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-blue-600 border border-blue-100">
+                                            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-brand-50 text-brand-600 border border-brand-100">
                                                 {report.category}
                                             </span>
                                         )}
@@ -391,26 +391,26 @@ export default function ReportDetail() {
                                     </div>
 
                                     {report.photo_sensitive && !(report.has_original_photo && report.can_view_original) && (
-                                        <div className="flex gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                            <span className="material-symbols-outlined text-slate-500 text-lg">visibility_off</span>
-                                            <p className="text-xs text-slate-600 leading-relaxed">
+                                        <div className="flex gap-2.5 p-3 rounded-xl bg-ink-50 border border-ink-200">
+                                            <span className="material-symbols-outlined text-ink-500 text-lg">visibility_off</span>
+                                            <p className="text-xs text-ink-600 leading-relaxed">
                                                 Foto disamarkan otomatis untuk melindungi data pribadi pemilik barang. Admin kelurahan melihat foto aslinya saat verifikasi.
                                             </p>
                                         </div>
                                     )}
 
-                                    <h2 className="text-2xl font-black text-gray-900">{report.item_name}</h2>
+                                    <h2 className="text-2xl font-black text-ink-900">{report.item_name}</h2>
 
                                     {report.description && (
-                                        <p className="text-gray-600 leading-relaxed text-sm">{report.description}</p>
+                                        <p className="text-ink-600 leading-relaxed text-sm">{report.description}</p>
                                     )}
 
-                                    <hr className="border-gray-200 border" />
+                                    <hr className="border-ink-200 border" />
 
                                     {/* ⭐ PETA LOKASI - TAMBAHKAN DI SINI ⭐ */}
                                     <div className="mt-2">
-                                        <p className="text-xs text-gray-400 mb-2 flex items-center gap-1.5">
-                                            <svg className="w-3.5 h-3.5 text-[#185FA5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <p className="text-xs text-ink-400 mb-2 flex items-center gap-1.5">
+                                            <svg className="w-3.5 h-3.5 text-[#1E6862]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                                             </svg>
@@ -428,11 +428,11 @@ export default function ReportDetail() {
                                         {/* Lokasi Terakhir */}
                                         <div className="flex items-start gap-3">
                                             <div className="w-9 h-9 rounded-xl bg-[#EAF1FF] flex items-center justify-center flex-shrink-0">
-                                                <svg className="w-4 h-4 text-[#185FA5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                                                <svg className="w-4 h-4 text-[#1E6862]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                                             </div>
                                             <div>
-                                                <p className="text-xs text-gray-400 mb-0.5">Lokasi Terakhir</p>
-                                                <p className="text-sm font-semibold text-gray-800">{report.location}</p>
+                                                <p className="text-xs text-ink-400 mb-0.5">Lokasi Terakhir</p>
+                                                <p className="text-sm font-semibold text-ink-800">{report.location}</p>
                                             </div>
                                         </div>
                                         
@@ -440,11 +440,11 @@ export default function ReportDetail() {
                                         {report.region && (
                                             <div className="flex items-start gap-3">
                                                 <div className="w-9 h-9 rounded-xl bg-[#EAF1FF] flex items-center justify-center flex-shrink-0">
-                                                    <svg className="w-4 h-4 text-[#185FA5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" /></svg>
+                                                    <svg className="w-4 h-4 text-[#1E6862]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" /></svg>
                                                 </div>
                                                 <div>
-                                                    <p className="text-xs text-gray-400 mb-0.5">Kelurahan</p>
-                                                    <p className="text-sm font-semibold text-gray-800">{report.region.name}</p>
+                                                    <p className="text-xs text-ink-400 mb-0.5">Kelurahan</p>
+                                                    <p className="text-sm font-semibold text-ink-800">{report.region.name}</p>
                                                 </div>
                                             </div>
                                         )}
@@ -452,11 +452,11 @@ export default function ReportDetail() {
                                         {/* Tanggal Kejadian */}
                                         <div className="flex items-start gap-3">
                                             <div className="w-9 h-9 rounded-xl bg-[#EAF1FF] flex items-center justify-center flex-shrink-0">
-                                                <svg className="w-4 h-4 text-[#185FA5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                                                <svg className="w-4 h-4 text-[#1E6862]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                                             </div>
                                             <div>
-                                                <p className="text-xs text-gray-400 mb-0.5">Tanggal Kejadian</p>
-                                                <p className="text-sm font-semibold text-gray-800">{formatDate(report.date)}</p>
+                                                <p className="text-xs text-ink-400 mb-0.5">Tanggal Kejadian</p>
+                                                <p className="text-sm font-semibold text-ink-800">{formatDate(report.date)}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -468,15 +468,15 @@ export default function ReportDetail() {
                         <div className="space-y-4">
 
                             {/* Pelapor Card */}
-                            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
-                                <p className="text-xs font-black text-gray-400 uppercase tracking-wider">Pelapor</p>
+                            <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5 space-y-4">
+                                <p className="text-xs font-black text-ink-400 uppercase tracking-wider">Pelapor</p>
                                 <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 rounded-2xl bg-[#185FA5] flex items-center justify-center text-white font-black text-lg flex-shrink-0">
+                                    <div className="w-12 h-12 rounded-2xl bg-[#1E6862] flex items-center justify-center text-white font-black text-lg flex-shrink-0">
                                         {report.user?.name?.charAt(0)?.toUpperCase() || '?'}
                                     </div>
                                     <div>
-                                        <p className="font-bold text-gray-900 text-sm">{report.user?.name || 'Unknown'}</p>
-                                        <p className="text-xs text-gray-400">
+                                        <p className="font-bold text-ink-900 text-sm">{report.user?.name || 'Unknown'}</p>
+                                        <p className="text-xs text-ink-400">
                                             {report.user?.role === 'super_admin' ? 'Super Admin' 
                                             : report.user?.role === 'admin_kelurahan' ? 'Admin Kelurahan' 
                                             : 'Warga'}
@@ -498,7 +498,7 @@ export default function ReportDetail() {
                                         <button
                                             onClick={checkMatching}
                                             disabled={loadingMatch}
-                                            className="w-full py-2.5 bg-[#185FA5] text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#134d87] transition disabled:opacity-50"
+                                            className="w-full py-2.5 bg-[#1E6862] text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#134d87] transition disabled:opacity-50"
                                         >
                                             {loadingMatch ? (
                                                 <><svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg> Mencari...</>
@@ -545,7 +545,7 @@ export default function ReportDetail() {
                                     {canManage && !['resolved', 'matched'].includes(report.status) && (
                                         <Link
                                             href={`/reports/${report.id}/edit`}
-                                            className="w-full py-2.5 border border-gray-200 text-gray-700 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-gray-50 transition"
+                                            className="w-full py-2.5 border border-ink-200 text-ink-700 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-ink-50 transition"
                                         >
                                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                                             Edit Laporan
@@ -579,8 +579,8 @@ export default function ReportDetail() {
                             )}
 
                             {/* Penyimpanan barang temuan + ciri rahasia */}                            {!isLost && (
-                                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
-                                    <p className="text-xs font-black text-gray-400 uppercase tracking-wider">Penyimpanan Barang</p>
+                                <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5 space-y-3">
+                                    <p className="text-xs font-black text-ink-400 uppercase tracking-wider">Penyimpanan Barang</p>
 
                                     {report.received_at ? (
                                         <div className="flex gap-2.5 p-3 rounded-xl bg-green-50 border border-green-200">
@@ -612,23 +612,23 @@ export default function ReportDetail() {
                                         <div className={`flex gap-2.5 p-3 rounded-xl border ${
                                             report.status === 'expired'
                                                 ? 'bg-amber-50 border-amber-200'
-                                                : 'bg-slate-50 border-slate-200'
+                                                : 'bg-ink-50 border-ink-200'
                                         }`}>
                                             <span className={`material-symbols-outlined text-lg ${
-                                                report.status === 'expired' ? 'text-amber-600' : 'text-slate-500'
+                                                report.status === 'expired' ? 'text-amber-600' : 'text-ink-500'
                                             }`}>
                                                 {report.status === 'expired' ? 'hourglass_top' : 'schedule'}
                                             </span>
                                             <div>
                                                 <p className={`text-xs font-bold ${
-                                                    report.status === 'expired' ? 'text-amber-800' : 'text-slate-700'
+                                                    report.status === 'expired' ? 'text-amber-800' : 'text-ink-700'
                                                 }`}>
                                                     {report.status === 'expired'
                                                         ? 'Masa klaim habis - menunggu tindak lanjut'
                                                         : 'Masa klaim aktif'}
                                                 </p>
                                                 <p className={`text-xs mt-1 leading-relaxed ${
-                                                    report.status === 'expired' ? 'text-amber-700' : 'text-slate-600'
+                                                    report.status === 'expired' ? 'text-amber-700' : 'text-ink-600'
                                                 }`}>
                                                     {report.status === 'expired' ? (
                                                         <>
@@ -649,23 +649,23 @@ export default function ReportDetail() {
 
                                     {/* Nomor seri / IMEI — tiga sumber: dilaporkan, dibaca admin, diverifikasi */}
                                     {(canManage && (reportedImei || imeiUnreadable || serialNumber)) && (
-                                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                                            <p className="text-[10px] font-black text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                                        <div className="p-3 rounded-xl bg-ink-50 border border-ink-200 space-y-2">
+                                            <p className="text-[10px] font-black text-ink-500 uppercase tracking-wider flex items-center gap-1">
                                                 <span className="material-symbols-outlined text-sm">numbers</span>
                                                 Nomor Seri / IMEI
                                             </p>
 
                                             <div className="space-y-1.5">
                                                 <div className="flex items-start justify-between gap-2">
-                                                    <span className="text-xs text-slate-500">Dilaporkan pelapor</span>
-                                                    <span className="text-sm font-mono text-slate-800 text-right break-all">
+                                                    <span className="text-xs text-ink-500">Dilaporkan pelapor</span>
+                                                    <span className="text-sm font-mono text-ink-800 text-right break-all">
                                                         {reportedImeiFormatted || (imeiUnreadable ? 'Tidak bisa dibaca' : '—')}
                                                     </span>
                                                 </div>
 
                                                 <div className="flex items-start justify-between gap-2">
-                                                    <span className="text-xs text-slate-500">Dibaca admin (fisik)</span>
-                                                    <span className="text-sm font-mono text-slate-800 text-right break-all">
+                                                    <span className="text-xs text-ink-500">Dibaca admin (fisik)</span>
+                                                    <span className="text-sm font-mono text-ink-800 text-right break-all">
                                                         {formatImei(serialNumber) || '—'}
                                                     </span>
                                                 </div>
@@ -691,7 +691,7 @@ export default function ReportDetail() {
                                             )}
 
                                             {imeiVerifiedAt && (
-                                                <p className="text-[10px] text-slate-400">Diverifikasi admin pada {formatDate(imeiVerifiedAt)}</p>
+                                                <p className="text-[10px] text-ink-400">Diverifikasi admin pada {formatDate(imeiVerifiedAt)}</p>
                                             )}
                                         </div>
                                     )}
@@ -761,70 +761,70 @@ export default function ReportDetail() {
                                     )}
 
                                     {canManage && secretFeature && (
-                                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                            <p className="text-[10px] font-black text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                                        <div className="p-3 rounded-xl bg-ink-50 border border-ink-200">
+                                            <p className="text-[10px] font-black text-ink-500 uppercase tracking-wider flex items-center gap-1">
                                                 <span className="material-symbols-outlined text-sm">lock</span>
                                                 Ciri khusus (rahasia)
                                             </p>
-                                            <p className="text-sm text-slate-800 mt-1 break-words">{secretFeature}</p>
+                                            <p className="text-sm text-ink-800 mt-1 break-words">{secretFeature}</p>
                                         </div>
                                     )}
                                 </div>
                             )}
 
                             {/* Status Timeline Card */}
-                            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                                <p className="text-xs font-black text-gray-400 uppercase tracking-wider mb-4">Status Laporan</p>
+                            <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
+                                <p className="text-xs font-black text-ink-400 uppercase tracking-wider mb-4">Status Laporan</p>
                                 <div className="relative space-y-4 pl-2">
-                                    <div className="absolute left-[17px] top-2 bottom-2 w-0.5 bg-gray-100"></div>
+                                    <div className="absolute left-[17px] top-2 bottom-2 w-0.5 bg-ink-100"></div>
 
                                     {/* Step 1: Dibuat */}
                                     <div className="flex gap-3 items-start">
-                                        <div className="w-7 h-7 rounded-full bg-[#185FA5] flex items-center justify-center z-10 flex-shrink-0 shadow-sm">
+                                        <div className="w-7 h-7 rounded-full bg-[#1E6862] flex items-center justify-center z-10 flex-shrink-0 shadow-sm">
                                             <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
                                         </div>
                                         <div>
-                                            <p className="text-sm font-bold text-gray-800">Laporan Dibuat</p>
-                                            <p className="text-xs text-gray-400">{formatDate(report.created_at)} • Oleh {report.user?.name}</p>
+                                            <p className="text-sm font-bold text-ink-800">Laporan Dibuat</p>
+                                            <p className="text-xs text-ink-400">{formatDate(report.created_at)} • Oleh {report.user?.name}</p>
                                         </div>
                                     </div>
 
                                     {/* Step 2: Verifikasi */}
                                     <div className="flex gap-3 items-start">
-                                        <div className={`w-7 h-7 rounded-full flex items-center justify-center z-10 flex-shrink-0 shadow-sm ${['verified', 'matched', 'resolved'].includes(report.status) ? 'bg-[#185FA5]' : 'bg-gray-100 border border-gray-200'}`}>
+                                        <div className={`w-7 h-7 rounded-full flex items-center justify-center z-10 flex-shrink-0 shadow-sm ${['verified', 'matched', 'resolved'].includes(report.status) ? 'bg-[#1E6862]' : 'bg-ink-100 border border-ink-200'}`}>
                                             {['verified', 'matched', 'resolved'].includes(report.status) ? (
                                                 <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
                                             ) : (
-                                                <div className="w-2 h-2 rounded-full bg-gray-300"></div>
+                                                <div className="w-2 h-2 rounded-full bg-ink-300"></div>
                                             )}
                                         </div>
                                         <div className={['verified', 'matched', 'resolved'].includes(report.status) ? '' : 'opacity-40'}>
-                                            <p className="text-sm font-bold text-gray-800">Diverifikasi Admin</p>
-                                            <p className="text-xs text-gray-400">{report.status === 'pending' ? 'Menunggu verifikasi...' : formatRelativeTime(report.updated_at)}</p>
+                                            <p className="text-sm font-bold text-ink-800">Diverifikasi Admin</p>
+                                            <p className="text-xs text-ink-400">{report.status === 'pending' ? 'Menunggu verifikasi...' : formatRelativeTime(report.updated_at)}</p>
                                         </div>
                                     </div>
 
                                     {/* Step 3: Selesai */}
                                     <div className="flex gap-3 items-start">
-                                        <div className={`w-7 h-7 rounded-full flex items-center justify-center z-10 flex-shrink-0 shadow-sm ${report.status === 'resolved' ? 'bg-green-500' : 'bg-gray-100 border border-gray-200'}`}>
+                                        <div className={`w-7 h-7 rounded-full flex items-center justify-center z-10 flex-shrink-0 shadow-sm ${report.status === 'resolved' ? 'bg-green-500' : 'bg-ink-100 border border-ink-200'}`}>
                                             {report.status === 'resolved' ? (
                                                 <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
                                             ) : (
-                                                <div className="w-2 h-2 rounded-full bg-gray-300"></div>
+                                                <div className="w-2 h-2 rounded-full bg-ink-300"></div>
                                             )}
                                         </div>
                                         <div className={report.status === 'resolved' ? '' : 'opacity-40'}>
-                                            <p className="text-sm font-bold text-gray-800">Selesai / Ditemukan</p>
-                                            <p className="text-xs text-gray-400">{report.status === 'resolved' ? formatRelativeTime(report.updated_at) : 'Menunggu update...'}</p>
+                                            <p className="text-sm font-bold text-ink-800">Selesai / Ditemukan</p>
+                                            <p className="text-xs text-ink-400">{report.status === 'resolved' ? formatRelativeTime(report.updated_at) : 'Menunggu update...'}</p>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Tips Card */}
-                            <div className="bg-[#EAF1FF] border border-blue-100 rounded-2xl p-4 flex gap-3">
-                                <svg className="w-4 h-4 text-[#185FA5] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                                <p className="text-xs text-[#185FA5] leading-relaxed">
+                            <div className="bg-[#EAF1FF] border border-brand-100 rounded-2xl p-4 flex gap-3">
+                                <svg className="w-4 h-4 text-[#1E6862] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                <p className="text-xs text-[#1E6862] leading-relaxed">
                                     <strong>Tips:</strong> Selalu gunakan fitur resmi untuk berkoordinasi. Jangan bagikan nomor telepon pribadi di deskripsi publik.
                                 </p>
                             </div>
@@ -838,16 +838,16 @@ export default function ReportDetail() {
             {showClaimModal && (
                 <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
                     <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden">
-                        <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-start gap-3">
+                        <div className="px-6 py-4 border-b border-ink-100 flex justify-between items-start gap-3">
                             <div>
-                                <h3 className="text-lg font-bold text-gray-900">Klaim "{report.item_name}"</h3>
-                                <p className="text-xs text-gray-500 mt-0.5">
+                                <h3 className="text-lg font-bold text-ink-900">Klaim "{report.item_name}"</h3>
+                                <p className="text-xs text-ink-500 mt-0.5">
                                     Pilih laporan barang hilang Anda yang ingin dikaitkan dengan klaim ini.
                                 </p>
                             </div>
                             <button
                                 onClick={() => setShowClaimModal(false)}
-                                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 text-xl leading-none flex-shrink-0"
+                                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-ink-100 text-ink-400 hover:text-ink-600 text-xl leading-none flex-shrink-0"
                             >
                                 ×
                             </button>
@@ -857,13 +857,13 @@ export default function ReportDetail() {
                             {myLostReports.length === 0 ? (
                                 <div className="text-center py-6">
                                     <div className="text-5xl mb-3">🔍</div>
-                                    <h4 className="font-bold text-gray-900 mb-1">Belum Ada Laporan Hilang Terverifikasi</h4>
-                                    <p className="text-gray-500 text-sm mb-4">
+                                    <h4 className="font-bold text-ink-900 mb-1">Belum Ada Laporan Hilang Terverifikasi</h4>
+                                    <p className="text-ink-500 text-sm mb-4">
                                         Untuk mengklaim barang, Anda harus punya laporan barang hilang yang sudah diverifikasi admin kelurahan.
                                     </p>
                                     <Link
                                         href="/reports/create"
-                                        className="inline-block px-5 py-2.5 bg-[#185FA5] text-white rounded-xl font-bold text-sm hover:bg-[#134d87] transition"
+                                        className="inline-block px-5 py-2.5 bg-[#1E6862] text-white rounded-xl font-bold text-sm hover:bg-[#134d87] transition"
                                     >
                                         Buat Laporan Hilang
                                     </Link>
@@ -876,11 +876,11 @@ export default function ReportDetail() {
                                         onClick={() => setSelectedLostId(lost.id)}
                                         className={`w-full flex items-center gap-3 p-3 rounded-xl border-2 text-left transition ${
                                             selectedLostId === lost.id
-                                                ? 'border-[#185FA5] bg-[#EAF1FF]'
-                                                : 'border-gray-200 bg-white hover:border-gray-300'
+                                                ? 'border-[#1E6862] bg-[#EAF1FF]'
+                                                : 'border-ink-200 bg-white hover:border-ink-300'
                                         }`}
                                     >
-                                        <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
+                                        <div className="w-16 h-16 rounded-lg overflow-hidden bg-ink-100 flex-shrink-0">
                                             {lost.photo ? (
                                                 <img
                                                     src={`/storage/${lost.photo}`}
@@ -892,17 +892,17 @@ export default function ReportDetail() {
                                             )}
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className="font-bold text-sm text-gray-900 truncate">{lost.item_name}</p>
-                                            <p className="text-xs text-gray-500 truncate">
+                                            <p className="font-bold text-sm text-ink-900 truncate">{lost.item_name}</p>
+                                            <p className="text-xs text-ink-500 truncate">
                                                 {lost.category || '-'} • {lost.color || '-'}
                                             </p>
-                                            <p className="text-xs text-gray-400 truncate">
+                                            <p className="text-xs text-ink-400 truncate">
                                                 📍 {lost.location} • {formatDate(lost.date)}
                                             </p>
                                         </div>
                                         <div
                                             className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                                                selectedLostId === lost.id ? 'border-[#185FA5] bg-[#185FA5]' : 'border-gray-300'
+                                                selectedLostId === lost.id ? 'border-[#1E6862] bg-[#1E6862]' : 'border-ink-300'
                                             }`}
                                         >
                                             {selectedLostId === lost.id && <div className="w-2 h-2 rounded-full bg-white"></div>}
@@ -913,8 +913,8 @@ export default function ReportDetail() {
                         </div>
 
                         {report.category === 'Elektronik' && myLostReports.length > 0 && (
-                            <div className="px-6 pb-3 pt-3 border-t border-gray-100">
-                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
+                            <div className="px-6 pb-3 pt-3 border-t border-ink-100">
+                                <label className="block text-xs font-bold text-ink-500 uppercase tracking-wider mb-1.5">
                                     Nomor seri / IMEI perangkat <span className="text-red-500">*</span>
                                 </label>
                                 <input
@@ -924,7 +924,7 @@ export default function ReportDetail() {
                                     onChange={(e) => setClaimSerial(e.target.value.replace(/[^\d\s-]/g, ''))}
                                     maxLength="25"
                                     placeholder="352099001761481 (15 digit)"
-                                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#185FA5]"
+                                    className="w-full px-4 py-2.5 border border-ink-200 rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#1E6862]"
                                 />
                                 {claimSerial && (
                                     <p className={`text-[11px] mt-1 ${isValidImei(claimSerial) ? 'text-green-600' : 'text-red-500'}`}>
@@ -933,15 +933,15 @@ export default function ReportDetail() {
                                             : imeiErrorMessage(claimSerial)}
                                     </p>
                                 )}
-                                <p className="text-[11px] text-gray-400 mt-1">
+                                <p className="text-[11px] text-ink-400 mt-1">
                                     Tidak hafal? Cek kotak, nota pembelian, atau akun Google/Apple. Admin mencocokkan dengan catatan dari fisik perangkat.
                                 </p>
                             </div>
                         )}
 
                         {requiresProof && myLostReports.length > 0 && (
-                            <div className="px-6 pb-4 pt-3 border-t border-gray-100">
-                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
+                            <div className="px-6 pb-4 pt-3 border-t border-ink-100">
+                                <label className="block text-xs font-bold text-ink-500 uppercase tracking-wider mb-1.5">
                                     Ciri khusus barang ini <span className="text-red-500">*</span>
                                 </label>
                                 <textarea
@@ -950,19 +950,19 @@ export default function ReportDetail() {
                                     rows="3"
                                     maxLength="500"
                                     placeholder="Sebutkan ciri yang hanya pemilik tahu, mis. wallpaper HP, isi dompet, goresan/stiker di bagian dalam"
-                                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-[#185FA5] resize-none"
+                                    className="w-full px-4 py-2.5 border border-ink-200 rounded-xl text-sm focus:ring-2 focus:ring-[#1E6862] resize-none"
                                 />
-                                <p className="text-[11px] text-gray-400 mt-1">
+                                <p className="text-[11px] text-ink-400 mt-1">
                                     Jawaban Anda dibandingkan admin dengan catatan penemu. Jangan menebak.
                                 </p>
                             </div>
                         )}
 
                         {myLostReports.length > 0 && (
-                            <div className="px-6 py-4 border-t border-gray-100 flex gap-3 justify-end">
+                            <div className="px-6 py-4 border-t border-ink-100 flex gap-3 justify-end">
                                 <button
                                     onClick={() => setShowClaimModal(false)}
-                                    className="px-4 py-2 border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 transition text-sm font-semibold"
+                                    className="px-4 py-2 border border-ink-200 rounded-xl text-ink-600 hover:bg-ink-50 transition text-sm font-semibold"
                                 >
                                     Batal
                                 </button>
@@ -984,12 +984,12 @@ export default function ReportDetail() {
             {showMatch && (
                 <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
                     <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden">
-                        <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
-                            <h2 className="text-xl font-bold text-gray-900">Hasil Pencocokan</h2>
-                            <button onClick={() => setShowMatch(false)} className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 transition text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
+                        <div className="px-6 py-4 border-b border-ink-100 flex justify-between items-center">
+                            <h2 className="text-xl font-bold text-ink-900">Hasil Pencocokan</h2>
+                            <button onClick={() => setShowMatch(false)} className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-ink-100 transition text-ink-400 hover:text-ink-600 text-xl leading-none">×</button>
                         </div>
                         <div className="p-6 overflow-y-auto max-h-[calc(85vh-80px)]">
-                            <p className="text-gray-500 text-sm mb-5">
+                            <p className="text-ink-500 text-sm mb-5">
                                 {matches.length > 0
                                     ? `Kami menemukan ${matches.length} barang yang memiliki kemiripan sangat tinggi dengan laporan Anda.`
                                     : 'Belum ditemukan barang yang cocok dengan laporan Anda.'}
@@ -998,19 +998,19 @@ export default function ReportDetail() {
                             {matches.length === 0 ? (
                                 <div className="text-center py-10">
                                     <div className="text-5xl mb-3">🔍</div>
-                                    <h3 className="font-bold text-gray-900 mb-1">Belum Ada Kecocokan</h3>
-                                    <p className="text-gray-400 text-sm">Kami akan memberi tahu jika ada kecocokan baru.</p>
+                                    <h3 className="font-bold text-ink-900 mb-1">Belum Ada Kecocokan</h3>
+                                    <p className="text-ink-400 text-sm">Kami akan memberi tahu jika ada kecocokan baru.</p>
                                 </div>
                             ) : (
                                 <div className="space-y-4">
                                     {matches.map((match) => (
                                         <div key={match.id} className={`rounded-2xl p-5 border ${
                                             match.match_score >= 80 ? 'bg-green-50/50 border-green-200' :
-                                            match.match_score >= 60 ? 'bg-yellow-50/50 border-yellow-200' : 'bg-gray-50/50 border-gray-200'
+                                            match.match_score >= 60 ? 'bg-yellow-50/50 border-yellow-200' : 'bg-ink-50/50 border-ink-200'
                                         }`}>
                                             <div className="flex gap-4">
                                                 {/* Foto */}
-                                                <div className="w-20 h-20 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0">
+                                                <div className="w-20 h-20 rounded-xl overflow-hidden bg-ink-100 flex-shrink-0">
                                                     {match.photo ? (
                                                         <img src={`/storage/${match.photo}`} alt={match.item_name} className="w-full h-full object-cover" />
                                                     ) : (
@@ -1021,13 +1021,13 @@ export default function ReportDetail() {
                                                 {/* Info */}
                                                 <div className="flex-1 min-w-0">
                                                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                                        <h3 className="font-bold text-gray-900">{match.item_name}</h3>
+                                                        <h3 className="font-bold text-ink-900">{match.item_name}</h3>
                                                         {match.match_score >= 80 && <span className="px-2.5 py-0.5 text-xs bg-green-100 text-green-700 rounded-full font-bold">Sangat Cocok</span>}
                                                         {match.match_score >= 60 && match.match_score < 80 && <span className="px-2.5 py-0.5 text-xs bg-yellow-100 text-yellow-700 rounded-full font-bold">Cukup Cocok</span>}
                                                     </div>
-                                                    <p className="text-xs text-gray-400 mb-2">{match.category || '-'}</p>
+                                                    <p className="text-xs text-ink-400 mb-2">{match.category || '-'}</p>
 
-                                                    <div className="grid grid-cols-2 gap-y-1.5 gap-x-3 text-xs text-gray-500">
+                                                    <div className="grid grid-cols-2 gap-y-1.5 gap-x-3 text-xs text-ink-500">
                                                         <span className="flex items-center gap-1">🎨 {match.color || '-'}</span>
                                                         <span className="flex items-center gap-1">📅 {formatDate(match.date)}</span>
                                                         <span className="flex items-center gap-1">📍 {match.location}</span>
@@ -1042,7 +1042,7 @@ export default function ReportDetail() {
                                                             <circle cx="28" cy="28" r="24" stroke="#E5E7EB" strokeWidth="4" fill="none"/>
                                                             <circle cx="28" cy="28" r="24" stroke={match.match_score >= 80 ? '#22C55E' : match.match_score >= 60 ? '#F59E0B' : '#6B7280'} strokeWidth="4" fill="none" strokeDasharray={`${(match.match_score / 100) * 150} 150`} strokeLinecap="round"/>
                                                         </svg>
-                                                        <span className="absolute inset-0 flex items-center justify-center text-xs font-black text-gray-700">{match.match_score}%</span>
+                                                        <span className="absolute inset-0 flex items-center justify-center text-xs font-black text-ink-700">{match.match_score}%</span>
                                                     </div>
                                                     <span className="text-[9px] font-bold text-green-600 uppercase tracking-wider">Match</span>
                                                 </div>
@@ -1050,16 +1050,16 @@ export default function ReportDetail() {
 
                                             {/* Deskripsi compare */}
                                             {(report.description || match.description) && (
-                                                <div className="mt-4 pt-4 border-t border-gray-200/60 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                <div className="mt-4 pt-4 border-t border-ink-200/60 grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                     <div>
-                                                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Deskripsi Anda</p>
-                                                        <p className="text-xs text-gray-600 italic bg-white rounded-lg p-2.5 border border-gray-100">
+                                                        <p className="text-[10px] font-bold text-ink-400 uppercase tracking-widest mb-1">Deskripsi Anda</p>
+                                                        <p className="text-xs text-ink-600 italic bg-white rounded-lg p-2.5 border border-ink-100">
                                                             "{report.description || '-'}"
                                                         </p>
                                                     </div>
                                                     <div>
-                                                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Temuan Sistem</p>
-                                                        <p className="text-xs text-gray-600 italic bg-white rounded-lg p-2.5 border border-gray-100">
+                                                        <p className="text-[10px] font-bold text-ink-400 uppercase tracking-widest mb-1">Temuan Sistem</p>
+                                                        <p className="text-xs text-ink-600 italic bg-white rounded-lg p-2.5 border border-ink-100">
                                                             "{match.description || '-'}"
                                                         </p>
                                                     </div>
@@ -1067,19 +1067,19 @@ export default function ReportDetail() {
                                             )}
 
                                             {/* Tombol aksi per-item */}
-                                            <div className="mt-4 pt-4 border-t border-gray-200/60 flex flex-col sm:flex-row-reverse gap-2">
+                                            <div className="mt-4 pt-4 border-t border-ink-200/60 flex flex-col sm:flex-row-reverse gap-2">
                                                 {match.user_id !== user?.id && (
                                                     <button
                                                         onClick={() => router.visit(`/reports/${match.id}?lost_report_id=${report.id}`)}
                                                         disabled={claimLoading}
-                                                        className="flex-1 sm:flex-none px-5 py-2 bg-[#185FA5] text-white font-bold text-xs rounded-xl shadow-sm hover:bg-[#134d87] hover:shadow-md transition-all active:scale-95 disabled:opacity-50"
+                                                        className="flex-1 sm:flex-none px-5 py-2 bg-[#1E6862] text-white font-bold text-xs rounded-xl shadow-sm hover:bg-[#134d87] hover:shadow-md transition-all active:scale-95 disabled:opacity-50"
                                                     >
                                                         Lanjut Klaim
                                                     </button>
                                                 )}
                                                 <button
                                                     onClick={() => showToast('Baik, dilewati.', 'info')}
-                                                    className="flex-1 sm:flex-none px-5 py-2 bg-white border border-gray-300 text-gray-600 font-bold text-xs rounded-xl hover:bg-gray-100 transition-all active:scale-95"
+                                                    className="flex-1 sm:flex-none px-5 py-2 bg-white border border-ink-300 text-ink-600 font-bold text-xs rounded-xl hover:bg-ink-100 transition-all active:scale-95"
                                                 >
                                                     Bukan Barang Saya
                                                 </button>

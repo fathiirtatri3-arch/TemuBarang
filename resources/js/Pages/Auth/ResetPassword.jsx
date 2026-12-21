@@ -24,20 +24,20 @@ export default function ResetPassword({ token, email }) {
             <Head title="Atur Ulang Kata Sandi" />
 
             <div className="mb-6">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-500">
                     Pemulihan Akses
                 </p>
-                <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">
+                <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">
                     Kata Sandi Baru
                 </h1>
-                <p className="mt-1.5 text-sm text-neutral-500">
+                <p className="mt-1.5 text-sm text-ink-500">
                     Masukkan kata sandi baru untuk akun TemuBarang Anda.
                 </p>
             </div>
 
             <form onSubmit={submit} className="space-y-4">
                 <div>
-                    <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-[0.08em] text-neutral-600 mb-2">
+                    <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-600 mb-2">
                         Alamat Email
                     </label>
                     <TextInput
@@ -53,7 +53,7 @@ export default function ResetPassword({ token, email }) {
                 </div>
 
                 <div>
-                    <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-[0.08em] text-neutral-600 mb-2">
+                    <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-600 mb-2">
                         Kata Sandi Baru
                     </label>
                     <TextInput
@@ -70,7 +70,7 @@ export default function ResetPassword({ token, email }) {
                 </div>
 
                 <div>
-                    <label htmlFor="password_confirmation" className="block text-xs font-semibold uppercase tracking-[0.08em] text-neutral-600 mb-2">
+                    <label htmlFor="password_confirmation" className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-600 mb-2">
                         Konfirmasi Kata Sandi
                     </label>
                     <TextInput

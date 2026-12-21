@@ -31,8 +31,8 @@ export default function UpdatePasswordForm({ className = '' }) {
         });
     };
 
-    const inputClass = "w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-800 bg-gray-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all duration-200";
-    const labelClass = "block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5";
+    const inputClass = "w-full border border-ink-200 rounded-xl px-4 py-2.5 text-sm text-ink-800 bg-ink-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all duration-200";
+    const labelClass = "block text-xs font-semibold text-ink-500 uppercase tracking-wide mb-1.5";
 
     return (
         <section className={className}>

@@ -261,27 +261,27 @@ export default function CreateReport() {
                 <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center animate-fadeIn">
                     <div className="bg-white rounded-xl shadow-xl max-w-md w-full mx-4 p-6 animate-scaleIn">
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                                <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div className="w-10 h-10 bg-brand-100 rounded-full flex items-center justify-center">
+                                <svg className="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                             </div>
-                            <h3 className="text-lg font-semibold text-gray-900">Konfirmasi Laporan</h3>
+                            <h3 className="text-lg font-semibold text-ink-900">Konfirmasi Laporan</h3>
                         </div>
-                        <p className="text-gray-600 mb-6">
+                        <p className="text-ink-600 mb-6">
                             Apakah data yang Anda masukkan sudah benar? Pastikan informasi barang sudah lengkap dan akurat.
                         </p>
                         <div className="flex gap-3 justify-end">
                             <button
                                 onClick={() => setShowConfirmModal(false)}
-                                className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition"
+                                className="px-4 py-2 border border-ink-300 rounded-lg text-ink-700 hover:bg-ink-50 transition"
                             >
                                 Batal
                             </button>
                             <button
                                 onClick={confirmSubmit}
                                 disabled={processing}
-                                className="px-5 py-2 bg-neutral-950 text-white rounded-full text-sm font-semibold hover:bg-neutral-800 transition disabled:opacity-50"
+                                className="px-5 py-2 bg-brand-700 text-white rounded-full text-sm font-semibold hover:bg-brand-800 transition disabled:opacity-50"
                             >
                                 {processing ? 'Menyimpan...' : 'Ya, Kirim Laporan'}
                             </button>
@@ -290,23 +290,17 @@ export default function CreateReport() {
                 </div>
             )}
             
-            <div className="min-h-screen bg-[#FAF9F7]">
+            <div className="min-h-screen bg-[#F3F1EA]">
                 <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10 relative">
                     {/* Editorial Page Header */}
-                    <header className="mb-8 pb-6 border-b border-neutral-200">
-                        <div className="mb-3">
-                            <Link href="/reports" className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-950 transition-colors">
-                                <span>←</span>
-                                <span>Kembali ke Daftar Laporan</span>
-                            </Link>
-                        </div>
+                    <header className="mb-8 pb-6 border-b border-ink-200">
                         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                             <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-500">
                                     Formulir Pelaporan
                                 </p>
-                                <h2 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">Buat Laporan Baru</h2>
-                                <p className="text-neutral-500 text-sm mt-1">Lengkapi data barang, foto, dan titik peta untuk mempercepat proses pencocokan.</p>
+                                <h2 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">Buat Laporan Baru</h2>
+                                <p className="text-ink-500 text-sm mt-1">Lengkapi data barang, foto, dan titik peta untuk mempercepat proses pencocokan.</p>
                             </div>
                         </div>
                     </header>
@@ -315,16 +309,16 @@ export default function CreateReport() {
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                         {/* Form Section - Left */}
                         <div className="lg:col-span-8 space-y-6">
-                            <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 relative">
+                            <div className="bg-white rounded-3xl p-6 shadow-sm border border-ink-100 relative">
                                 {/* Form Type Switcher */}
                                 <div className="flex justify-center mb-6">
-                                    <div className="bg-gray-50 p-1.5 rounded-2xl flex gap-1 w-full max-w-md border border-gray-200">
+                                    <div className="bg-ink-50 p-1.5 rounded-2xl flex gap-1 w-full max-w-md border border-ink-200">
                                         <button
                                             type="button"
                                             className={`flex-1 py-3.5 rounded-xl font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2 ${
                                                 data.type === 'lost' 
-                                                    ? 'bg-white shadow-md text-[#185FA5]' 
-                                                    : 'text-gray-500 hover:bg-gray-100'
+                                                    ? 'bg-white shadow-md text-[#1E6862]' 
+                                                    : 'text-ink-500 hover:bg-ink-100'
                                             }`}
                                             onClick={() => setData('type', 'lost')}
                                         >
@@ -335,8 +329,8 @@ export default function CreateReport() {
                                             type="button"
                                             className={`flex-1 py-3.5 rounded-xl font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2 ${
                                                 data.type === 'found' 
-                                                    ? 'bg-white shadow-md text-[#185FA5]' 
-                                                    : 'text-gray-500 hover:bg-gray-100'
+                                                    ? 'bg-white shadow-md text-[#1E6862]' 
+                                                    : 'text-ink-500 hover:bg-ink-100'
                                             }`}
                                             onClick={() => setData('type', 'found')}
                                         >
@@ -350,7 +344,7 @@ export default function CreateReport() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                                     {/* Nama Barang */}
                                     <div className="col-span-2">
-                                        <label className="block font-semibold text-sm mb-2.5 text-gray-800 px-1">
+                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
                                             Nama Barang <span className="text-red-500">*</span>
                                         </label>
                                         <input
@@ -358,8 +352,8 @@ export default function CreateReport() {
                                             value={data.item_name}
                                             onChange={(e) => setData('item_name', e.target.value)}
                                             className={`w-full px-5 py-4 rounded-2xl border ${
-                                                (errors.item_name || liveErrors.item_name) ? 'border-red-500' : 'border-gray-200'
-                                            } bg-white outline-none focus:ring-4 focus:ring-blue-500 transition-all duration-300`}
+                                                (errors.item_name || liveErrors.item_name) ? 'border-red-500' : 'border-ink-200'
+                                            } bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300`}
                                             placeholder="Contoh: Botol Minum Hydro Flask"
                                             required
                                         />
@@ -372,7 +366,7 @@ export default function CreateReport() {
 
                                     {/* Kategori */}
                                     <div>
-                                        <label className="block font-semibold text-sm mb-2.5 text-gray-800 px-1">
+                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
                                             Kategori <span className="text-red-500">*</span>
                                         </label>
                                         <div className="relative">
@@ -380,8 +374,8 @@ export default function CreateReport() {
                                                 value={data.category}
                                                 onChange={(e) => setData('category', e.target.value)}
                                                 className={`w-full px-5 py-4 rounded-2xl border ${
-                                                    errors.category ? 'border-red-500' : 'border-gray-200'
-                                                } bg-white outline-none focus:ring-4 focus:ring-blue-500 transition-all duration-300 appearance-none`}
+                                                    errors.category ? 'border-red-500' : 'border-ink-200'
+                                                } bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300 appearance-none`}
                                                 required
                                             >
                                                 <option value="">Pilih Kategori</option>
@@ -389,18 +383,18 @@ export default function CreateReport() {
                                                     <option key={cat} value={cat}>{cat}</option>
                                                 ))}
                                             </select>
-                                            <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">expand_more</span>
+                                            <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-ink-400">expand_more</span>
                                         </div>
                                         {errors.category && <p className="mt-1 text-xs text-red-500">{errors.category}</p>}
                                         {['Dokumen & Surat', 'Kartu & Identitas', 'Uang'].includes(data.category) && (
-                                            <p className="mt-1.5 text-xs text-slate-600 flex items-start gap-1.5">
-                                                <span className="material-symbols-outlined text-sm text-slate-500">visibility_off</span>
+                                            <p className="mt-1.5 text-xs text-ink-600 flex items-start gap-1.5">
+                                                <span className="material-symbols-outlined text-sm text-ink-500">visibility_off</span>
                                                 <span>Foto kategori ini disamarkan otomatis untuk publik karena berisi data identitas. Admin kelurahan tetap melihat foto aslinya.</span>
                                             </p>
                                         )}
                                         {data.category === 'Elektronik' && (
-                                            <p className="mt-1.5 text-xs text-slate-600 flex items-start gap-1.5">
-                                                <span className="material-symbols-outlined text-sm text-slate-500">photo_camera</span>
+                                            <p className="mt-1.5 text-xs text-ink-600 flex items-start gap-1.5">
+                                                <span className="material-symbols-outlined text-sm text-ink-500">photo_camera</span>
                                                 <span>Foto barang elektronik ditampilkan normal agar mudah dikenali. Kalau foto ini memuat data pribadi (mis. layar KTP), sistem akan menyamarkannya secara otomatis.</span>
                                             </p>
                                         )}
@@ -408,12 +402,12 @@ export default function CreateReport() {
 
                                     {/* Warna */}
                                     <div>
-                                        <label className="block font-semibold text-sm mb-2.5 text-gray-800 px-1">Warna Utama</label>
+                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">Warna Utama</label>
                                         <input
                                             type="text"
                                             value={data.color}
                                             onChange={(e) => setData('color', e.target.value)}
-                                            className="w-full px-5 py-4 rounded-2xl border border-gray-200 bg-white outline-none focus:ring-4 focus:ring-blue-500 transition-all duration-300"
+                                            className="w-full px-5 py-4 rounded-2xl border border-ink-200 bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300"
                                             placeholder="Contoh: Hitam, Biru"
                                         />
                                         {errors.color && <p className="mt-1 text-xs text-red-500">{errors.color}</p>}
@@ -421,17 +415,17 @@ export default function CreateReport() {
 
                                     {/* ⭐ KELURAHAN (TAMBAHKAN DI SINI) ⭐ */}
                                     <div>
-                                        <label className="block font-semibold text-sm mb-2.5 text-gray-800 px-1">
+                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
                                             Kelurahan <span className="text-red-500">*</span>
                                         </label>
                                         <div className="relative group">
-                                            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#185FA5] transition-colors">map</span>
+                                            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-ink-400 group-focus-within:text-[#1E6862] transition-colors">map</span>
                                             <select
                                                 value={data.region_id}
                                                 onChange={(e) => setData('region_id', e.target.value)}
                                                 className={`w-full pl-12 pr-5 py-4 rounded-2xl border ${
-                                                    errors.region_id ? 'border-red-500' : 'border-gray-200'
-                                                } bg-white outline-none focus:ring-4 focus:ring-blue-500 transition-all duration-300 appearance-none`}
+                                                    errors.region_id ? 'border-red-500' : 'border-ink-200'
+                                                } bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300 appearance-none`}
                                                 required
                                             >
                                                 <option value="">Pilih Kelurahan</option>
@@ -443,25 +437,25 @@ export default function CreateReport() {
                                                     ))
                                                 )}
                                             </select>
-                                            <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">expand_more</span>
+                                            <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-ink-400">expand_more</span>
                                         </div>
                                         {errors.region_id && <p className="mt-1 text-xs text-red-500">{errors.region_id}</p>}
                                     </div>
 
                                     {/* Lokasi */}
                                     <div>
-                                        <label className="block font-semibold text-sm mb-2.5 text-gray-800 px-1">
+                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
                                             Lokasi <span className="text-red-500">*</span>
                                         </label>
                                         <div className="relative group">
-                                            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#185FA5] transition-colors">location_on</span>
+                                            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-ink-400 group-focus-within:text-[#1E6862] transition-colors">location_on</span>
                                             <input
                                                 type="text"
                                                 value={data.location}
                                                 onChange={(e) => setData('location', e.target.value)}
                                                 className={`w-full pl-12 pr-5 py-4 rounded-2xl border ${
-                                                    (errors.location || liveErrors.location) ? 'border-red-500' : 'border-gray-200'
-                                                } bg-white outline-none focus:ring-4 focus:ring-blue-500 transition-all duration-300`}
+                                                    (errors.location || liveErrors.location) ? 'border-red-500' : 'border-ink-200'
+                                                } bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300`}
                                                 placeholder="Contoh: Jl. Raya Jelidro, depan pasar"
                                                 required
                                             />
@@ -475,7 +469,7 @@ export default function CreateReport() {
 
                                     {/* ⭐ PETA INTERAKTIF - TAMBAHKAN DI SINI ⭐ */}
                                     <div className="col-span-2">
-                                        <label className="block font-semibold text-sm mb-2.5 text-gray-800 px-1">
+                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
                                             Tandai Lokasi di Peta <span className="text-red-500">*</span>
                                         </label>
                                         <PetaSambikerep 
@@ -484,14 +478,14 @@ export default function CreateReport() {
                                                 setData(prev => ({ ...prev, latitude: coords.lat, longitude: coords.lng }));
                                             }}
                                         />
-                                        <p className="text-xs text-gray-500 mt-2">
+                                        <p className="text-xs text-ink-500 mt-2">
                                             Klik pada peta untuk menandai lokasi barang.
                                         </p>
                                     </div>
 
                                     {/* Tanggal */}
                                     <div>
-                                        <label className="block font-semibold text-sm mb-2.5 text-gray-800 px-1">
+                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
                                             Tanggal Kejadian <span className="text-red-500">*</span>
                                         </label>
                                         <div className="relative group">
@@ -501,8 +495,8 @@ export default function CreateReport() {
                                                 onChange={(e) => setData('date', e.target.value)}
                                                 max={today}
                                                 className={`w-full px-4 py-3.5 rounded-xl border ${
-                                                    (errors.date || liveErrors.date) ? 'border-red-500' : 'border-slate-300'
-                                                } bg-white outline-none focus:ring-2 focus:ring-blue-700/20 focus:border-blue-700 transition-all`}
+                                                    (errors.date || liveErrors.date) ? 'border-red-500' : 'border-ink-300'
+                                                } bg-white outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 transition-all`}
                                                 required
                                             />
                                         </div>
@@ -512,16 +506,16 @@ export default function CreateReport() {
 
                                     {/* Deskripsi */}
                                     <div className="col-span-2">
-                                        <label className="block font-semibold text-sm mb-2.5 text-gray-800 px-1">Deskripsi Detail</label>
+                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">Deskripsi Detail</label>
                                         <textarea
                                             value={data.description}
                                             onChange={(e) => setData('description', e.target.value)}
-                                            className="w-full px-5 py-4 rounded-2xl border border-gray-200 bg-white outline-none focus:ring-4 focus:ring-blue-500 transition-all duration-300 resize-none"
+                                            className="w-full px-5 py-4 rounded-2xl border border-ink-200 bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300 resize-none"
                                             placeholder="Ceritakan ciri khas barang, logo tertentu, atau kondisi saat terakhir dilihat..."
                                             rows="4"
                                             maxLength="500"
                                         />
-                                        <div className="text-right text-xs text-gray-400 mt-1">
+                                        <div className="text-right text-xs text-ink-400 mt-1">
                                             {data.description.length}/500 karakter
                                         </div>
                                         {errors.description && <p className="mt-1 text-xs text-red-500">{errors.description}</p>}
@@ -539,23 +533,23 @@ export default function CreateReport() {
 
                                             {!isElectronics && (
                                                 <div>
-                                                    <label className="block font-semibold text-sm mb-2.5 text-gray-800 px-1">
+                                                    <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
                                                         Ciri Khusus Rahasia <span className="text-red-500">*</span>
                                                     </label>
                                                     <div className="relative group">
-                                                        <span className="material-symbols-outlined absolute left-4 top-4 text-gray-400 group-focus-within:text-[#185FA5] transition-colors">lock</span>
+                                                        <span className="material-symbols-outlined absolute left-4 top-4 text-ink-400 group-focus-within:text-[#1E6862] transition-colors">lock</span>
                                                         <textarea
                                                             value={data.secret_feature}
                                                             onChange={(e) => setData('secret_feature', e.target.value)}
                                                             className={`w-full pl-12 pr-5 py-4 rounded-2xl border ${
-                                                                errors.secret_feature ? 'border-red-500' : 'border-gray-200'
-                                                            } bg-white outline-none focus:ring-4 focus:ring-blue-500 transition-all duration-300 resize-none`}
+                                                                errors.secret_feature ? 'border-red-500' : 'border-ink-200'
+                                                            } bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300 resize-none`}
                                                             placeholder="Contoh: wallpaper HP foto kucing, isi dompet ada struk Indomaret, ada goresan di bagian dalam tutup"
                                                             rows="3"
                                                             maxLength="255"
                                                         />
                                                     </div>
-                                                    <p className="mt-1.5 text-xs text-slate-500">
+                                                    <p className="mt-1.5 text-xs text-ink-500">
                                                         Tidak ditampilkan ke publik. Hanya dilihat admin kelurahan untuk mencocokkan jawaban pemilik saat klaim. Jangan tulis ciri ini di kolom Deskripsi.
                                                     </p>
                                                     {errors.secret_feature && <p className="mt-1 text-xs text-red-500">{errors.secret_feature}</p>}
@@ -564,23 +558,23 @@ export default function CreateReport() {
 
                                             {/* Barang elektronik: nomor seri / IMEI menggantikan ciri rahasia */}
                                             {isElectronics && (
-                                                <div className="rounded-2xl border-2 border-blue-100 bg-blue-50/50 p-4 space-y-3">
+                                                <div className="rounded-2xl border-2 border-brand-100 bg-brand-50/50 p-4 space-y-3">
                                                     <div className="flex gap-3">
-                                                        <span className="material-symbols-outlined text-[#185FA5]">pin</span>
+                                                        <span className="material-symbols-outlined text-[#1E6862]">pin</span>
                                                         <div>
-                                                            <p className="text-sm font-semibold text-gray-800">Nomor Seri / IMEI</p>
-                                                            <p className="text-xs text-gray-600 mt-0.5">
+                                                            <p className="text-sm font-semibold text-ink-800">Nomor Seri / IMEI</p>
+                                                            <p className="text-xs text-ink-600 mt-0.5">
                                                                 Untuk barang elektronik, nomor seri adalah bukti kepemilikan yang paling kuat. Admin akan membacanya langsung dari perangkat dan membandingkannya.
                                                             </p>
                                                         </div>
                                                     </div>
 
                                                     <div>
-                                                        <label className="block font-semibold text-sm mb-2 text-gray-800">
+                                                        <label className="block font-semibold text-sm mb-2 text-ink-800">
                                                             Nomor Seri / IMEI <span className="text-red-500">*</span>
                                                         </label>
                                                         <div className="relative group">
-                                                            <span className="material-symbols-outlined absolute left-4 top-3.5 text-gray-400 group-focus-within:text-[#185FA5] transition-colors">numbers</span>
+                                                            <span className="material-symbols-outlined absolute left-4 top-3.5 text-ink-400 group-focus-within:text-[#1E6862] transition-colors">numbers</span>
                                                             <input
                                                                 type="text"
                                                                 inputMode="numeric"
@@ -588,14 +582,14 @@ export default function CreateReport() {
                                                                 onChange={(e) => setData('reported_imei', e.target.value.replace(/[^\d\s-]/g, ''))}
                                                                 disabled={data.imei_unreadable}
                                                                 className={`w-full pl-12 pr-5 py-3.5 rounded-2xl border ${
-                                                                    errors.reported_imei ? 'border-red-500' : 'border-gray-200'
-                                                                } bg-white outline-none focus:ring-4 focus:ring-blue-500 transition-all duration-300 disabled:bg-gray-100 disabled:text-gray-400`}
+                                                                    errors.reported_imei ? 'border-red-500' : 'border-ink-200'
+                                                                } bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300 disabled:bg-ink-100 disabled:text-ink-400`}
                                                                 placeholder="352099001761481 (15 digit)"
                                                                 maxLength="25"
                                                             />
                                                         </div>
-                                                        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                                                            <span>Ditulis sebagai: <strong className="text-gray-700">{imeiPreview || '—'}</strong></span>
+                                                        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-ink-500">
+                                                            <span>Ditulis sebagai: <strong className="text-ink-700">{imeiPreview || '—'}</strong></span>
                                                             {imeiPreview && !isValidImei(data.reported_imei) && (
                                                                 <span className="text-red-500 font-medium">checksum belum valid</span>
                                                             )}
@@ -611,11 +605,11 @@ export default function CreateReport() {
                                                                 setData('imei_unreadable', e.target.checked);
                                                                 if (e.target.checked) setData('reported_imei', '');
                                                             }}
-                                                            className="mt-0.5 w-4 h-4 rounded border-gray-300 text-[#185FA5] focus:ring-[#185FA5]"
+                                                            className="mt-0.5 w-4 h-4 rounded border-ink-300 text-[#1E6862] focus:ring-[#1E6862]"
                                                         />
-                                                        <span className="text-sm text-gray-700">
+                                                        <span className="text-sm text-ink-700">
                                                             <strong>Tidak bisa membaca</strong> — perangkat mati, terkunci, atau nomornya sudah aus.
-                                                            <span className="block text-xs text-gray-500 mt-0.5">
+                                                            <span className="block text-xs text-ink-500 mt-0.5">
                                                                 Admin akan membaca nomornya sendiri saat menerima barang di kantor kelurahan.
                                                             </span>
                                                         </span>
@@ -627,34 +621,34 @@ export default function CreateReport() {
 
                                     {/* Barang hilang kategori elektronik: IMEI opsional sebagai petunjuk */}
                                     {data.type === 'lost' && isElectronics && (
-                                        <div className="col-span-2 rounded-2xl border-2 border-blue-100 bg-blue-50/50 p-4 space-y-3">
+                                        <div className="col-span-2 rounded-2xl border-2 border-brand-100 bg-brand-50/50 p-4 space-y-3">
                                             <div className="flex gap-3">
-                                                <span className="material-symbols-outlined text-[#185FA5]">numbers</span>
+                                                <span className="material-symbols-outlined text-[#1E6862]">numbers</span>
                                                 <div>
-                                                    <p className="text-sm font-semibold text-gray-800">Nomor Seri / IMEI <span className="text-gray-500 font-normal">(opsional)</span></p>
-                                                    <p className="text-xs text-gray-600 mt-0.5">
+                                                    <p className="text-sm font-semibold text-ink-800">Nomor Seri / IMEI <span className="text-ink-500 font-normal">(opsional)</span></p>
+                                                    <p className="text-xs text-ink-600 mt-0.5">
                                                         Kalau Anda masih remember nomor serinya, isi di sini. Ini akan sangat membantu proses pencocokan.
                                                     </p>
                                                 </div>
                                             </div>
 
                                             <div className="relative group">
-                                                <span className="material-symbols-outlined absolute left-4 top-3.5 text-gray-400 group-focus-within:text-[#185FA5] transition-colors">numbers</span>
+                                                <span className="material-symbols-outlined absolute left-4 top-3.5 text-ink-400 group-focus-within:text-[#1E6862] transition-colors">numbers</span>
                                                 <input
                                                     type="text"
                                                     inputMode="numeric"
                                                     value={data.reported_imei}
                                                     onChange={(e) => setData('reported_imei', e.target.value.replace(/[^\d\s-]/g, ''))}
                                                     className={`w-full pl-12 pr-5 py-3.5 rounded-2xl border ${
-                                                        errors.reported_imei ? 'border-red-500' : 'border-gray-200'
-                                                    } bg-white outline-none focus:ring-4 focus:ring-blue-500 transition-all duration-300`}
+                                                        errors.reported_imei ? 'border-red-500' : 'border-ink-200'
+                                                    } bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300`}
                                                     placeholder="352099001761481 (15 digit)"
                                                     maxLength="25"
                                                 />
                                             </div>
                                             {imeiPreview && (
-                                                <p className="text-xs text-gray-500">
-                                                    Ditulis sebagai: <strong className="text-gray-700">{imeiPreview}</strong>
+                                                <p className="text-xs text-ink-500">
+                                                    Ditulis sebagai: <strong className="text-ink-700">{imeiPreview}</strong>
                                                     {!isValidImei(data.reported_imei) && (
                                                         <span className="text-red-500 font-medium ml-2">checksum belum valid</span>
                                                     )}
@@ -666,22 +660,22 @@ export default function CreateReport() {
 
                                     {/* Upload Foto - Dengan Preview di DALAM Area Upload */}
                                     <div className="col-span-2">
-                                        <label className="block font-semibold text-sm mb-2.5 text-gray-800 px-1">
+                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
                                             Upload Foto Barang <span className="text-red-500">*</span>
                                         </label>
                                         
                                         {!photoPreview ? (
                                             // BELUM upload
                                             <div 
-                                                className="group relative flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-3xl py-10 bg-gray-50 transition-all duration-500 hover:border-[#185FA5] hover:bg-[#185FA5]/5 cursor-pointer"
+                                                className="group relative flex flex-col items-center justify-center border-2 border-dashed border-ink-300 rounded-3xl py-10 bg-ink-50 transition-all duration-500 hover:border-[#1E6862] hover:bg-[#1E6862]/5 cursor-pointer"
                                                 onClick={() => document.getElementById('photo-input').click()}
                                             >
-                                                <div className="w-20 h-20 rounded-full bg-white shadow-sm flex items-center justify-center text-[#185FA5] group-hover:scale-110 transition-transform duration-500 mb-4 border border-gray-100">
+                                                <div className="w-20 h-20 rounded-full bg-white shadow-sm flex items-center justify-center text-[#1E6862] group-hover:scale-110 transition-transform duration-500 mb-4 border border-ink-100">
                                                     <span className="material-symbols-outlined text-4xl">add_a_photo</span>
                                                 </div>
                                                 <div className="text-center">
-                                                    <p className="font-semibold text-gray-800 text-lg">Unggah Foto Pendukung</p>
-                                                    <p className="text-xs text-gray-500 mt-1.5 px-4">
+                                                    <p className="font-semibold text-ink-800 text-lg">Unggah Foto Pendukung</p>
+                                                    <p className="text-xs text-ink-500 mt-1.5 px-4">
                                                         Klik untuk pilih file atau seret ke sini<br />(JPG, PNG, Maks 2MB)
                                                     </p>
                                                 </div>
@@ -695,7 +689,7 @@ export default function CreateReport() {
                                             </div>
                                         ) : (
                                             // SUDAH upload - Preview di DALAM area
-                                            <div className="relative border-2 border-[#185FA5] border-solid rounded-3xl p-6 bg-[#185FA5]/5 transition-all duration-500">
+                                            <div className="relative border-2 border-[#1E6862] border-solid rounded-3xl p-6 bg-[#1E6862]/5 transition-all duration-500">
                                                 <button
                                                     type="button"
                                                     onClick={removePhoto}
@@ -705,7 +699,7 @@ export default function CreateReport() {
                                                 </button>
                                                 
                                                 <div className="flex flex-col md:flex-row items-center gap-6">
-                                                    <div className="w-32 h-32 flex-shrink-0 rounded-2xl overflow-hidden border border-gray-200 shadow-md">
+                                                    <div className="w-32 h-32 flex-shrink-0 rounded-2xl overflow-hidden border border-ink-200 shadow-md">
                                                         <img 
                                                             src={photoPreview} 
                                                             alt="Preview" 
@@ -715,10 +709,10 @@ export default function CreateReport() {
                                                     <div className="flex-1 text-center md:text-left">
                                                         <div className="flex items-center justify-center md:justify-start gap-2 mb-1">
                                                             <span className="material-symbols-outlined text-green-600 text-2xl">check_circle</span>
-                                                            <p className="font-semibold text-gray-800 text-lg">Foto berhasil diupload</p>
+                                                            <p className="font-semibold text-ink-800 text-lg">Foto berhasil diupload</p>
                                                         </div>
                                                         <p className="text-sm text-green-600">✓ File siap dikirim</p>
-                                                        <p className="text-xs text-gray-400 mt-2">Klik tombol (×) untuk mengganti foto</p>
+                                                        <p className="text-xs text-ink-400 mt-2">Klik tombol (×) untuk mengganti foto</p>
                                                     </div>
                                                 </div>
                                                 
@@ -736,10 +730,10 @@ export default function CreateReport() {
                                     </div>
 
                                     {/* Form Actions */}
-                                    <div className="col-span-2 mt-4 pt-4 border-t border-gray-100 flex flex-col-reverse sm:flex-row items-center justify-end gap-3">
+                                    <div className="col-span-2 mt-4 pt-4 border-t border-ink-100 flex flex-col-reverse sm:flex-row items-center justify-end gap-3">
                                         <Link
                                             href="/reports"
-                                            className="w-full sm:w-auto px-6 py-4 rounded-2xl text-gray-600 font-bold hover:bg-gray-100 transition-all duration-300 text-center"
+                                            className="w-full sm:w-auto px-6 py-4 rounded-2xl text-ink-600 font-bold hover:bg-ink-100 transition-all duration-300 text-center"
                                         >
                                             Batal
                                         </Link>
@@ -747,7 +741,7 @@ export default function CreateReport() {
                                             type="submit"
                                             onClick={handleSubmit}
                                             disabled={processing || Object.keys(liveErrors).length > 0}
-                                            className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-[#185FA5] text-white font-bold shadow-lg shadow-blue-600/30 hover:shadow-xl hover:-translate-y-1 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                                            className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-[#1E6862] text-white font-bold shadow-lg shadow-brand-600/30 hover:shadow-xl hover:-translate-y-1 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                                         >
                                             {processing ? (
                                                 <>
@@ -772,34 +766,34 @@ export default function CreateReport() {
                         {/* Info Sidebar - Right */}
                         <div className="lg:col-span-4 space-y-5">
                             {/* Ketentuan & Privasi */}
-                            <div className="bg-white rounded-xl p-5 border border-slate-200 space-y-3">
-                                <div className="flex items-center gap-2.5 text-blue-900">
+                            <div className="bg-white rounded-xl p-5 border border-ink-200 space-y-3">
+                                <div className="flex items-center gap-2.5 text-brand-900">
                                     <span className="material-symbols-outlined text-[20px]">shield_lock</span>
                                     <h4 className="font-bold text-sm">Perlindungan Data &amp; Privasi</h4>
                                 </div>
-                                <p className="text-xs text-slate-600 leading-relaxed">
+                                <p className="text-xs text-ink-600 leading-relaxed">
                                     Metadata EXIF/GPS foto otomatis dihapus. Foto dokumen identitas, kartu, uang, atau yang terdeteksi memuat data pribadi (NIK/wajah) akan disamarkan otomatis untuk publik.
                                 </p>
                             </div>
 
                             {/* Tips Section */}
-                            <div className="bg-white border border-slate-200 p-5 rounded-xl space-y-4">
-                                <div className="flex items-center gap-2.5 text-blue-900">
+                            <div className="bg-white border border-ink-200 p-5 rounded-xl space-y-4">
+                                <div className="flex items-center gap-2.5 text-brand-900">
                                     <span className="material-symbols-outlined text-[20px]">lightbulb</span>
                                     <h4 className="font-bold text-sm">Tips Melapor</h4>
                                 </div>
                                 <div className="space-y-3">
                                     <div className="flex gap-3">
-                                        <span className="shrink-0 w-5 h-5 bg-blue-50 border border-blue-200 rounded-full flex items-center justify-center text-[11px] font-bold text-blue-800">1</span>
-                                        <p className="text-xs text-slate-600 leading-relaxed">Sebutkan ciri khas unik (stiker, goresan, atau gantungan kunci).</p>
+                                        <span className="shrink-0 w-5 h-5 bg-brand-50 border border-brand-200 rounded-full flex items-center justify-center text-[11px] font-bold text-brand-800">1</span>
+                                        <p className="text-xs text-ink-600 leading-relaxed">Sebutkan ciri khas unik (stiker, goresan, atau gantungan kunci).</p>
                                     </div>
                                     <div className="flex gap-3">
-                                        <span className="shrink-0 w-5 h-5 bg-blue-50 border border-blue-200 rounded-full flex items-center justify-center text-[11px] font-bold text-blue-800">2</span>
-                                        <p className="text-xs text-slate-600 leading-relaxed">Tulis lokasi spesifik dan tandai titik koordinat di peta Sambikerep.</p>
+                                        <span className="shrink-0 w-5 h-5 bg-brand-50 border border-brand-200 rounded-full flex items-center justify-center text-[11px] font-bold text-brand-800">2</span>
+                                        <p className="text-xs text-ink-600 leading-relaxed">Tulis lokasi spesifik dan tandai titik koordinat di peta Sambikerep.</p>
                                     </div>
                                     <div className="flex gap-3">
-                                        <span className="shrink-0 w-5 h-5 bg-blue-50 border border-blue-200 rounded-full flex items-center justify-center text-[11px] font-bold text-blue-800">3</span>
-                                        <p className="text-xs text-slate-600 leading-relaxed">Unggah foto yang jelas agar pencocokan AI bekerja optimal.</p>
+                                        <span className="shrink-0 w-5 h-5 bg-brand-50 border border-brand-200 rounded-full flex items-center justify-center text-[11px] font-bold text-brand-800">3</span>
+                                        <p className="text-xs text-ink-600 leading-relaxed">Unggah foto yang jelas agar pencocokan AI bekerja optimal.</p>
                                     </div>
                                 </div>
                             </div>

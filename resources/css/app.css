@@ -14,13 +14,93 @@
 
     body {
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        background-color: #faf9f7;
-        color: #0a0a0a;
+        background-color: #f3f1ea;
+        color: #0f1a19;
+    }
+
+    ::selection {
+        background: #a7d6cf;
+        color: #082221;
     }
 
     /* Hindari panah ganda ketika @tailwindcss/forms bertemu ikon chevron custom */
     select.appearance-none {
         background-image: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    /* Panel standar: putih, border tipis, sudut 8px */
+    .panel {
+        @apply bg-white border border-ink-200 rounded-xl;
+    }
+
+    .panel-head {
+        @apply flex items-center justify-between gap-4 px-5 py-3.5 border-b border-ink-200;
+    }
+
+    /* Scrollbar tipis pada sidebar */
+    .scroll-thin::-webkit-scrollbar {
+        width: 6px;
+    }
+    .scroll-thin::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.14);
+        border-radius: 999px;
+    }
+}
+
+/* Anak-anak langsung muncul bergantian (kartu daftar, hasil pencarian) */
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stagger > * {
+    animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.02s; }
+.stagger > *:nth-child(2) { animation-delay: 0.06s; }
+.stagger > *:nth-child(3) { animation-delay: 0.10s; }
+.stagger > *:nth-child(4) { animation-delay: 0.14s; }
+.stagger > *:nth-child(5) { animation-delay: 0.18s; }
+.stagger > *:nth-child(6) { animation-delay: 0.22s; }
+.stagger > *:nth-child(7) { animation-delay: 0.26s; }
+.stagger > *:nth-child(8) { animation-delay: 0.30s; }
+.stagger > *:nth-child(n + 9) { animation-delay: 0.34s; }
+
+/* Kartu yang bisa diklik: naik tipis saat disorot */
+.lift {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s, border-color 0.2s;
+}
+.lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px -16px rgba(15, 26, 25, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stagger > * {
+        animation: none;
+    }
+    .lift:hover {
+        transform: none;
     }
 }
 

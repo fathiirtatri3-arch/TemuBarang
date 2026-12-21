@@ -71,11 +71,11 @@ export default function Users() {
             case 'super_admin': 
                 return { bg: 'bg-purple-100 text-purple-700', label: 'Super Admin' };
             case 'admin_kelurahan': 
-                return { bg: 'bg-[#185FA5]/10 text-[#185FA5]', label: 'Admin Kelurahan' };
+                return { bg: 'bg-[#1E6862]/10 text-[#1E6862]', label: 'Admin Kelurahan' };
             case 'admin': 
-                return { bg: 'bg-[#185FA5]/10 text-[#185FA5]', label: 'Admin' };
+                return { bg: 'bg-[#1E6862]/10 text-[#1E6862]', label: 'Admin' };
             default: 
-                return { bg: 'bg-gray-100 text-gray-700', label: 'Warga' };
+                return { bg: 'bg-ink-100 text-ink-700', label: 'Warga' };
         }
     };
     
@@ -123,24 +123,24 @@ export default function Users() {
                 <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
                     <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 bg-[#D4E3FF] rounded-xl flex items-center justify-center">
-                                <span className="material-symbols-outlined text-[#185FA5]">location_city</span>
+                            <div className="w-10 h-10 bg-[#D2EBE7] rounded-xl flex items-center justify-center">
+                                <span className="material-symbols-outlined text-[#1E6862]">location_city</span>
                             </div>
                             <div className="min-w-0">
-                                <h3 className="text-lg font-bold text-gray-900">
+                                <h3 className="text-lg font-bold text-ink-900">
                                     {roleModal.role === 'admin_kelurahan' ? 'Ubah Wilayah Admin' : 'Jadikan Admin Kelurahan'}
                                 </h3>
-                                <p className="text-xs text-gray-500 truncate">{roleModal.name} • {roleModal.email}</p>
+                                <p className="text-xs text-ink-500 truncate">{roleModal.name} • {roleModal.email}</p>
                             </div>
                         </div>
 
-                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                        <label className="block text-xs font-semibold text-ink-500 uppercase tracking-wider mb-1.5">
                             Kelurahan yang diampu <span className="text-red-500">*</span>
                         </label>
                         <select
                             value={selectedRegion}
                             onChange={(e) => { setSelectedRegion(e.target.value); setModalError(''); }}
-                            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#185FA5] bg-white"
+                            className="w-full border border-ink-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#1E6862] bg-white"
                         >
                             <option value="">-- Pilih kelurahan --</option>
                             {regions.map((r) => (
@@ -148,21 +148,21 @@ export default function Users() {
                             ))}
                         </select>
                         {modalError && <p className="text-xs text-red-600 mt-1.5">{modalError}</p>}
-                        <p className="text-xs text-gray-400 mt-3">
+                        <p className="text-xs text-ink-400 mt-3">
                             Admin kelurahan hanya dapat melihat dan memproses laporan serta klaim di kelurahan ini.
                         </p>
 
                         <div className="flex gap-3 justify-end mt-5">
                             <button
                                 onClick={() => setRoleModal(null)}
-                                className="px-4 py-2 border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 transition text-sm font-semibold"
+                                className="px-4 py-2 border border-ink-200 rounded-xl text-ink-600 hover:bg-ink-50 transition text-sm font-semibold"
                             >
                                 Batal
                             </button>
                             <button
                                 onClick={saveAdminKelurahan}
                                 disabled={savingRole}
-                                className="px-4 py-2 bg-[#185FA5] text-white rounded-xl hover:bg-[#0C447C] transition text-sm font-semibold disabled:opacity-50"
+                                className="px-4 py-2 bg-[#1E6862] text-white rounded-xl hover:bg-[#124341] transition text-sm font-semibold disabled:opacity-50"
                             >
                                 {savingRole ? 'Menyimpan...' : 'Simpan'}
                             </button>
@@ -170,18 +170,18 @@ export default function Users() {
                     </div>
                 </div>
             )}
-            <div className="min-h-screen bg-[#FAF9F7]">
+            <div className="min-h-screen bg-[#F3F1EA]">
                 <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10">
                     
                     {/* Editorial Header */}
-                    <div className="pb-6 border-b border-neutral-200 mb-8">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                    <div className="pb-6 border-b border-ink-200 mb-8">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-500">
                             Administrasi Kecamatan
                         </p>
-                        <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">
+                        <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">
                             Kelola Pengguna
                         </h1>
-                        <p className="text-neutral-500 text-sm mt-1 max-w-2xl">
+                        <p className="text-ink-500 text-sm mt-1 max-w-2xl">
                             Kelola akun pengguna TemuBarang, tunjuk admin kelurahan beserta wilayahnya, dan jaga keamanan data warga.
                         </p>
                     </div>
@@ -196,35 +196,35 @@ export default function Users() {
                     )}
 
                     {/* Segmented Hairline KPI Bar */}
-                    <div className="bg-white border border-neutral-200 rounded-xl grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 sm:divide-x divide-neutral-200 overflow-hidden mb-8">
+                    <div className="bg-white border border-ink-200 rounded-xl grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 sm:divide-x divide-ink-200 overflow-hidden mb-8">
                         <div className="p-5 sm:p-6">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Pengguna Terdaftar</p>
-                            <h3 className="mt-1.5 text-3xl sm:text-4xl font-semibold text-neutral-950 tabular-nums tracking-tight">{stats.total}</h3>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">Pengguna Terdaftar</p>
+                            <h3 className="mt-1.5 text-3xl sm:text-4xl font-semibold text-ink-950 tabular-nums tracking-tight">{stats.total}</h3>
                         </div>
                         <div className="p-5 sm:p-6">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Super Admin</p>
-                            <h3 className="mt-1.5 text-3xl sm:text-4xl font-semibold text-neutral-950 tabular-nums tracking-tight">{stats.superAdmin}</h3>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">Super Admin</p>
+                            <h3 className="mt-1.5 text-3xl sm:text-4xl font-semibold text-ink-950 tabular-nums tracking-tight">{stats.superAdmin}</h3>
                         </div>
                         <div className="p-5 sm:p-6">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Admin Kelurahan</p>
-                            <h3 className="mt-1.5 text-3xl sm:text-4xl font-semibold text-neutral-950 tabular-nums tracking-tight">{stats.adminKelurahan}</h3>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">Admin Kelurahan</p>
+                            <h3 className="mt-1.5 text-3xl sm:text-4xl font-semibold text-ink-950 tabular-nums tracking-tight">{stats.adminKelurahan}</h3>
                         </div>
                         <div className="p-5 sm:p-6">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Warga</p>
-                            <h3 className="mt-1.5 text-3xl sm:text-4xl font-semibold text-neutral-950 tabular-nums tracking-tight">{stats.warga}</h3>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">Warga</p>
+                            <h3 className="mt-1.5 text-3xl sm:text-4xl font-semibold text-ink-950 tabular-nums tracking-tight">{stats.warga}</h3>
                         </div>
                     </div>
                     
                     {/* Table Section */}
-                    <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
+                    <div className="bg-white rounded-xl border border-ink-200 overflow-hidden">
                         {/* Filters Bar */}
-                        <div className="p-4 flex flex-wrap items-center justify-between gap-3 bg-white border-b border-neutral-200">
+                        <div className="p-4 flex flex-wrap items-center justify-between gap-3 bg-white border-b border-ink-200">
                             <div className="flex items-center gap-3 flex-wrap">
-                                <span className="text-xs font-semibold text-gray-500">Filter berdasarkan:</span>
+                                <span className="text-xs font-semibold text-ink-500">Filter berdasarkan:</span>
                                 <select
                                     value={roleFilter}
                                     onChange={(e) => setRoleFilter(e.target.value)}
-                                    className="bg-white border border-slate-300 rounded-lg text-sm font-medium px-3.5 py-2 pr-9 focus:ring-1 focus:ring-blue-700 focus:border-blue-700"
+                                    className="bg-white border border-ink-300 rounded-lg text-sm font-medium px-3.5 py-2 pr-9 focus:ring-1 focus:ring-brand-700 focus:border-brand-700"
                                 >
                                     <option value="all">Semua Peran</option>
                                     <option value="super_admin">Super Admin</option>
@@ -232,21 +232,21 @@ export default function Users() {
                                     <option value="user">Warga</option>
                                 </select>
                             </div>
-                            <div className="text-xs text-gray-500">
-                                Menampilkan <span className="font-bold text-gray-900">{filteredUsers.length}</span> dari <span className="font-bold text-gray-900">{stats.total}</span> pengguna
+                            <div className="text-xs text-ink-500">
+                                Menampilkan <span className="font-bold text-ink-900">{filteredUsers.length}</span> dari <span className="font-bold text-ink-900">{stats.total}</span> pengguna
                             </div>
                         </div>
                         
                         {/* Search Bar */}
-                        <div className="p-4 border-b border-gray-200">
+                        <div className="p-4 border-b border-ink-200">
                             <div className="relative max-w-md">
-                                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">search</span>
+                                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-ink-400 text-sm">search</span>
                                 <input
                                     type="text"
                                     placeholder="Cari user, email, atau role..."
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    className="w-full bg-gray-50 border border-gray-200 rounded-lg py-2.5 pl-10 pr-4 focus:ring-2 focus:ring-[#185FA5] text-sm"
+                                    className="w-full bg-ink-50 border border-ink-200 rounded-lg py-2.5 pl-10 pr-4 focus:ring-2 focus:ring-[#1E6862] text-sm"
                                 />
                             </div>
                         </div>
@@ -255,20 +255,20 @@ export default function Users() {
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse">
                                 <thead>
-                                    <tr className="bg-gray-50">
-                                        <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Nama</th>
-                                        <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Email</th>
-                                        <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Peran</th>
-                                        <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Tanggal Bergabung</th>
-                                        <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                                        <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Aksi</th>
+                                    <tr className="bg-ink-50">
+                                        <th className="px-4 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Nama</th>
+                                        <th className="px-4 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Email</th>
+                                        <th className="px-4 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Peran</th>
+                                        <th className="px-4 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Tanggal Bergabung</th>
+                                        <th className="px-4 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Status</th>
+                                        <th className="px-4 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider text-right">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-100">
+                                <tbody className="divide-y divide-ink-100">
                                     {filteredUsers.length === 0 ? (
                                         <tr>
-                                            <td colSpan="6" className="px-4 py-12 text-center text-slate-500">
-                                                <span className="material-symbols-outlined text-4xl text-slate-300">person_off</span>
+                                            <td colSpan="6" className="px-4 py-12 text-center text-ink-500">
+                                                <span className="material-symbols-outlined text-4xl text-ink-300">person_off</span>
                                                 <p className="mt-2 text-sm">Tidak ada pengguna ditemukan</p>
                                             </td>
                                         </tr>
@@ -277,19 +277,19 @@ export default function Users() {
                                             const badge = getRoleBadge(user.role);
                                             const status = getStatusBadge(user);
                                             return (
-                                                <tr key={user.id} className="hover:bg-gray-50 transition-all group">
+                                                <tr key={user.id} className="hover:bg-ink-50 transition-all group">
                                                     <td className="px-4 py-3">
                                                         <div className="flex items-center gap-3">
-                                                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#185FA5] to-[#0C447C] flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                                                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#1E6862] to-[#124341] flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
                                                                 {user.name?.charAt(0)?.toUpperCase() || '?'}
                                                             </div>
                                                             <div>
-                                                                <p className="font-semibold text-gray-900 text-sm">{user.name}</p>
-                                                                <p className="text-[11px] text-gray-400">ID: {user.id}</p>
+                                                                <p className="font-semibold text-ink-900 text-sm">{user.name}</p>
+                                                                <p className="text-[11px] text-ink-400">ID: {user.id}</p>
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td className="px-4 py-3 text-sm text-gray-600">{user.email}</td>
+                                                    <td className="px-4 py-3 text-sm text-ink-600">{user.email}</td>
                                                     <td className="px-4 py-3">
                                                         <div className="flex items-center gap-1.5">
                                                             <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap ${badge.bg}`}>
@@ -299,7 +299,7 @@ export default function Users() {
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => openRegionModal(user)}
-                                                                    className="p-1.5 text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
+                                                                    className="p-1.5 text-brand-700 hover:bg-brand-50 rounded-lg transition-colors"
                                                                     title="Ubah Wilayah"
                                                                 >
                                                                     <span className="material-symbols-outlined text-[16px]">edit_location_alt</span>
@@ -307,14 +307,14 @@ export default function Users() {
                                                             )}
                                                         </div>
                                                         {user.role === 'admin_kelurahan' && (
-                                                            <p className="text-xs text-slate-500 mt-1 whitespace-nowrap">
+                                                            <p className="text-xs text-ink-500 mt-1 whitespace-nowrap">
                                                                 {user.region_name
                                                                     ? (user.region_name.toLowerCase().startsWith('kelurahan') ? user.region_name : `Kel. ${user.region_name}`)
                                                                     : 'Wilayah belum diatur'}
                                                             </p>
                                                         )}
                                                     </td>
-                                                    <td className="px-4 py-3 text-sm text-slate-600 whitespace-nowrap">{formatDate(user.created_at)}</td>
+                                                    <td className="px-4 py-3 text-sm text-ink-600 whitespace-nowrap">{formatDate(user.created_at)}</td>
                                                     <td className="px-4 py-3">
                                                         <span className={`inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${status.bg}`}>
                                                             <span className={`w-2 h-2 rounded-full ${status.dot}`}></span>
@@ -325,7 +325,7 @@ export default function Users() {
                                                         <div className="flex justify-end gap-1">
                                                             <Link
                                                                 href={`/admin/users/${user.id}`}
-                                                                className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"
+                                                                className="p-2 text-ink-500 hover:bg-ink-100 rounded-lg transition-colors"
                                                                 title="Detail"
                                                             >
                                                                 <span className="material-symbols-outlined text-sm">visibility</span>
@@ -334,7 +334,7 @@ export default function Users() {
                                                             {user.role === 'user' && (
                                                                 <button
                                                                     onClick={() => openRegionModal(user)}
-                                                                    className="p-2 text-[#185FA5] hover:bg-[#D4E3FF] rounded-lg transition-colors"
+                                                                    className="p-2 text-[#1E6862] hover:bg-[#D2EBE7] rounded-lg transition-colors"
                                                                     title="Jadikan Admin Kelurahan"
                                                                 >
                                                                     <span className="material-symbols-outlined text-sm">switch_account</span>
@@ -372,9 +372,9 @@ export default function Users() {
                         </div>
                         
                         {/* Pagination */}
-                        <div className="p-4 flex items-center justify-between border-t border-gray-200 bg-gray-50/50">
+                        <div className="p-4 flex items-center justify-between border-t border-ink-200 bg-ink-50/50">
                             <button 
-                                className="px-4 py-2 text-gray-600 text-sm font-medium hover:bg-gray-100 rounded-lg flex items-center gap-1 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="px-4 py-2 text-ink-600 text-sm font-medium hover:bg-ink-100 rounded-lg flex items-center gap-1 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                 disabled={!users.prev_page_url}
                                 onClick={() => users.prev_page_url && router.visit(users.prev_page_url)}
                             >
@@ -399,10 +399,10 @@ export default function Users() {
                                             onClick={() => link.url && router.visit(link.url)}
                                             className={`w-10 h-10 flex items-center justify-center rounded-lg text-sm font-medium transition ${
                                                 link.active
-                                                    ? 'bg-[#185FA5] text-white'
+                                                    ? 'bg-[#1E6862] text-white'
                                                     : link.url && !isDots
-                                                        ? 'hover:bg-gray-100 text-gray-600'
-                                                        : 'text-gray-400 cursor-default'
+                                                        ? 'hover:bg-ink-100 text-ink-600'
+                                                        : 'text-ink-400 cursor-default'
                                             }`}
                                             disabled={!link.url || isDots}
                                             dangerouslySetInnerHTML={{ __html: isDots ? '...' : label }}
@@ -414,8 +414,8 @@ export default function Users() {
                             <button 
                                 className={`px-4 py-2 text-sm font-medium rounded-lg flex items-center gap-1 transition-colors ${
                                     users.next_page_url
-                                        ? 'text-blue-800 hover:bg-blue-50'
-                                        : 'text-slate-400 cursor-not-allowed'
+                                        ? 'text-brand-800 hover:bg-brand-50'
+                                        : 'text-ink-400 cursor-not-allowed'
                                 }`}
                                 disabled={!users.next_page_url}
                                 onClick={() => users.next_page_url && router.visit(users.next_page_url)}
