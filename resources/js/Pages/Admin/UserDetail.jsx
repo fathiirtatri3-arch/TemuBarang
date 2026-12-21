@@ -27,9 +27,9 @@ export default function UserDetail() {
     const getStatusBadge = (status) => {
         switch(status) {
             case 'pending': return { bg: 'bg-yellow-100', text: 'text-yellow-800', label: 'Menunggu' };
-            case 'verified': return { bg: 'bg-blue-100', text: 'text-blue-800', label: 'Terverifikasi' };
+            case 'verified': return { bg: 'bg-brand-100', text: 'text-brand-800', label: 'Terverifikasi' };
             case 'resolved': return { bg: 'bg-green-100', text: 'text-green-800', label: 'Selesai' };
-            default: return { bg: 'bg-gray-100', text: 'text-gray-800', label: status };
+            default: return { bg: 'bg-ink-100', text: 'text-ink-800', label: status };
         }
     };
     
@@ -48,9 +48,9 @@ export default function UserDetail() {
             case 'super_admin': 
                 return { bg: 'bg-purple-100 text-purple-700', label: 'Super Admin' };
             case 'admin_kelurahan': 
-                return { bg: 'bg-blue-100 text-blue-700', label: 'Admin Kelurahan' };
+                return { bg: 'bg-brand-100 text-brand-700', label: 'Admin Kelurahan' };
             case 'admin': 
-                return { bg: 'bg-blue-100 text-blue-700', label: 'Admin' };
+                return { bg: 'bg-brand-100 text-brand-700', label: 'Admin' };
             default: 
                 return { bg: 'bg-green-100 text-green-700', label: 'Warga' };
         }
@@ -68,21 +68,21 @@ export default function UserDetail() {
     return (
         <AuthenticatedLayout>
             <Head title={user?.name ? `Detail Pengguna — ${user.name}` : 'Detail Pengguna'} />
-            <div className="min-h-screen bg-[#FAF9F7]">
+            <div className="min-h-screen bg-[#F3F1EA]">
                 <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10">
                     
                     {/* Back Button */}
                     <Link 
                         href="/admin/users" 
-                        className="inline-flex items-center gap-1.5 text-neutral-500 hover:text-neutral-950 transition mb-5 text-xs font-medium"
+                        className="inline-flex items-center gap-1.5 text-ink-500 hover:text-ink-950 transition mb-5 text-xs font-medium"
                     >
                         <span>←</span>
                         <span>Kembali ke Kelola Pengguna</span>
                     </Link>
                     
                     {/* Editorial Profile Header — Zero Blur Orbs */}
-                    <section className="pb-8 border-b border-neutral-200 flex flex-col md:flex-row md:items-center gap-6">
-                        <div className="w-20 h-20 rounded-full bg-neutral-950 text-white overflow-hidden shrink-0 flex items-center justify-center">
+                    <section className="pb-8 border-b border-ink-200 flex flex-col md:flex-row md:items-center gap-6">
+                        <div className="w-20 h-20 rounded-full bg-brand-700 text-white overflow-hidden shrink-0 flex items-center justify-center">
                             {user.avatar ? (
                                 <img 
                                     src={`/storage/${user.avatar}`} 
@@ -98,15 +98,15 @@ export default function UserDetail() {
                         
                         <div className="space-y-1.5 flex-1">
                             <div className="flex flex-wrap items-center gap-3">
-                                <h2 className="text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">{user.name}</h2>
-                                <span className="px-3 py-0.5 rounded-full text-xs font-semibold bg-neutral-200/80 text-neutral-800">
+                                <h2 className="text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">{user.name}</h2>
+                                <span className="px-3 py-0.5 rounded-full text-xs font-semibold bg-ink-200/80 text-ink-800">
                                     {roleBadge.label}
                                 </span>
                             </div>
-                            <p className="text-sm text-neutral-600">
+                            <p className="text-sm text-ink-600">
                                 {user.email} · Bergabung {formatDate(user.created_at)}
                             </p>
-                            <p className="text-xs text-neutral-500 max-w-xl">
+                            <p className="text-xs text-ink-500 max-w-xl">
                                 {user.role === 'super_admin' 
                                     ? 'Super Admin yang mengelola seluruh sistem TemuBarang Kecamatan Sambikerep.' 
                                     : user.role === 'admin_kelurahan' 
@@ -121,33 +121,33 @@ export default function UserDetail() {
                         
                         {/* KOLOM KIRI - Laporan Terbaru (7 kolom) */}
                         <div className="lg:col-span-7">
-                            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden h-full">
-                                <div className="p-5 border-b border-gray-100 flex items-center justify-between">
+                            <div className="bg-white rounded-2xl border border-ink-200 shadow-sm overflow-hidden h-full">
+                                <div className="p-5 border-b border-ink-100 flex items-center justify-between">
                                     <div className="flex items-center gap-3">
-                                        <span className="material-symbols-outlined text-[#185FA5]">list_alt</span>
-                                        <h3 className="font-bold text-lg text-gray-900">Laporan Terbaru</h3>
+                                        <span className="material-symbols-outlined text-[#1E6862]">list_alt</span>
+                                        <h3 className="font-bold text-lg text-ink-900">Laporan Terbaru</h3>
                                     </div>
-                                    <span className="text-xs text-gray-400">{recentReports?.length || 0} laporan</span>
+                                    <span className="text-xs text-ink-400">{recentReports?.length || 0} laporan</span>
                                 </div>
                                 
                                 {recentReports?.length === 0 ? (
                                     <div className="p-12 text-center">
-                                        <p className="text-neutral-500 text-sm">Belum ada laporan dari pengguna ini.</p>
+                                        <p className="text-ink-500 text-sm">Belum ada laporan dari pengguna ini.</p>
                                     </div>
                                 ) : (
-                                    <div className="divide-y divide-gray-100">
+                                    <div className="divide-y divide-ink-100">
                                         {recentReports.map((report) => {
                                             const statusBadge = getStatusBadge(report.status);
                                             return (
                                                 <Link 
                                                     key={report.id} 
                                                     href={`/reports/${report.id}`}
-                                                    className="block hover:bg-gray-50 transition-colors group"
+                                                    className="block hover:bg-ink-50 transition-colors group"
                                                 >
                                                     <div className="px-5 py-4">
                                                         {/* Baris 1: Nama + Badge Status + Type */}
                                                         <div className="flex items-center gap-2 flex-wrap mb-2">
-                                                            <h4 className="font-semibold text-gray-900 group-hover:text-[#185FA5] transition-colors text-base">
+                                                            <h4 className="font-semibold text-ink-900 group-hover:text-[#1E6862] transition-colors text-base">
                                                                 {report.item_name}
                                                             </h4>
                                                             <span className={`px-2.5 py-0.5 text-[10px] font-bold rounded-full ${statusBadge.bg} ${statusBadge.text}`}>
@@ -161,7 +161,7 @@ export default function UserDetail() {
                                                         </div>
                                                         
                                                         {/* Baris 2: Detail Info (Lokasi, Tanggal, Kategori) */}
-                                                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-500">
+                                                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-500">
                                                             <span className="flex items-center gap-1">
                                                                 <span className="material-symbols-outlined text-sm">location_on</span>
                                                                 {report.location}
@@ -179,7 +179,7 @@ export default function UserDetail() {
                                                         </div>
                                                         
                                                         {/* Baris 3: Tanggal Dibuat (opsional, untuk info tambahan) */}
-                                                        <div className="mt-2 text-xs text-gray-400 flex items-center gap-1">
+                                                        <div className="mt-2 text-xs text-ink-400 flex items-center gap-1">
                                                             <span className="material-symbols-outlined text-sm">schedule</span>
                                                             Dibuat: {formatDateTime(report.created_at)}
                                                         </div>
@@ -191,10 +191,10 @@ export default function UserDetail() {
                                 )}
                                 
                                 {recentReports?.length > 5 && (
-                                    <div className="p-4 border-t border-gray-100 text-center">
+                                    <div className="p-4 border-t border-ink-100 text-center">
                                         <Link 
                                             href="/reports" 
-                                            className="text-sm font-semibold text-[#185FA5] hover:underline"
+                                            className="text-sm font-semibold text-[#1E6862] hover:underline"
                                         >
                                             Lihat semua laporan →
                                         </Link>
@@ -207,21 +207,21 @@ export default function UserDetail() {
                         <div className="lg:col-span-5 space-y-6">
                             
                             {/* Statistik Aktivitas */}
-                            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-                                <h3 className="font-bold text-lg text-gray-900 mb-4 flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-[#185FA5]">analytics</span>
+                            <div className="bg-white rounded-2xl border border-ink-200 shadow-sm p-6">
+                                <h3 className="font-bold text-lg text-ink-900 mb-4 flex items-center gap-2">
+                                    <span className="material-symbols-outlined text-[#1E6862]">analytics</span>
                                     Statistik Aktivitas
                                 </h3>
                                 <div className="space-y-4">
                                     {/* Metric 1: Laporan Diverifikasi */}
-                                    <div className="bg-gray-50 rounded-xl p-4 flex items-center justify-between border border-gray-100 hover:shadow-md transition-all">
+                                    <div className="bg-ink-50 rounded-xl p-4 flex items-center justify-between border border-ink-100 hover:shadow-md transition-all">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 bg-[#D4E3FF] rounded-xl flex items-center justify-center">
-                                                <span className="material-symbols-outlined text-[#185FA5] text-sm">fact_check</span>
+                                            <div className="w-10 h-10 bg-[#D2EBE7] rounded-xl flex items-center justify-center">
+                                                <span className="material-symbols-outlined text-[#1E6862] text-sm">fact_check</span>
                                             </div>
                                             <div>
-                                                <p className="text-xs text-gray-500 font-medium">Laporan Diverifikasi</p>
-                                                <p className="text-xl font-extrabold text-gray-900">{verifiedReports || 0}</p>
+                                                <p className="text-xs text-ink-500 font-medium">Laporan Diverifikasi</p>
+                                                <p className="text-xl font-extrabold text-ink-900">{verifiedReports || 0}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center text-green-600 font-bold text-sm">
@@ -231,14 +231,14 @@ export default function UserDetail() {
                                     </div>
                                     
                                     {/* Metric 2: Klaim Disetujui */}
-                                    <div className="bg-gray-50 rounded-xl p-4 flex items-center justify-between border border-gray-100 hover:shadow-md transition-all">
+                                    <div className="bg-ink-50 rounded-xl p-4 flex items-center justify-between border border-ink-100 hover:shadow-md transition-all">
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 bg-[#FFDCC4] rounded-xl flex items-center justify-center">
                                                 <span className="material-symbols-outlined text-[#6F3800] text-sm">handshake</span>
                                             </div>
                                             <div>
-                                                <p className="text-xs text-gray-500 font-medium">Klaim Disetujui</p>
-                                                <p className="text-xl font-extrabold text-gray-900">{resolvedReports || 0}</p>
+                                                <p className="text-xs text-ink-500 font-medium">Klaim Disetujui</p>
+                                                <p className="text-xl font-extrabold text-ink-900">{resolvedReports || 0}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center text-green-600 font-bold text-sm">
@@ -248,17 +248,17 @@ export default function UserDetail() {
                                     </div>
                                     
                                     {/* Metric 3: Total Laporan */}
-                                    <div className="bg-gray-50 rounded-xl p-4 flex items-center justify-between border border-gray-100 hover:shadow-md transition-all">
+                                    <div className="bg-ink-50 rounded-xl p-4 flex items-center justify-between border border-ink-100 hover:shadow-md transition-all">
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 bg-[#E7E8EE] rounded-xl flex items-center justify-center">
                                                 <span className="material-symbols-outlined text-[#424751] text-sm">description</span>
                                             </div>
                                             <div>
-                                                <p className="text-xs text-gray-500 font-medium">Total Laporan</p>
-                                                <p className="text-xl font-extrabold text-gray-900">{totalReports}</p>
+                                                <p className="text-xs text-ink-500 font-medium">Total Laporan</p>
+                                                <p className="text-xl font-extrabold text-ink-900">{totalReports}</p>
                                             </div>
                                         </div>
-                                        <div className="text-gray-500 font-bold text-sm">
+                                        <div className="text-ink-500 font-bold text-sm">
                                             Laporan
                                         </div>
                                     </div>
@@ -266,36 +266,36 @@ export default function UserDetail() {
                             </div>
                             
                             {/* Log Login Terakhir */}
-                            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-                                <h4 className="font-semibold text-gray-900 text-sm mb-3 flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-[#185FA5] text-sm">history</span>
+                            <div className="bg-white rounded-2xl border border-ink-200 shadow-sm p-6">
+                                <h4 className="font-semibold text-ink-900 text-sm mb-3 flex items-center gap-2">
+                                    <span className="material-symbols-outlined text-[#1E6862] text-sm">history</span>
                                     Log Login Terakhir
                                 </h4>
                                 <div className="space-y-2">
-                                    <div className="flex items-center justify-between text-sm p-3 bg-gray-50 rounded-xl border border-gray-100">
+                                    <div className="flex items-center justify-between text-sm p-3 bg-ink-50 rounded-xl border border-ink-100">
                                         <div className="flex items-center gap-3">
-                                            <span className="material-symbols-outlined text-gray-400 text-sm">computer</span>
-                                            <span className="text-gray-700">Chrome on Windows</span>
+                                            <span className="material-symbols-outlined text-ink-400 text-sm">computer</span>
+                                            <span className="text-ink-700">Chrome on Windows</span>
                                         </div>
-                                        <span className="text-xs text-gray-400">Hari ini, 08:45</span>
+                                        <span className="text-xs text-ink-400">Hari ini, 08:45</span>
                                     </div>
-                                    <div className="flex items-center justify-between text-sm p-3 bg-gray-50 rounded-xl border border-gray-100">
+                                    <div className="flex items-center justify-between text-sm p-3 bg-ink-50 rounded-xl border border-ink-100">
                                         <div className="flex items-center gap-3">
-                                            <span className="material-symbols-outlined text-gray-400 text-sm">smartphone</span>
-                                            <span className="text-gray-700">Safari on iPhone</span>
+                                            <span className="material-symbols-outlined text-ink-400 text-sm">smartphone</span>
+                                            <span className="text-ink-700">Safari on iPhone</span>
                                         </div>
-                                        <span className="text-xs text-gray-400">Kemarin, 19:20</span>
+                                        <span className="text-xs text-ink-400">Kemarin, 19:20</span>
                                     </div>
                                 </div>
                             </div>
                             
                             {/* Informasi Penting */}
-                            <div className="bg-[#185FA5]/5 rounded-2xl p-5 border border-[#185FA5]/10">
+                            <div className="bg-[#1E6862]/5 rounded-2xl p-5 border border-[#1E6862]/10">
                                 <div className="flex gap-3">
-                                    <span className="material-symbols-outlined text-[#185FA5]">info</span>
+                                    <span className="material-symbols-outlined text-[#1E6862]">info</span>
                                     <div className="space-y-1">
-                                        <p className="text-sm font-semibold text-[#185FA5]">Informasi Penting</p>
-                                        <p className="text-xs text-gray-600 leading-relaxed">
+                                        <p className="text-sm font-semibold text-[#1E6862]">Informasi Penting</p>
+                                        <p className="text-xs text-ink-600 leading-relaxed">
                                             {user.role === 'super_admin' 
                                                 ? 'Sebagai Super Admin, Anda bertanggung jawab atas seluruh sistem dan pengelolaan data pengguna.' 
                                                 : user.role === 'admin_kelurahan' 

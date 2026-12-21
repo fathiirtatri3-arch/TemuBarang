@@ -1,16 +1,48 @@
 import { useState, useEffect } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
+import { motion } from 'framer-motion';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import api from '@/services/api';
+import AnimatedNumber from '@/Components/ui/AnimatedNumber';
+import ScoreRing from '@/Components/ui/ScoreRing';
+import { StatusBadge, TypeBadge } from '@/Components/ui/StatusBadge';
+import { Reveal, Stagger, StaggerItem, EASE } from '@/Components/ui/Motion';
+
+const KELURAHAN_OFFICES = [
+    {
+        name: 'Kel. Sambikerep',
+        area: 'Pusat Kecamatan',
+        photo: '/images/kelurahan/sambikerep.png',
+        hours: '08.00–15.00 WIB',
+    },
+    {
+        name: 'Kel. Made',
+        area: 'Wilayah Barat',
+        photo: '/images/kelurahan/made.png',
+        hours: '08.00–15.00 WIB',
+    },
+    {
+        name: 'Kel. Bringin',
+        area: 'Wilayah Utara',
+        photo: '/images/kelurahan/bringin.png',
+        hours: '08.00–15.00 WIB',
+    },
+    {
+        name: 'Kel. Lontar',
+        area: 'Wilayah Selatan',
+        photo: '/images/kelurahan/lontar.png',
+        hours: '08.00–15.00 WIB',
+    },
+];
 
 export default function Dashboard() {
-    const { stats = {}, auth } = usePage().props;
+    const { stats = {}, recentReports = [], auth } = usePage().props;
     const user = auth?.user;
-    const userName = user?.name || 'Pengguna';
+    const userName = user?.name?.split(' ')[0] || 'Pengguna';
     const isSuperAdmin = user?.role === 'super_admin';
     const isAdmin = isSuperAdmin || user?.role === 'admin_kelurahan';
 
-    const [greeting, setGreeting] = useState('Selamat Datang');
+    const [greeting, setGreeting] = useState('Selamat datang');
     const [currentDate, setCurrentDate] = useState('');
     const [recommendations, setRecommendations] = useState([]);
     const [activities, setActivities] = useState([]);
@@ -19,10 +51,10 @@ export default function Dashboard() {
 
     useEffect(() => {
         const hour = new Date().getHours();
-        if (hour < 12) setGreeting('Selamat Pagi');
-        else if (hour < 15) setGreeting('Selamat Siang');
-        else if (hour < 18) setGreeting('Selamat Sore');
-        else setGreeting('Selamat Malam');
+        if (hour < 11) setGreeting('Selamat pagi');
+        else if (hour < 15) setGreeting('Selamat siang');
+        else if (hour < 18) setGreeting('Selamat sore');
+        else setGreeting('Selamat malam');
 
         setCurrentDate(
             new Date().toLocaleDateString('id-ID', {
@@ -30,38 +62,35 @@ export default function Dashboard() {
                 day: 'numeric',
                 month: 'long',
                 year: 'numeric',
-            })
+            }),
         );
     }, []);
 
     useEffect(() => {
         let mounted = true;
-        const fetchData = async () => {
+        (async () => {
             try {
                 setLoading(true);
-                const [recRes, actRes] = await Promise.all([
-                    api.get('/recommendations'),
-                    api.get('/activities'),
-                ]);
+                const [recRes, actRes] = await Promise.all([api.get('/recommendations'), api.get('/activities')]);
                 if (!mounted) return;
                 if (recRes.data?.success) setRecommendations(recRes.data.data || []);
                 if (actRes.data?.success) setActivities(actRes.data.data || []);
             } catch {
-                if (mounted) setError('Gagal memuat ringkasan rekomendasi dan aktivitas.');
+                if (mounted) setError('Gagal memuat rekomendasi dan aktivitas.');
             } finally {
                 if (mounted) setLoading(false);
             }
-        };
-        fetchData();
+        })();
         return () => {
             mounted = false;
         };
     }, []);
 
-    const totalReports = stats.total_reports ?? 0;
-    const pendingReports = stats.pending_reports ?? 0;
-    const resolvedReports = stats.resolved_reports ?? 0;
-    const activeReports = Math.max(totalReports - resolvedReports, 0);
+    const total = stats.total_reports ?? 0;
+    const pending = stats.pending_reports ?? 0;
+    const resolved = stats.resolved_reports ?? 0;
+    const inProgress = Math.max(total - resolved, 0);
+    const completionPct = total > 0 ? Math.round((resolved / total) * 100) : 0;
 
     const roleLabel = isSuperAdmin
         ? 'Admin Kecamatan'
@@ -69,283 +98,436 @@ export default function Dashboard() {
             ? (user?.region_name ? `Admin ${user.region_name}` : 'Admin Kelurahan')
             : 'Warga Sambikerep';
 
-    const statItems = [
+    const kpis = [
         {
-            key: 'total',
-            label: 'Total Laporan',
-            value: totalReports,
-            sub: isAdmin ? 'Dalam cakupan wilayah Anda' : 'Laporan yang Anda buat',
+            label: 'Total laporan',
+            value: total,
+            hint: isAdmin ? 'Dalam cakupan wilayah' : 'Laporan yang Anda buat',
             href: '/reports',
+            tone: 'text-ink-950',
+            bar: 'bg-brand-600',
+            dot: 'bg-brand-600',
+            pct: total > 0 ? 100 : 0,
         },
         {
-            key: 'pending',
-            label: 'Menunggu Verifikasi',
-            value: pendingReports,
-            sub: pendingReports > 0 ? 'Perlu ditinjau admin kelurahan' : 'Tidak ada antrean tertunda',
+            label: 'Menunggu verifikasi',
+            value: pending,
+            hint: pending > 0 ? 'Perlu ditinjau admin' : 'Tidak ada antrean',
             href: isAdmin ? '/admin' : '/reports',
+            tone: pending > 0 ? 'text-saffron-700' : 'text-ink-950',
+            bar: 'bg-saffron-500',
+            dot: 'bg-saffron-500',
+            pct: total > 0 ? Math.round((pending / total) * 100) : 0,
         },
         {
-            key: 'resolved',
-            label: 'Laporan Selesai',
-            value: resolvedReports,
-            sub: 'Telah diserahkan atau ditindaklanjuti',
+            label: 'Dalam proses',
+            value: inProgress,
+            hint: 'Aktif dicocokkan lintas kelurahan',
             href: '/reports',
+            tone: 'text-brand-700',
+            bar: 'bg-brand-500',
+            dot: 'bg-brand-500',
+            pct: total > 0 ? Math.round((inProgress / total) * 100) : 0,
         },
         {
-            key: 'active',
-            label: 'Dalam Proses',
-            value: activeReports,
-            sub: 'Aktif dicocokkan lintas kelurahan',
+            label: 'Selesai',
+            value: resolved,
+            hint: total > 0 ? `${completionPct}% tingkat penyelesaian` : 'Belum ada yang selesai',
             href: '/reports',
+            tone: 'text-emerald-700',
+            bar: 'bg-emerald-600',
+            dot: 'bg-emerald-600',
+            pct: completionPct,
         },
     ];
 
-    const quickLinks = [
-        { label: 'Buat Laporan', desc: 'Laporkan barang hilang atau temuan baru', href: '/reports/create' },
-        { label: 'Papan Temuan', desc: 'Lihat barang tersimpan di 4 kelurahan', href: '/barang-temuan' },
-        { label: 'Cari Barang', desc: 'Filter berdasarkan kategori dan wilayah', href: '/search' },
-        { label: 'Pencocokan AI', desc: 'Tinjau kandidat kecocokan otomatis', href: '/matches' },
+    const shortcuts = [
+        { icon: 'description', label: 'Semua laporan', desc: 'Pantau status dan riwayat laporan Anda', href: '/reports' },
+        { icon: 'inventory_2', label: 'Papan temuan', desc: 'Barang tersimpan di 4 kelurahan', href: '/barang-temuan' },
+        { icon: 'search', label: 'Cari barang', desc: 'Filter kategori, lokasi & tanggal', href: '/search' },
+        { icon: 'compare_arrows', label: 'Pencocokan AI', desc: 'Lihat kandidat kecocokan otomatis', href: '/matches' },
     ];
 
-    const tips = [
-        {
-            num: '01',
-            title: 'Catat Ciri Khusus atau IMEI',
-            desc: 'Untuk perangkat elektronik, simpan nomor IMEI 15 digit. Untuk barang lain, catat ciri unik yang tidak terlihat pada foto.',
-        },
-        {
-            num: '02',
-            title: 'Gunakan Foto Jelas dan Terang',
-            desc: 'Foto dengan pencahayaan baik meningkatkan akurasi pencocokan Computer Vision lintas kelurahan.',
-        },
-        {
-            num: '03',
-            title: 'Serah Terima di Kantor Kelurahan',
-            desc: 'Seluruh proses pengambilan barang dilakukan gratis dan terverifikasi resmi di kantor kelurahan terkait.',
-        },
-    ];
+    const formatDate = (d) =>
+        d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
 
     return (
         <AuthenticatedLayout>
             <Head title="Dashboard" />
 
-            <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10 space-y-10">
-                {/* Editorial Greeting Header */}
-                <section className="pb-8 border-b border-neutral-200 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                    <div>
-                        <p className="text-xs font-medium text-neutral-500">
-                            {roleLabel} · {currentDate}
-                        </p>
-                        <h1 className="mt-2 text-3xl sm:text-4xl font-semibold text-neutral-950 tracking-[-0.03em]">
-                            {greeting}, {userName}
-                        </h1>
-                        {pendingReports > 0 && (
-                            <p className="mt-2 text-sm text-amber-800">
-                                Terdapat <strong className="tabular-nums">{pendingReports}</strong> laporan yang sedang menunggu verifikasi admin kelurahan.
-                            </p>
-                        )}
-                    </div>
+            <div className="w-full px-5 sm:px-8 py-6 space-y-6">
+                {/* Banner Sapaan Teal dengan Sentuhan Foto Wilayah */}
+                <Reveal>
+                    <section className="relative overflow-hidden rounded-xl bg-brand-900 text-white border border-brand-800">
+                        <img
+                            src="/images/kelurahan/sambikerep.png"
+                            alt=""
+                            aria-hidden="true"
+                            className="hidden md:block absolute right-0 inset-y-0 w-[45%] h-full object-cover object-center opacity-35"
+                        />
+                        <div
+                            className="pointer-events-none absolute inset-0"
+                            style={{
+                                background:
+                                    'linear-gradient(95deg, rgba(14, 52, 51, 1) 0%, rgba(14, 52, 51, 0.96) 52%, rgba(14, 52, 51, 0.55) 82%, rgba(14, 52, 51, 0.35) 100%)',
+                            }}
+                        />
 
-                    <div className="flex flex-wrap items-center gap-3 shrink-0">
-                        <Link
-                            href="/search"
-                            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full border border-neutral-300 bg-white text-neutral-900 text-sm font-medium hover:bg-neutral-50 transition-colors"
-                        >
-                            Cari Barang
-                        </Link>
-                        <Link
-                            href="/reports/create"
-                            className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-neutral-800 transition-colors"
-                        >
-                            Buat Laporan
-                        </Link>
-                    </div>
-                </section>
-
-                {/* Segmented Hairline KPI Bar */}
-                <section className="bg-white border border-neutral-200 rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 sm:divide-x divide-neutral-200 overflow-hidden">
-                    {statItems.map((stat) => (
-                        <Link
-                            key={stat.key}
-                            href={stat.href}
-                            className="group block p-5 sm:p-6 hover:bg-neutral-50/80 transition-colors"
-                        >
-                            <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500 group-hover:text-neutral-900 transition-colors">
-                                {stat.label}
-                            </div>
-                            <div className="mt-2 text-3xl sm:text-4xl font-semibold text-neutral-950 tabular-nums tracking-[-0.03em]">
-                                {stat.value}
-                            </div>
-                            <p className="mt-1.5 text-xs text-neutral-500 leading-relaxed">{stat.sub}</p>
-                        </Link>
-                    ))}
-                </section>
-
-                {/* Quick Navigation Strip — Minimal Hairline Columns */}
-                <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {quickLinks.map((action) => (
-                        <Link
-                            key={action.href}
-                            href={action.href}
-                            className="group bg-white border border-neutral-200 rounded-xl p-5 hover:border-neutral-950 transition-colors flex flex-col justify-between"
-                        >
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="text-sm font-semibold text-neutral-950">{action.label}</span>
-                                <span className="text-neutral-400 group-hover:text-neutral-950 group-hover:translate-x-0.5 transition-all text-sm">
-                                    →
-                                </span>
-                            </div>
-                            <p className="mt-2 text-xs text-neutral-500 leading-relaxed">{action.desc}</p>
-                        </Link>
-                    ))}
-                </section>
-
-                {/* Main Split: Rekomendasi AI + Panduan */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    <section className="lg:col-span-8 bg-white border border-neutral-200 rounded-xl p-6">
-                        <div className="flex items-baseline justify-between pb-4 border-b border-neutral-200">
-                            <div>
-                                <h2 className="text-base font-semibold text-neutral-950">Rekomendasi Kecocokan AI</h2>
-                                <p className="text-xs text-neutral-500 mt-0.5">
-                                    Kandidat barang yang berpotensi cocok dengan laporan terverifikasi Anda
+                        <div className="relative z-10 px-6 py-6 sm:px-7 sm:py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                            <div className="max-w-2xl">
+                                <div className="flex flex-wrap items-center gap-2 text-xs text-brand-100/80">
+                                    <span className="inline-flex items-center gap-1.5 font-medium">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-saffron-500" />
+                                        {roleLabel}
+                                    </span>
+                                    <span className="text-brand-400">·</span>
+                                    <span>{currentDate}</span>
+                                </div>
+                                <h1 className="mt-2 text-2xl sm:text-[28px] font-bold tracking-[-0.02em]">
+                                    {greeting}, {userName}
+                                </h1>
+                                <p className="mt-1.5 text-[13px] text-brand-100/75 leading-relaxed max-w-xl">
+                                    Pantau status laporan barang hilang maupun temuan Anda secara langsung. Sistem mencocokkan data dan foto lintas empat kelurahan Kecamatan Sambikerep.
                                 </p>
                             </div>
-                            <Link
-                                href="/matches"
-                                className="text-xs font-semibold text-neutral-900 hover:text-neutral-600 transition-colors shrink-0"
-                            >
-                                Lihat semua →
-                            </Link>
+
+                            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                                <Link
+                                    href="/barang-temuan"
+                                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white/10 border border-white/20 text-white text-[13px] font-semibold hover:bg-white/20 backdrop-blur-sm transition-colors"
+                                >
+                                    <span className="material-symbols-outlined text-[18px]">inventory_2</span>
+                                    Papan Temuan
+                                </Link>
+                                <Link
+                                    href="/reports/create"
+                                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-saffron-500 text-ink-950 text-[13px] font-bold hover:bg-saffron-500/90 transition-colors"
+                                >
+                                    <span className="material-symbols-outlined text-[18px]">add</span>
+                                    Buat Laporan
+                                </Link>
+                            </div>
                         </div>
+                    </section>
+                </Reveal>
 
-                        {loading ? (
-                            <div className="py-10 text-sm text-neutral-500">
-                                Memuat rekomendasi kecocokan...
-                            </div>
-                        ) : error ? (
-                            <div className="py-10 text-sm text-amber-800">
-                                {error}
-                            </div>
-                        ) : recommendations.length === 0 ? (
-                            <div className="py-10">
-                                <p className="text-sm font-semibold text-neutral-900">
-                                    Belum ada rekomendasi kecocokan saat ini.
-                                </p>
-                                <p className="text-xs text-neutral-500 mt-1 max-w-md leading-relaxed">
-                                    Rekomendasi muncul otomatis setelah laporan Anda diverifikasi oleh admin kelurahan dan ditemukan kecocokan lintas wilayah.
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="divide-y divide-neutral-200 mt-1">
-                                {recommendations.slice(0, 4).map((item, idx) => {
-                                    const score = item.match_score || item.similarity || 0;
-                                    const scoreTone =
-                                        score >= 80
-                                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                            : score >= 60
-                                                ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                                : 'bg-neutral-100 text-neutral-700 border-neutral-200';
-                                    return (
+                {/* Banner Perhatian jika ada antrean */}
+                {pending > 0 && (
+                    <Reveal delay={0.04}>
+                        <Link
+                            href={isAdmin ? '/admin' : '/reports'}
+                            className="group flex items-center gap-3 px-4 py-3 rounded-xl bg-saffron-50 border border-saffron-500/30 hover:border-saffron-500/60 transition-colors"
+                        >
+                            <span className="material-symbols-outlined text-[20px] text-saffron-700">pending_actions</span>
+                            <p className="flex-1 text-[13px] text-ink-800">
+                                <strong className="font-bold tabular-nums">{pending}</strong>{' '}
+                                {isAdmin ? 'laporan menunggu verifikasi Anda.' : 'laporan Anda menunggu verifikasi admin kelurahan.'}
+                            </p>
+                            <span className="text-[13px] font-semibold text-saffron-700 group-hover:translate-x-0.5 transition-transform">
+                                {isAdmin ? 'Tinjau sekarang →' : 'Lihat →'}
+                            </span>
+                        </Link>
+                    </Reveal>
+                )}
+
+                {/* Statistik Penuh dengan Bar Proporsi */}
+                <Stagger
+                    className="panel grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-ink-200 overflow-hidden"
+                    step={0.06}
+                    delay={0.08}
+                >
+                    {kpis.map((k, i) => (
+                        <StaggerItem
+                            key={k.label}
+                            className={`${i % 2 === 1 ? 'border-l border-ink-200' : ''} ${i >= 1 ? 'lg:border-l lg:border-ink-200' : ''}`}
+                        >
+                            <Link href={k.href} className="block p-5 hover:bg-ink-50/70 transition-colors h-full">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="flex items-center gap-2 text-[12px] font-semibold text-ink-500">
+                                        <span className={`w-2 h-2 rounded-full ${k.dot}`} />
+                                        {k.label}
+                                    </span>
+                                    <span className="text-[11px] font-semibold text-ink-400 tabular-nums">{k.pct}%</span>
+                                </div>
+                                <div className={`mt-2.5 text-[34px] leading-none font-extrabold tracking-tight ${k.tone}`}>
+                                    <AnimatedNumber value={k.value} />
+                                </div>
+                                <div className="mt-3 h-1 w-full rounded-full bg-ink-100 overflow-hidden">
+                                    <motion.div
+                                        className={`h-full rounded-full ${k.bar}`}
+                                        initial={{ width: 0 }}
+                                        animate={{ width: `${Math.max(k.pct, k.value > 0 ? 12 : 0)}%` }}
+                                        transition={{ duration: 0.9, delay: 0.15 + i * 0.06, ease: EASE }}
+                                    />
+                                </div>
+                                <p className="mt-2 text-xs text-ink-500">{k.hint}</p>
+                            </Link>
+                        </StaggerItem>
+                    ))}
+                </Stagger>
+
+                {/* Grid Utama 12 Kolom Penuh */}
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                    {/* Kolom Kiri (8 kolom): Laporan Terbaru + Titik Layanan 4 Kelurahan */}
+                    <div className="xl:col-span-8 space-y-6">
+                        <Reveal delay={0.14}>
+                            <section className="panel overflow-hidden">
+                                <div className="panel-head">
+                                    <div>
+                                        <h2 className="text-[15px] font-bold text-ink-950">Laporan terbaru</h2>
+                                        <p className="text-xs text-ink-500 mt-0.5">Lima laporan terakhir dalam cakupan Anda</p>
+                                    </div>
+                                    <Link href="/reports" className="text-[13px] font-semibold text-brand-700 hover:text-brand-800">
+                                        Semua laporan →
+                                    </Link>
+                                </div>
+
+                                {recentReports.length === 0 ? (
+                                    <div className="px-5 py-12 text-center">
+                                        <p className="text-sm font-semibold text-ink-900">Belum ada laporan</p>
+                                        <p className="text-xs text-ink-500 mt-1">Mulai dengan membuat laporan barang hilang atau temuan.</p>
                                         <Link
-                                            key={idx}
-                                            href={`/reports/${item.matched_report_id || item.id}`}
-                                            className="group py-4 flex items-center gap-4 hover:bg-neutral-50 transition-colors px-2 -mx-2 rounded-lg"
+                                            href="/reports/create"
+                                            className="mt-4 inline-flex px-4 py-2 rounded-lg bg-brand-700 text-white text-[13px] font-semibold hover:bg-brand-800 transition-colors"
                                         >
-                                            <div className="w-14 h-14 rounded-md bg-neutral-200/70 overflow-hidden shrink-0 flex items-center justify-center">
-                                                {item.matched_photo ? (
-                                                    <img
-                                                        src={`/storage/${item.matched_photo}`}
-                                                        alt={item.matched_report_name}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                                    />
-                                                ) : (
-                                                    <span className="material-symbols-outlined text-neutral-400 text-[20px]">inventory_2</span>
-                                                )}
+                                            Buat laporan pertama
+                                        </Link>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <div className="hidden md:grid grid-cols-12 gap-3 px-5 py-2.5 bg-ink-50 border-b border-ink-200 text-[11px] font-bold uppercase tracking-wider text-ink-500">
+                                            <span className="col-span-5">Barang</span>
+                                            <span className="col-span-2">Jenis</span>
+                                            <span className="col-span-2">Status</span>
+                                            <span className="col-span-3 text-right">Tanggal</span>
+                                        </div>
+                                        <Stagger className="divide-y divide-ink-200" step={0.05} delay={0.2}>
+                                            {recentReports.map((r) => (
+                                                <StaggerItem key={r.id}>
+                                                    <Link
+                                                        href={`/reports/${r.id}`}
+                                                        className="grid grid-cols-12 gap-3 items-center px-5 py-3.5 hover:bg-brand-50/50 transition-colors"
+                                                    >
+                                                        <div className="col-span-12 md:col-span-5 flex items-center gap-3 min-w-0">
+                                                            <div className="w-11 h-11 rounded-lg bg-ink-100 border border-ink-200 overflow-hidden shrink-0 flex items-center justify-center">
+                                                                {r.photo ? (
+                                                                    <img src={`/storage/${r.photo}`} alt={r.item_name} className="w-full h-full object-cover" />
+                                                                ) : (
+                                                                    <span className="material-symbols-outlined text-ink-400 text-[20px]">inventory_2</span>
+                                                                )}
+                                                            </div>
+                                                            <div className="min-w-0">
+                                                                <div className="text-[13px] font-semibold text-ink-950 truncate">{r.item_name}</div>
+                                                                <div className="text-xs text-ink-500 truncate">{r.location}</div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="hidden md:block col-span-2">
+                                                            <TypeBadge type={r.type} />
+                                                        </div>
+                                                        <div className="hidden md:block col-span-2">
+                                                            <StatusBadge status={r.status} />
+                                                        </div>
+                                                        <div className="hidden md:block col-span-3 text-right text-xs text-ink-500 tabular-nums">
+                                                            {formatDate(r.date || r.created_at)}
+                                                        </div>
+                                                    </Link>
+                                                </StaggerItem>
+                                            ))}
+                                        </Stagger>
+                                    </>
+                                )}
+                            </section>
+                        </Reveal>
+
+                        {/* Titik Layanan 4 Kantor Kelurahan Sambikerep */}
+                        <Reveal delay={0.2}>
+                            <section className="panel overflow-hidden">
+                                <div className="panel-head">
+                                    <div>
+                                        <h2 className="text-[15px] font-bold text-ink-950">Titik Layanan Kelurahan</h2>
+                                        <p className="text-xs text-ink-500 mt-0.5">Lokasi penyimpanan fisik &amp; serah terima resmi tanpa biaya</p>
+                                    </div>
+                                    <Link href="/barang-temuan" className="text-[13px] font-semibold text-brand-700 hover:text-brand-800">
+                                        Lihat papan temuan →
+                                    </Link>
+                                </div>
+                                <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                                    {KELURAHAN_OFFICES.map((office) => (
+                                        <Link
+                                            key={office.name}
+                                            href="/barang-temuan"
+                                            className="lift group rounded-lg border border-ink-200 overflow-hidden bg-ink-50/40 hover:border-brand-500"
+                                        >
+                                            <div className="h-24 bg-ink-100 overflow-hidden relative">
+                                                <img
+                                                    src={office.photo}
+                                                    alt={office.name}
+                                                    loading="lazy"
+                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                />
+                                                <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-brand-950/75 backdrop-blur-sm text-[10px] font-medium text-white">
+                                                    {office.area}
+                                                </span>
                                             </div>
-                                            <div className="min-w-0 flex-1">
-                                                <div className="flex items-center gap-2.5 flex-wrap">
-                                                    <h3 className="font-semibold text-neutral-950 text-sm truncate">
-                                                        {item.matched_report_name || item.name}
-                                                    </h3>
-                                                    <span className={`px-2 py-0.5 rounded-full border text-[11px] font-semibold tabular-nums ${scoreTone}`}>
-                                                        {score}% cocok
-                                                    </span>
+                                            <div className="p-3">
+                                                <div className="text-[13px] font-bold text-ink-950 truncate">{office.name}</div>
+                                                <div className="mt-1 flex items-center gap-1 text-[11px] text-ink-500">
+                                                    <span className="material-symbols-outlined text-[13px] text-brand-600">schedule</span>
+                                                    <span>{office.hours}</span>
                                                 </div>
-                                                <p className="text-xs text-neutral-500 mt-0.5 truncate">
-                                                    Cocok dengan: {item.user_report_name}
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </section>
+                        </Reveal>
+
+                        {/* Aktivitas Terkini */}
+                        <Reveal delay={0.26}>
+                            <section className="panel overflow-hidden">
+                                <div className="panel-head">
+                                    <div>
+                                        <h2 className="text-[15px] font-bold text-ink-950">Aktivitas terkini</h2>
+                                        <p className="text-xs text-ink-500 mt-0.5">Pembaruan status laporan, pencocokan AI, dan klaim</p>
+                                    </div>
+                                    <Link href="/notifications" className="text-[13px] font-semibold text-brand-700 hover:text-brand-800">
+                                        Semua notifikasi →
+                                    </Link>
+                                </div>
+                                {loading ? (
+                                    <div className="px-5 py-8 text-sm text-ink-500">Memuat aktivitas...</div>
+                                ) : activities.length === 0 ? (
+                                    <div className="px-5 py-8 text-sm text-ink-500">Belum ada aktivitas.</div>
+                                ) : (
+                                    <ol className="px-5 py-4">
+                                        {activities.slice(0, 5).map((a, idx, arr) => (
+                                            <li key={idx} className="relative flex gap-4 pb-4 last:pb-0">
+                                                {idx < arr.length - 1 && (
+                                                    <span className="absolute left-[5px] top-3 bottom-0 w-px bg-ink-200" />
+                                                )}
+                                                <span className="relative mt-1.5 w-[11px] h-[11px] rounded-full bg-white border-2 border-brand-500 shrink-0" />
+                                                <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+                                                    <div className="min-w-0">
+                                                        <p className="text-[13px] font-semibold text-ink-950 truncate">
+                                                            {a.title || 'Pembaruan laporan'}
+                                                        </p>
+                                                        {a.message && <p className="text-xs text-ink-500 line-clamp-1">{a.message}</p>}
+                                                    </div>
+                                                    <span className="text-xs text-ink-400 shrink-0">{a.created_at || 'Baru saja'}</span>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ol>
+                                )}
+                            </section>
+                        </Reveal>
+                    </div>
+
+                    {/* Kolom Kanan (4 kolom): Kecocokan AI + Pintasan + Panduan Cepat */}
+                    <div className="xl:col-span-4 space-y-6">
+                        <Reveal delay={0.18}>
+                            <section className="panel overflow-hidden">
+                                <div className="panel-head">
+                                    <div>
+                                        <h2 className="text-[15px] font-bold text-ink-950">Kecocokan AI</h2>
+                                        <p className="text-xs text-ink-500 mt-0.5">Kandidat otomatis untuk laporan Anda</p>
+                                    </div>
+                                    <Link href="/matches" className="text-[13px] font-semibold text-brand-700 hover:text-brand-800">
+                                        Lihat →
+                                    </Link>
+                                </div>
+                                {loading ? (
+                                    <div className="px-5 py-8 text-sm text-ink-500">Memuat rekomendasi...</div>
+                                ) : error ? (
+                                    <div className="px-5 py-8 text-sm text-saffron-700">{error}</div>
+                                ) : recommendations.length === 0 ? (
+                                    <div className="px-5 py-6 space-y-3">
+                                        <div className="flex items-start gap-3 p-3.5 rounded-lg bg-brand-50/70 border border-brand-200/70">
+                                            <span className="material-symbols-outlined text-[20px] text-brand-700 mt-0.5 shrink-0">
+                                                radar
+                                            </span>
+                                            <div>
+                                                <p className="text-[13px] font-semibold text-ink-950">Pemantauan aktif lintas 4 kelurahan</p>
+                                                <p className="text-xs text-ink-600 mt-0.5 leading-relaxed">
+                                                    Begitu ada laporan baru yang cocok secara teks, visual foto, atau IMEI, notifikasi otomatis dikirim ke akun Anda.
                                                 </p>
                                             </div>
-                                            <span className="text-xs text-neutral-400 group-hover:text-neutral-950 transition-colors shrink-0">
-                                                Lihat →
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="divide-y divide-ink-200">
+                                        {recommendations.slice(0, 4).map((item, idx) => (
+                                            <Link
+                                                key={idx}
+                                                href={`/reports/${item.matched_report_id || item.id}`}
+                                                className="flex items-center gap-3.5 px-5 py-3.5 hover:bg-brand-50/50 transition-colors"
+                                            >
+                                                <ScoreRing value={item.match_score || item.similarity || 0} />
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="text-[13px] font-semibold text-ink-950 truncate">
+                                                        {item.matched_report_name || item.name}
+                                                    </div>
+                                                    <div className="text-xs text-ink-500 truncate">
+                                                        Cocok dengan {item.user_report_name}
+                                                    </div>
+                                                </div>
+                                            </Link>
+                                        ))}
+                                    </div>
+                                )}
+                            </section>
+                        </Reveal>
+
+                        <Reveal delay={0.22}>
+                            <section className="panel overflow-hidden">
+                                <div className="panel-head">
+                                    <h2 className="text-[15px] font-bold text-ink-950">Pintasan layanan</h2>
+                                </div>
+                                <div className="divide-y divide-ink-200">
+                                    {shortcuts.map((s) => (
+                                        <Link
+                                            key={s.href}
+                                            href={s.href}
+                                            className="group flex items-center gap-3 px-5 py-3 hover:bg-brand-50/50 transition-colors"
+                                        >
+                                            <span className="material-symbols-outlined text-[20px] text-brand-600">{s.icon}</span>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="text-[13px] font-semibold text-ink-950">{s.label}</div>
+                                                <div className="text-xs text-ink-500">{s.desc}</div>
+                                            </div>
+                                            <span className="text-ink-300 group-hover:text-brand-700 group-hover:translate-x-0.5 transition-all">
+                                                →
                                             </span>
                                         </Link>
-                                    );
-                                })}
-                            </div>
-                        )}
-                    </section>
-
-                    <aside className="lg:col-span-4 bg-white border border-neutral-200 rounded-xl p-6">
-                        <div className="pb-4 border-b border-neutral-200">
-                            <h2 className="text-base font-semibold text-neutral-950">Panduan Pelaporan</h2>
-                        </div>
-                        <div className="divide-y divide-neutral-200">
-                            {tips.map((tip) => (
-                                <div key={tip.num} className="py-4 last:pb-0">
-                                    <div className="text-[11px] font-semibold text-neutral-400 tabular-nums">
-                                        {tip.num}
-                                    </div>
-                                    <h3 className="mt-1 text-sm font-semibold text-neutral-950">{tip.title}</h3>
-                                    <p className="mt-1 text-xs text-neutral-600 leading-relaxed">{tip.desc}</p>
+                                    ))}
                                 </div>
-                            ))}
-                        </div>
-                    </aside>
-                </div>
+                            </section>
+                        </Reveal>
 
-                {/* Aktivitas Terkini */}
-                <section className="bg-white border border-neutral-200 rounded-xl p-6">
-                    <div className="flex items-baseline justify-between pb-4 border-b border-neutral-200">
-                        <div>
-                            <h2 className="text-base font-semibold text-neutral-950">Aktivitas Terkini</h2>
-                            <p className="text-xs text-neutral-500 mt-0.5">Notifikasi dan pembaruan status laporan terbaru</p>
-                        </div>
-                        <Link
-                            href="/notifications"
-                            className="text-xs font-semibold text-neutral-900 hover:text-neutral-600 transition-colors"
-                        >
-                            Buka notifikasi →
-                        </Link>
+                        <Reveal delay={0.28}>
+                            <section className="panel overflow-hidden">
+                                <div className="panel-head">
+                                    <h2 className="text-[15px] font-bold text-ink-950">Tips agar cepat ditemukan</h2>
+                                </div>
+                                <div className="divide-y divide-ink-200 text-xs">
+                                    {[
+                                        ['01', 'Lengkapi ciri khusus & IMEI', 'Cantumkan goresan unik, stiker, atau IMEI 15 digit untuk perangkat elektronik.'],
+                                        ['02', 'Tandai koordinat lokasi', 'Titik peta yang akurat membantu verifikasi lintas kelurahan.'],
+                                        ['03', 'Masa klaim 30 hari', 'Ambil barang secara gratis di kantor kelurahan dengan kartu identitas.'],
+                                    ].map(([num, title, desc]) => (
+                                        <div key={num} className="px-5 py-3.5 flex items-start gap-3">
+                                            <span className="text-[11px] font-bold text-brand-700 tabular-nums pt-0.5">{num}</span>
+                                            <div>
+                                                <div className="font-semibold text-ink-950">{title}</div>
+                                                <p className="mt-0.5 text-ink-500 leading-relaxed">{desc}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+                        </Reveal>
                     </div>
-
-                    {loading ? (
-                        <div className="py-8 text-sm text-neutral-500">Memuat aktivitas...</div>
-                    ) : activities.length === 0 ? (
-                        <div className="py-8 text-sm text-neutral-500">
-                            Belum ada aktivitas terkini.
-                        </div>
-                    ) : (
-                        <div className="divide-y divide-neutral-200">
-                            {activities.slice(0, 5).map((activity, idx) => (
-                                <div key={idx} className="py-4 last:pb-0 flex items-baseline justify-between gap-6">
-                                    <div className="min-w-0">
-                                        <p className="text-sm font-semibold text-neutral-950 truncate">
-                                            {activity.title || 'Pembaruan Laporan'}
-                                        </p>
-                                        {activity.message && (
-                                            <p className="text-xs text-neutral-500 mt-0.5 line-clamp-1">
-                                                {activity.message}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <span className="text-xs text-neutral-400 shrink-0 whitespace-nowrap tabular-nums">
-                                        {activity.created_at || 'Baru saja'}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </section>
+                </div>
             </div>
         </AuthenticatedLayout>
     );

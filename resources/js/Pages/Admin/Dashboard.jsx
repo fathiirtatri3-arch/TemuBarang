@@ -288,11 +288,11 @@ export default function AdminDashboard() {
         switch(status) {
             case 'pending': return { bg: 'bg-yellow-100', text: 'text-yellow-800', label: 'Menunggu' };
             case 'verified': return { bg: 'bg-green-100', text: 'text-green-700', label: 'Terverifikasi' };
-            case 'resolved': return { bg: 'bg-blue-100', text: 'text-blue-700', label: 'Selesai' };
+            case 'resolved': return { bg: 'bg-brand-100', text: 'text-brand-700', label: 'Selesai' };
             case 'matched': return { bg: 'bg-purple-100', text: 'text-purple-700', label: 'Serah Terima' };
             case 'expired': return { bg: 'bg-amber-100', text: 'text-amber-700', label: 'Kedaluwarsa' };
             case 'rejected': return { bg: 'bg-red-100', text: 'text-red-700', label: 'Ditolak' };
-            default: return { bg: 'bg-gray-100', text: 'text-gray-800', label: status };
+            default: return { bg: 'bg-ink-100', text: 'text-ink-800', label: status };
         }
     };
     
@@ -337,11 +337,11 @@ export default function AdminDashboard() {
                                 <span className="material-symbols-outlined text-red-600">block</span>
                             </div>
                             <div className="min-w-0">
-                                <h3 className="text-lg font-bold text-gray-900">Tolak Laporan</h3>
-                                <p className="text-xs text-gray-500 truncate">{rejectTarget.item_name}</p>
+                                <h3 className="text-lg font-bold text-ink-900">Tolak Laporan</h3>
+                                <p className="text-xs text-ink-500 truncate">{rejectTarget.item_name}</p>
                             </div>
                         </div>
-                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                        <label className="block text-xs font-semibold text-ink-500 uppercase tracking-wider mb-1.5">
                             Alasan penolakan <span className="text-red-500">*</span>
                         </label>
                         <textarea
@@ -350,12 +350,12 @@ export default function AdminDashboard() {
                             rows="3"
                             maxLength="500"
                             placeholder="Contoh: foto tidak jelas / data tidak lengkap / bukan barang yang dimaksud"
-                            className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#185FA5] text-sm resize-none"
+                            className="w-full px-4 py-2.5 border border-ink-200 rounded-xl focus:ring-2 focus:ring-[#1E6862] text-sm resize-none"
                         />
                         {rejectError && <p className="text-xs text-red-600 mt-1.5">{rejectError}</p>}
-                        <p className="text-xs text-gray-400 mt-2">Pelapor akan menerima alasan ini dan dapat memperbaiki laporannya.</p>
+                        <p className="text-xs text-ink-400 mt-2">Pelapor akan menerima alasan ini dan dapat memperbaiki laporannya.</p>
                         <div className="flex gap-3 justify-end mt-5">
-                            <button onClick={() => setRejectTarget(null)} className="px-4 py-2 border border-gray-300 rounded-xl text-gray-600 hover:bg-gray-50 transition font-semibold text-sm">
+                            <button onClick={() => setRejectTarget(null)} className="px-4 py-2 border border-ink-300 rounded-xl text-ink-600 hover:bg-ink-50 transition font-semibold text-sm">
                                 Batal
                             </button>
                             <button onClick={submitReject} disabled={rejecting} className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition disabled:opacity-50 font-semibold text-sm">
@@ -371,19 +371,19 @@ export default function AdminDashboard() {
                 <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center animate-fadeIn">
                     <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6 animate-scaleIn">
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
-                                <span className="material-symbols-outlined text-blue-600">verified</span>
+                            <div className="w-10 h-10 bg-brand-100 rounded-xl flex items-center justify-center">
+                                <span className="material-symbols-outlined text-brand-600">verified</span>
                             </div>
-                            <h3 className="text-lg font-bold text-gray-900">Konfirmasi Aksi Massal</h3>
+                            <h3 className="text-lg font-bold text-ink-900">Konfirmasi Aksi Massal</h3>
                         </div>
-                        <p className="text-gray-600 mb-6 text-sm">
-                            Anda akan mengubah status <span className="font-bold text-blue-600">{selectedReports.length}</span> laporan menjadi <span className="font-bold">{bulkAction === 'verified' ? 'Terverifikasi' : 'Selesai'}</span>.
+                        <p className="text-ink-600 mb-6 text-sm">
+                            Anda akan mengubah status <span className="font-bold text-brand-600">{selectedReports.length}</span> laporan menjadi <span className="font-bold">{bulkAction === 'verified' ? 'Terverifikasi' : 'Selesai'}</span>.
                         </p>
                         <div className="flex gap-3 justify-end">
-                            <button onClick={() => setShowBulkModal(false)} className="px-4 py-2 border border-gray-300 rounded-xl text-gray-600 hover:bg-gray-50 transition font-semibold text-sm">
+                            <button onClick={() => setShowBulkModal(false)} className="px-4 py-2 border border-ink-300 rounded-xl text-ink-600 hover:bg-ink-50 transition font-semibold text-sm">
                                 Batal
                             </button>
-                            <button onClick={confirmBulkAction} disabled={isProcessing} className="px-4 py-2 bg-[#185FA5] text-white rounded-xl hover:bg-[#0C447C] transition disabled:opacity-50 font-semibold text-sm">
+                            <button onClick={confirmBulkAction} disabled={isProcessing} className="px-4 py-2 bg-[#1E6862] text-white rounded-xl hover:bg-[#124341] transition disabled:opacity-50 font-semibold text-sm">
                                 {isProcessing ? 'Memproses...' : 'Ya, Lanjutkan'}
                             </button>
                         </div>
@@ -391,18 +391,18 @@ export default function AdminDashboard() {
                 </div>
             )}
             
-            <div className="min-h-screen bg-[#FAF9F7]">
+            <div className="min-h-screen bg-[#F3F1EA]">
                 <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10">
                     
                     {/* Editorial Header */}
-                    <div className="pb-6 border-b border-neutral-200 mb-8">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                    <div className="pb-6 border-b border-ink-200 mb-8">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-500">
                             Administrasi Kelurahan
                         </p>
-                        <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">
+                        <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">
                             Verifikasi Laporan
                         </h1>
-                        <p className="text-neutral-500 text-sm mt-1">
+                        <p className="text-ink-500 text-sm mt-1">
                             {regionName
                                 ? `Kelola dan verifikasi laporan di wilayah ${regionName}.`
                                 : 'Kelola dan verifikasi laporan barang di seluruh Kecamatan Sambikerep.'}
@@ -410,30 +410,30 @@ export default function AdminDashboard() {
                     </div>
                     
                     {/* Segmented Hairline KPI Bar */}
-                    <div className="bg-white border border-neutral-200 rounded-xl grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y lg:divide-y-0 sm:divide-x divide-neutral-200 overflow-hidden mb-8">
+                    <div className="bg-white border border-ink-200 rounded-xl grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y lg:divide-y-0 sm:divide-x divide-ink-200 overflow-hidden mb-8">
                         <div className="p-5">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Total Laporan</p>
-                            <h3 className="mt-1.5 text-3xl font-semibold text-neutral-950 tabular-nums tracking-tight">{stats.total}</h3>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">Total Laporan</p>
+                            <h3 className="mt-1.5 text-3xl font-semibold text-ink-950 tabular-nums tracking-tight">{stats.total}</h3>
                         </div>
                         <div className="p-5">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Menunggu</p>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">Menunggu</p>
                             <h3 className="mt-1.5 text-3xl font-semibold text-amber-700 tabular-nums tracking-tight">{stats.pending}</h3>
                         </div>
                         <div className="p-5">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Terverifikasi</p>
-                            <h3 className="mt-1.5 text-3xl font-semibold text-neutral-950 tabular-nums tracking-tight">{stats.verified}</h3>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">Terverifikasi</p>
+                            <h3 className="mt-1.5 text-3xl font-semibold text-ink-950 tabular-nums tracking-tight">{stats.verified}</h3>
                         </div>
                         <div className="p-5">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Selesai</p>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">Selesai</p>
                             <h3 className="mt-1.5 text-3xl font-semibold text-emerald-700 tabular-nums tracking-tight">{stats.resolved}</h3>
                         </div>
                         <div className="p-5">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Hilang</p>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">Hilang</p>
                             <h3 className="mt-1.5 text-3xl font-semibold text-rose-700 tabular-nums tracking-tight">{stats.lost}</h3>
                         </div>
                         <div className="p-5">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Ditemukan</p>
-                            <h3 className="mt-1.5 text-3xl font-semibold text-neutral-950 tabular-nums tracking-tight">{stats.found}</h3>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">Ditemukan</p>
+                            <h3 className="mt-1.5 text-3xl font-semibold text-ink-950 tabular-nums tracking-tight">{stats.found}</h3>
                         </div>
                     </div>
                     
@@ -445,9 +445,9 @@ export default function AdminDashboard() {
                                     type="checkbox"
                                     checked={selectAll && paginatedReports.length > 0}
                                     onChange={handleSelectAll}
-                                    className="w-4 h-4 rounded border-gray-300 text-[#185FA5] focus:ring-[#185FA5]"
+                                    className="w-4 h-4 rounded border-ink-300 text-[#1E6862] focus:ring-[#1E6862]"
                                 />
-                                <label className="text-sm text-gray-600">
+                                <label className="text-sm text-ink-600">
                                     Pilih semua ({paginatedReports.length} laporan)
                                 </label>
                             </div>
@@ -460,7 +460,7 @@ export default function AdminDashboard() {
                                 }) && (
                                     <button
                                         onClick={() => { setBulkAction('verified'); handleBulkAction(); }}
-                                        className="px-3 py-1.5 bg-[#185FA5] text-white rounded-lg hover:bg-[#0C447C] transition text-sm font-semibold"
+                                        className="px-3 py-1.5 bg-[#1E6862] text-white rounded-lg hover:bg-[#124341] transition text-sm font-semibold"
                                     >
                                         Verifikasi ({selectedReports.filter(id => {
                                             const report = filteredReports.find(r => r.id === id);
@@ -491,7 +491,7 @@ export default function AdminDashboard() {
                                 </button>
                                 <button
                                     onClick={() => setSelectedReports([])}
-                                    className="px-3 py-1.5 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition text-sm font-semibold"
+                                    className="px-3 py-1.5 bg-ink-200 text-ink-700 rounded-lg hover:bg-ink-300 transition text-sm font-semibold"
                                 >
                                     Batal Pilih
                                 </button>
@@ -500,16 +500,16 @@ export default function AdminDashboard() {
                     </div>
                     
                     {/* Filter Section */}
-                    <div className="bg-white rounded-2xl border border-gray-200 p-4 mb-6 shadow-sm">
+                    <div className="bg-white rounded-2xl border border-ink-200 p-4 mb-6 shadow-sm">
                         <div className="flex flex-col md:flex-row gap-3">
                             <div className="relative flex-1">
-                                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">search</span>
+                                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-ink-400 text-sm">search</span>
                                 <input
                                     type="text"
                                     placeholder="Cari barang, pelapor, atau lokasi..."
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#185FA5] focus:border-[#185FA5] text-sm"
+                                    className="w-full pl-9 pr-4 py-2 border border-ink-200 rounded-lg focus:ring-2 focus:ring-[#1E6862] focus:border-[#1E6862] text-sm"
                                 />
                             </div>
                             {isSuperAdmin && (
@@ -517,21 +517,21 @@ export default function AdminDashboard() {
                                     <select
                                         value={regionFilter}
                                         onChange={(e) => setRegionFilter(e.target.value)}
-                                        className="w-full appearance-none px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#185FA5] text-sm bg-white"
+                                        className="w-full appearance-none px-4 py-2 border border-ink-200 rounded-lg focus:ring-2 focus:ring-[#1E6862] text-sm bg-white"
                                     >
                                         <option value="all">Semua Kelurahan</option>
                                         {regions.map(region => (
                                             <option key={region.id} value={region.id}>{region.name}</option>
                                         ))}
                                     </select>
-                                    <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-sm">expand_more</span>
+                                    <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 pointer-events-none text-sm">expand_more</span>
                                 </div>
                             )}
                             <div className="relative w-full sm:w-48">
                                 <select
                                     value={statusFilter}
                                     onChange={(e) => setStatusFilter(e.target.value)}
-                                    className="w-full appearance-none px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#185FA5] text-sm bg-white"
+                                    className="w-full appearance-none px-4 py-2 border border-ink-200 rounded-lg focus:ring-2 focus:ring-[#1E6862] text-sm bg-white"
                                 >
                                     <option value="all">Semua Status</option>
                                     <option value="pending">Menunggu</option>
@@ -541,66 +541,66 @@ export default function AdminDashboard() {
                                     <option value="expired">Kedaluwarsa</option>
                                     <option value="rejected">Ditolak</option>
                                 </select>
-                                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-sm">expand_more</span>
+                                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 pointer-events-none text-sm">expand_more</span>
                             </div>
                             <div className="relative w-full sm:w-48">
                                 <select
                                     value={typeFilter}
                                     onChange={(e) => setTypeFilter(e.target.value)}
-                                    className="w-full appearance-none px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#185FA5] text-sm bg-white"
+                                    className="w-full appearance-none px-4 py-2 border border-ink-200 rounded-lg focus:ring-2 focus:ring-[#1E6862] text-sm bg-white"
                                 >
                                     <option value="all">Semua Tipe</option>
                                     <option value="lost">Barang Hilang</option>
                                     <option value="found">Barang Temuan</option>
                                 </select>
-                                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-sm">expand_more</span>
+                                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 pointer-events-none text-sm">expand_more</span>
                             </div>
                         </div>
                     </div>
                     
                     {/* Results Count */}
-                    <div className="text-sm text-gray-500 mb-3">
+                    <div className="text-sm text-ink-500 mb-3">
                         Menampilkan {paginatedReports.length} dari {filteredReports.length} laporan
                     </div>
                     
                     {/* Data Table - Stitch Style */}
-                    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+                    <div className="bg-white rounded-2xl border border-ink-200 overflow-hidden shadow-sm">
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse">
                                 <thead>
-                                    <tr className="bg-gray-50 border-b border-gray-200">
+                                    <tr className="bg-ink-50 border-b border-ink-200">
                                         <th className="px-4 py-3 w-10">
                                             <input
                                                 type="checkbox"
                                                 checked={selectAll && paginatedReports.length > 0}
                                                 onChange={handleSelectAll}
-                                                className="rounded border-gray-300 text-[#185FA5] focus:ring-[#185FA5]"
+                                                className="rounded border-ink-300 text-[#1E6862] focus:ring-[#1E6862]"
                                             />
                                         </th>
-                                        <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">
+                                        <th className="px-4 py-3 text-xs font-semibold text-ink-500 uppercase">
                                             Informasi Barang
                                         </th>
-                                        <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">
+                                        <th className="px-4 py-3 text-xs font-semibold text-ink-500 uppercase">
                                             Tipe
                                         </th>
-                                        <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">
+                                        <th className="px-4 py-3 text-xs font-semibold text-ink-500 uppercase">
                                             Pelapor
                                         </th>
-                                        <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">
+                                        <th className="px-4 py-3 text-xs font-semibold text-ink-500 uppercase">
                                             Lokasi
                                         </th>
-                                        <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">
+                                        <th className="px-4 py-3 text-xs font-semibold text-ink-500 uppercase">
                                             Status
                                         </th>
-                                        <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase text-right">
+                                        <th className="px-4 py-3 text-xs font-semibold text-ink-500 uppercase text-right">
                                             Aksi
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-100">
+                                <tbody className="divide-y divide-ink-100">
                                     {paginatedReports.length === 0 ? (
                                         <tr>
-                                            <td colSpan="7" className="px-4 py-12 text-center text-gray-500">
+                                            <td colSpan="7" className="px-4 py-12 text-center text-ink-500">
                                                 <div className="text-4xl mb-2">📭</div>
                                                 <p>Tidak ada laporan yang ditemukan</p>
                                             </td>
@@ -610,19 +610,19 @@ export default function AdminDashboard() {
                                             const statusBadge = getStatusBadge(report.status);
                                             const typeBadge = getTypeBadge(report.type);
                                             return (
-                                                <tr key={report.id} className="hover:bg-gray-50 transition-all group">
+                                                <tr key={report.id} className="hover:bg-ink-50 transition-all group">
                                                     <td className="px-4 py-3">
                                                         <input
                                                             type="checkbox"
                                                             checked={selectedReports.includes(report.id)}
                                                             onChange={() => handleSelectReport(report.id)}
-                                                            className="rounded border-gray-300 text-[#185FA5] focus:ring-[#185FA5]"
+                                                            className="rounded border-ink-300 text-[#1E6862] focus:ring-[#1E6862]"
                                                         />
                                                     </td>
                                                     <td className="px-4 py-3">
                                                         <div className="flex items-center gap-3">
                                                             {/* Foto Barang */}
-                                                            <div className="w-12 h-12 rounded-xl overflow-hidden border border-gray-200 bg-gray-100 flex-shrink-0">
+                                                            <div className="w-12 h-12 rounded-xl overflow-hidden border border-ink-200 bg-ink-100 flex-shrink-0">
                                                                 {report.photo ? (
                                                                     <img 
                                                                         src={`/storage/${report.photo}`} 
@@ -636,8 +636,8 @@ export default function AdminDashboard() {
                                                                 )}
                                                             </div>
                                                             <div>
-                                                                <p className="text-sm font-semibold text-gray-900">{report.item_name}</p>
-                                                                <p className="text-xs text-gray-400">ID: #{report.id} • {report.category || 'Tidak ada kategori'}</p>
+                                                                <p className="text-sm font-semibold text-ink-900">{report.item_name}</p>
+                                                                <p className="text-xs text-ink-400">ID: #{report.id} • {report.category || 'Tidak ada kategori'}</p>
                                                                 {/* Badge privasi foto */}
                                                                 {(report.is_photo_blurred || report.photo_blurred) && (
                                                                     <span className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
@@ -646,7 +646,7 @@ export default function AdminDashboard() {
                                                                     </span>
                                                                 )}
                                                                 {report.has_reported_imei && (
-                                                                    <span className="inline-flex items-center gap-1 mt-1 ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                                                                    <span className="inline-flex items-center gap-1 mt-1 ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-100 text-brand-800 border border-brand-200">
                                                                         <span className="material-symbols-outlined text-[12px]">numbers</span>
                                                                         IMEI
                                                                     </span>
@@ -661,17 +661,17 @@ export default function AdminDashboard() {
                                                         </span>
                                                     </td>
                                                     <td className="px-4 py-3">
-                                                        <p className="text-sm font-medium text-gray-700">{report.user?.name || '-'}</p>
-                                                        <p className="text-xs text-gray-400">{getRoleLabel(report.user?.role)}</p>
+                                                        <p className="text-sm font-medium text-ink-700">{report.user?.name || '-'}</p>
+                                                        <p className="text-xs text-ink-400">{getRoleLabel(report.user?.role)}</p>
                                                     </td>
                                                     <td className="px-4 py-3">
                                                         <div className="flex flex-col gap-0.5">
-                                                            <div className="flex items-center gap-1 text-sm text-gray-600">
+                                                            <div className="flex items-center gap-1 text-sm text-ink-600">
                                                                 <span className="material-symbols-outlined text-sm">location_on</span>
                                                                 {report.location}
                                                             </div>
                                                             {report.region && (
-                                                                <div className="flex items-center gap-1 text-xs text-gray-400">
+                                                                <div className="flex items-center gap-1 text-xs text-ink-400">
                                                                     <span className="material-symbols-outlined text-xs">map</span>
                                                                     {report.region.name}
                                                                 </div>
@@ -697,7 +697,7 @@ export default function AdminDashboard() {
                                                                 <button 
                                                                     onClick={() => updateStatus(report.id, 'verified')}
                                                                     disabled={isProcessing}
-                                                                    className="px-3 py-1.5 bg-[#185FA5] text-white rounded-lg text-xs font-semibold hover:bg-[#0C447C] transition disabled:opacity-50"
+                                                                    className="px-3 py-1.5 bg-[#1E6862] text-white rounded-lg text-xs font-semibold hover:bg-[#124341] transition disabled:opacity-50"
                                                                 >
                                                                     Verifikasi
                                                                 </button>
@@ -714,7 +714,7 @@ export default function AdminDashboard() {
                                                                 <button
                                                                     onClick={() => updateStatus(report.id, 'resolved')}
                                                                     disabled={isProcessing}
-                                                                    className="px-3 py-1.5 border border-[#185FA5] text-[#185FA5] rounded-lg text-xs font-semibold hover:bg-[#185FA5]/5 transition disabled:opacity-50"
+                                                                    className="px-3 py-1.5 border border-[#1E6862] text-[#1E6862] rounded-lg text-xs font-semibold hover:bg-[#1E6862]/5 transition disabled:opacity-50"
                                                                 >
                                                                     Selesaikan
                                                                 </button>
@@ -729,7 +729,7 @@ export default function AdminDashboard() {
                                                             )}
                                                             <Link 
                                                                 href={`/reports/${report.id}`}
-                                                                className="p-1.5 text-gray-400 hover:bg-gray-100 rounded-lg transition"
+                                                                className="p-1.5 text-ink-400 hover:bg-ink-100 rounded-lg transition"
                                                             >
                                                                 <span className="material-symbols-outlined text-sm">visibility</span>
                                                             </Link>
@@ -745,15 +745,15 @@ export default function AdminDashboard() {
                         
                         {/* Pagination */}
                         {totalPages > 1 && (
-                            <div className="px-4 py-3 flex items-center justify-between border-t border-gray-100">
-                                <p className="text-xs text-gray-500">
+                            <div className="px-4 py-3 flex items-center justify-between border-t border-ink-100">
+                                <p className="text-xs text-ink-500">
                                     Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, sortedReports.length)} of {sortedReports.length} entries
                                 </p>
                                 <div className="flex items-center gap-1">
                                     <button
                                         onClick={() => handlePageChange(currentPage - 1)}
                                         disabled={currentPage === 1}
-                                        className="p-1.5 text-gray-400 hover:bg-gray-100 rounded-lg transition disabled:opacity-50"
+                                        className="p-1.5 text-ink-400 hover:bg-ink-100 rounded-lg transition disabled:opacity-50"
                                     >
                                         <span className="material-symbols-outlined text-sm">chevron_left</span>
                                     </button>
@@ -763,10 +763,10 @@ export default function AdminDashboard() {
                                             onClick={() => typeof page === 'number' && handlePageChange(page)}
                                             className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-medium transition ${
                                                 currentPage === page
-                                                    ? 'bg-[#185FA5] text-white'
+                                                    ? 'bg-[#1E6862] text-white'
                                                     : page === '...'
-                                                        ? 'cursor-default text-gray-400'
-                                                        : 'text-gray-600 hover:bg-gray-100'
+                                                        ? 'cursor-default text-ink-400'
+                                                        : 'text-ink-600 hover:bg-ink-100'
                                             }`}
                                             disabled={page === '...'}
                                         >
@@ -776,7 +776,7 @@ export default function AdminDashboard() {
                                     <button
                                         onClick={() => handlePageChange(currentPage + 1)}
                                         disabled={currentPage === totalPages}
-                                        className="p-1.5 text-gray-400 hover:bg-gray-100 rounded-lg transition disabled:opacity-50"
+                                        className="p-1.5 text-ink-400 hover:bg-ink-100 rounded-lg transition disabled:opacity-50"
                                     >
                                         <span className="material-symbols-outlined text-sm">chevron_right</span>
                                     </button>

@@ -78,15 +78,15 @@ export default function NotificationsIndex() {
 
             <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10 space-y-8">
                 {/* Editorial Header */}
-                <div className="pb-6 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="pb-6 border-b border-ink-200 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-500">
                             Kotak Masuk
                         </p>
-                        <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">
+                        <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">
                             Notifikasi
                         </h1>
-                        <p className="text-sm text-neutral-500 mt-1 tabular-nums">
+                        <p className="text-sm text-ink-500 mt-1 tabular-nums">
                             {unreadCount} belum dibaca dari {stats.total ?? notifications.length} total notifikasi.
                         </p>
                     </div>
@@ -95,7 +95,7 @@ export default function NotificationsIndex() {
                         <button
                             type="button"
                             onClick={markAllAsRead}
-                            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-neutral-800 transition-colors shrink-0"
+                            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition-colors shrink-0"
                         >
                             Tandai Semua Dibaca
                         </button>
@@ -103,15 +103,15 @@ export default function NotificationsIndex() {
                 </div>
 
                 {/* Status Tabs */}
-                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink-200">
                     <div className="flex items-center gap-6">
                         <button
                             type="button"
                             onClick={() => setFilter('all')}
                             className={`pb-3 text-sm font-semibold border-b-2 transition-colors tabular-nums ${
                                 filter === 'all'
-                                    ? 'border-neutral-950 text-neutral-950'
-                                    : 'border-transparent text-neutral-500 hover:text-neutral-900'
+                                    ? 'border-brand-700 text-ink-950'
+                                    : 'border-transparent text-ink-500 hover:text-ink-900'
                             }`}
                         >
                             Semua ({notifications.length})
@@ -121,8 +121,8 @@ export default function NotificationsIndex() {
                             onClick={() => setFilter('unread')}
                             className={`pb-3 text-sm font-semibold border-b-2 transition-colors tabular-nums ${
                                 filter === 'unread'
-                                    ? 'border-neutral-950 text-neutral-950'
-                                    : 'border-transparent text-neutral-500 hover:text-neutral-900'
+                                    ? 'border-brand-700 text-ink-950'
+                                    : 'border-transparent text-ink-500 hover:text-ink-900'
                             }`}
                         >
                             Belum Dibaca ({unreadCount})
@@ -142,8 +142,8 @@ export default function NotificationsIndex() {
                                 onClick={() => setCategoryFilter(cat.id)}
                                 className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
                                     categoryFilter === cat.id
-                                        ? 'bg-neutral-950 text-white'
-                                        : 'bg-white border border-neutral-200 text-neutral-600 hover:text-neutral-950'
+                                        ? 'bg-brand-700 text-white'
+                                        : 'bg-white border border-ink-200 text-ink-600 hover:text-ink-950'
                                 }`}
                             >
                                 {cat.label}
@@ -153,9 +153,9 @@ export default function NotificationsIndex() {
                 </div>
 
                 {filteredNotifications.length === 0 ? (
-                    <div className="bg-white border border-neutral-200 rounded-xl py-16 px-6 text-center">
-                        <h2 className="text-base font-semibold text-neutral-950">Tidak ada notifikasi</h2>
-                        <p className="text-sm text-neutral-500 mt-1">
+                    <div className="bg-white border border-ink-200 rounded-xl py-16 px-6 text-center">
+                        <h2 className="text-base font-semibold text-ink-950">Tidak ada notifikasi</h2>
+                        <p className="text-sm text-ink-500 mt-1">
                             {filter === 'unread'
                                 ? 'Seluruh notifikasi Anda sudah dibaca.'
                                 : 'Pembaruan verifikasi, kecocokan AI, dan klaim akan muncul di sini.'}
@@ -164,46 +164,46 @@ export default function NotificationsIndex() {
                 ) : (
                     <div className="space-y-6">
                         {Object.keys(groupedNotifications).map((groupKey) => (
-                            <section key={groupKey} className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
-                                <h2 className="px-5 py-3 bg-[#FAF9F7] text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500 border-b border-neutral-200">
+                            <section key={groupKey} className="bg-white border border-ink-200 rounded-xl overflow-hidden">
+                                <h2 className="px-5 py-3 bg-[#F3F1EA] text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-500 border-b border-ink-200">
                                     {groupKey}
                                 </h2>
-                                <div className="divide-y divide-neutral-200">
+                                <div className="divide-y divide-ink-200">
                                     {groupedNotifications[groupKey].map((notification) => (
                                         <div
                                             key={notification.id}
                                             className={`px-5 py-4 flex items-start justify-between gap-4 transition-colors ${
-                                                notification.is_read ? 'bg-white' : 'bg-neutral-50/80'
+                                                notification.is_read ? 'bg-white' : 'bg-ink-50/80'
                                             }`}
                                         >
                                             <div className="flex items-start gap-3 min-w-0 flex-1">
                                                 <span
                                                     className={`w-2 h-2 rounded-full mt-2 shrink-0 ${
-                                                        notification.is_read ? 'bg-neutral-300' : 'bg-neutral-950'
+                                                        notification.is_read ? 'bg-ink-300' : 'bg-brand-700'
                                                     }`}
                                                 />
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex items-center gap-2.5 flex-wrap">
-                                                        <h3 className={`text-sm font-semibold ${notification.is_read ? 'text-neutral-700' : 'text-neutral-950'}`}>
+                                                        <h3 className={`text-sm font-semibold ${notification.is_read ? 'text-ink-700' : 'text-ink-950'}`}>
                                                             {notification.title}
                                                         </h3>
                                                         {!notification.is_read && (
-                                                            <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-950 bg-neutral-200/80 px-2 py-0.5 rounded-full">
+                                                            <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-950 bg-ink-200/80 px-2 py-0.5 rounded-full">
                                                                 Baru
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <p className="text-sm text-neutral-600 mt-1 leading-relaxed">
+                                                    <p className="text-sm text-ink-600 mt-1 leading-relaxed">
                                                         {notification.message}
                                                     </p>
                                                     <div className="mt-2.5 flex flex-wrap items-center gap-4 text-xs">
-                                                        <span className="text-neutral-400 tabular-nums">
+                                                        <span className="text-ink-400 tabular-nums">
                                                             {formatDate(notification.created_at)}
                                                         </span>
                                                         {notification.link && (
                                                             <Link
                                                                 href={notification.link}
-                                                                className="font-semibold text-neutral-950 hover:underline underline-offset-4"
+                                                                className="font-semibold text-ink-950 hover:underline underline-offset-4"
                                                             >
                                                                 Buka tautan →
                                                             </Link>
@@ -212,7 +212,7 @@ export default function NotificationsIndex() {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => markAsRead(notification.id)}
-                                                                className="font-medium text-neutral-500 hover:text-neutral-950"
+                                                                className="font-medium text-ink-500 hover:text-ink-950"
                                                             >
                                                                 Tandai dibaca
                                                             </button>
@@ -224,7 +224,7 @@ export default function NotificationsIndex() {
                                             <button
                                                 type="button"
                                                 onClick={() => deleteNotification(notification.id)}
-                                                className="p-1.5 text-neutral-400 hover:text-rose-700 rounded-full transition-colors shrink-0"
+                                                className="p-1.5 text-ink-400 hover:text-rose-700 rounded-full transition-colors shrink-0"
                                                 aria-label="Hapus notifikasi"
                                             >
                                                 <span className="material-symbols-outlined text-[18px]">close</span>

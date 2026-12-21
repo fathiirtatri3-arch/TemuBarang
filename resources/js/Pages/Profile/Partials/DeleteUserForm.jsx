@@ -52,17 +52,17 @@ export default function DeleteUserForm({ className = '' }) {
                             <span className="material-symbols-outlined text-rose-600">warning</span>
                         </div>
                         <div>
-                            <h2 className="text-base font-bold text-gray-800">Hapus Akun?</h2>
-                            <p className="text-xs text-gray-400">Tindakan ini tidak dapat dibatalkan</p>
+                            <h2 className="text-base font-bold text-ink-800">Hapus Akun?</h2>
+                            <p className="text-xs text-ink-400">Tindakan ini tidak dapat dibatalkan</p>
                         </div>
                     </div>
 
-                    <p className="text-sm text-gray-600 mb-5 leading-relaxed">
+                    <p className="text-sm text-ink-600 mb-5 leading-relaxed">
                         Semua data akan dihapus secara permanen. Masukkan password kamu untuk mengkonfirmasi.
                     </p>
 
                     <div className="mb-5">
-                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                        <label className="block text-xs font-semibold text-ink-500 uppercase tracking-wide mb-1.5">
                             Password
                         </label>
                         <input
@@ -72,7 +72,7 @@ export default function DeleteUserForm({ className = '' }) {
                             ref={passwordInput}
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
-                            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-800 bg-gray-50 focus:bg-white focus:border-rose-400 focus:ring-2 focus:ring-rose-100 outline-none transition-all duration-200"
+                            className="w-full border border-ink-200 rounded-xl px-4 py-2.5 text-sm text-ink-800 bg-ink-50 focus:bg-white focus:border-rose-400 focus:ring-2 focus:ring-rose-100 outline-none transition-all duration-200"
                             autoFocus
                             placeholder="Masukkan password kamu"
                         />
@@ -83,7 +83,7 @@ export default function DeleteUserForm({ className = '' }) {
                         <button
                             type="button"
                             onClick={closeModal}
-                            className="px-4 py-2.5 text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
+                            className="px-4 py-2.5 text-sm font-semibold text-ink-600 bg-ink-100 hover:bg-ink-200 rounded-xl transition-colors"
                         >
                             Batal
                         </button>

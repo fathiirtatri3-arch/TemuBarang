@@ -14,13 +14,13 @@ export default function VerifyEmail({ status }) {
             <Head title="Verifikasi Email" />
 
             <div className="mb-6">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-500">
                     Konfirmasi Akun
                 </p>
-                <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">
+                <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">
                     Verifikasi Alamat Email
                 </h1>
-                <p className="mt-3 text-sm text-neutral-600 leading-relaxed">
+                <p className="mt-3 text-sm text-ink-600 leading-relaxed">
                     Terima kasih telah mendaftar. Sebelum mulai menggunakan TemuBarang, silakan buka kotak masuk email Anda dan klik tautan verifikasi yang telah kami kirimkan.
                 </p>
             </div>
@@ -35,7 +35,7 @@ export default function VerifyEmail({ status }) {
                 <button
                     type="submit"
                     disabled={processing}
-                    className="px-6 py-2.5 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-neutral-800 transition-colors disabled:opacity-50"
+                    className="px-6 py-2.5 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition-colors disabled:opacity-50"
                 >
                     {processing ? 'Mengirim...' : 'Kirim Ulang Verifikasi'}
                 </button>
@@ -44,7 +44,7 @@ export default function VerifyEmail({ status }) {
                     href={route('logout')}
                     method="post"
                     as="button"
-                    className="text-sm font-medium text-neutral-500 hover:text-neutral-950 underline underline-offset-4"
+                    className="text-sm font-medium text-ink-500 hover:text-ink-950 underline underline-offset-4"
                 >
                     Keluar
                 </Link>

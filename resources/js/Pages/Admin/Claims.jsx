@@ -81,7 +81,7 @@ export default function AdminClaims() {
             case 'pending': return { bg: 'bg-amber-100', text: 'text-amber-800', label: 'Menunggu', dot: 'bg-amber-500' };
             case 'approved': return { bg: 'bg-green-100', text: 'text-green-800', label: 'Disetujui', dot: 'bg-green-500' };
             case 'rejected': return { bg: 'bg-red-100', text: 'text-red-800', label: 'Ditolak', dot: 'bg-red-500' };
-            default: return { bg: 'bg-gray-100', text: 'text-gray-800', label: status, dot: 'bg-gray-500' };
+            default: return { bg: 'bg-ink-100', text: 'text-ink-800', label: status, dot: 'bg-ink-500' };
         }
     };
     
@@ -113,39 +113,39 @@ export default function AdminClaims() {
                 <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center animate-fadeIn">
                     <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6 animate-scaleIn">
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 bg-[#185FA5]/10 rounded-xl flex items-center justify-center">
-                                <span className="material-symbols-outlined text-[#185FA5]">verified</span>
+                            <div className="w-10 h-10 bg-[#1E6862]/10 rounded-xl flex items-center justify-center">
+                                <span className="material-symbols-outlined text-[#1E6862]">verified</span>
                             </div>
-                            <h3 className="text-lg font-bold text-gray-900">Verifikasi Klaim</h3>
+                            <h3 className="text-lg font-bold text-ink-900">Verifikasi Klaim</h3>
                         </div>
                         
                         <div className="space-y-3 mb-4">
-                            <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
-                                <p className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">Barang</p>
-                                <p className="font-semibold text-gray-900">{selectedClaim.report?.item_name}</p>
+                            <div className="bg-ink-50 rounded-xl p-3 border border-ink-100">
+                                <p className="text-[10px] text-ink-400 uppercase tracking-wider font-bold">Barang</p>
+                                <p className="font-semibold text-ink-900">{selectedClaim.report?.item_name}</p>
                             </div>
-                            <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
-                                <p className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">Pengklaim</p>
-                                <p className="font-semibold text-gray-900">{selectedClaim.claimant?.name}</p>
-                                <p className="text-xs text-gray-400">{selectedClaim.claimant?.email}</p>
+                            <div className="bg-ink-50 rounded-xl p-3 border border-ink-100">
+                                <p className="text-[10px] text-ink-400 uppercase tracking-wider font-bold">Pengklaim</p>
+                                <p className="font-semibold text-ink-900">{selectedClaim.claimant?.name}</p>
+                                <p className="text-xs text-ink-400">{selectedClaim.claimant?.email}</p>
                             </div>
                             {selectedClaim.message && (
-                                <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
-                                    <p className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">Pesan</p>
-                                    <p className="text-sm text-gray-600">{selectedClaim.message}</p>
+                                <div className="bg-ink-50 rounded-xl p-3 border border-ink-100">
+                                    <p className="text-[10px] text-ink-400 uppercase tracking-wider font-bold">Pesan</p>
+                                    <p className="text-sm text-ink-600">{selectedClaim.message}</p>
                                 </div>
                             )}
                         </div>
                         
                         <div className="mb-4">
-                            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                            <label className="block text-xs font-semibold text-ink-500 uppercase tracking-wider mb-1.5">
                                 Alasan penolakan (wajib jika menolak)
                             </label>
                             <textarea
                                 value={adminNote}
                                 onChange={(e) => setAdminNote(e.target.value)}
                                 placeholder="Alasan penolakan..."
-                                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#185FA5] focus:border-[#185FA5] text-sm"
+                                className="w-full px-4 py-2.5 border border-ink-200 rounded-xl focus:ring-2 focus:ring-[#1E6862] focus:border-[#1E6862] text-sm"
                                 rows="3"
                             />
                         </div>
@@ -167,7 +167,7 @@ export default function AdminClaims() {
                             </button>
                             <button
                                 onClick={() => setShowModal(false)}
-                                className="py-2.5 px-4 bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition font-semibold text-sm"
+                                className="py-2.5 px-4 bg-ink-100 text-ink-600 rounded-xl hover:bg-ink-200 transition font-semibold text-sm"
                             >
                                 Batal
                             </button>
@@ -176,58 +176,58 @@ export default function AdminClaims() {
                 </div>
             )}
             
-            <div className="min-h-screen bg-[#FAF9F7]">
+            <div className="min-h-screen bg-[#F3F1EA]">
                 <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10">
                     
                     {/* Editorial Header */}
-                    <div className="pb-6 border-b border-neutral-200 mb-8">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                    <div className="pb-6 border-b border-ink-200 mb-8">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-500">
                             Verifikasi Kepemilikan
                         </p>
-                        <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-[-0.025em]">
+                        <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">
                             Manajemen Klaim
                         </h1>
-                        <p className="text-neutral-500 text-sm mt-1 max-w-2xl">
+                        <p className="text-ink-500 text-sm mt-1 max-w-2xl">
                             Verifikasi pengajuan klaim dan klaim tebus. Cocokkan bukti kepemilikan dan IMEI sebelum menyetujui serah terima.
                         </p>
                     </div>
                     
                     {/* Segmented Hairline KPI Bar */}
-                    <div className="bg-white border border-neutral-200 rounded-xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 overflow-hidden mb-8">
+                    <div className="bg-white border border-ink-200 rounded-xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-ink-200 overflow-hidden mb-8">
                         <div className="p-5 sm:p-6">
-                            <h4 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Menunggu Verifikasi</h4>
+                            <h4 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">Menunggu Verifikasi</h4>
                             <div className="flex items-baseline gap-2.5 mt-2">
                                 <span className="text-3xl sm:text-4xl font-semibold text-amber-700 tabular-nums tracking-tight">{totalPending}</span>
-                                <span className="text-xs text-neutral-500">perlu keputusan</span>
+                                <span className="text-xs text-ink-500">perlu keputusan</span>
                             </div>
                         </div>
                         
                         <div className="p-5 sm:p-6">
-                            <h4 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Disetujui</h4>
+                            <h4 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">Disetujui</h4>
                             <div className="flex items-baseline gap-2.5 mt-2">
                                 <span className="text-3xl sm:text-4xl font-semibold text-emerald-700 tabular-nums tracking-tight">{totalApproved}</span>
-                                <span className="text-xs text-neutral-500">klaim disetujui</span>
+                                <span className="text-xs text-ink-500">klaim disetujui</span>
                             </div>
                         </div>
                         
                         <div className="p-5 sm:p-6">
-                            <h4 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Ditolak</h4>
+                            <h4 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">Ditolak</h4>
                             <div className="flex items-baseline gap-2.5 mt-2">
                                 <span className="text-3xl sm:text-4xl font-semibold text-rose-700 tabular-nums tracking-tight">{totalRejected}</span>
-                                <span className="text-xs text-neutral-500">klaim ditolak</span>
+                                <span className="text-xs text-ink-500">klaim ditolak</span>
                             </div>
                         </div>
                     </div>
                     
                     {/* Filters + Search */}
                     <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-4">
-                        <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200 overflow-x-auto">
+                        <div className="flex bg-ink-100 p-1 rounded-lg border border-ink-200 overflow-x-auto">
                             <button 
                                 onClick={() => { setFilter('all'); setCurrentPage(1); }}
                                 className={`px-6 py-2 rounded-lg font-semibold text-sm transition ${
                                     filter === 'all' 
-                                        ? 'bg-white shadow-sm text-[#185FA5]' 
-                                        : 'text-gray-600 hover:text-gray-900'
+                                        ? 'bg-white shadow-sm text-[#1E6862]' 
+                                        : 'text-ink-600 hover:text-ink-900'
                                 }`}
                             >
                                 Semua
@@ -236,8 +236,8 @@ export default function AdminClaims() {
                                 onClick={() => { setFilter('pending'); setCurrentPage(1); }}
                                 className={`px-6 py-2 rounded-lg font-semibold text-sm transition ${
                                     filter === 'pending' 
-                                        ? 'bg-white shadow-sm text-[#185FA5]' 
-                                        : 'text-gray-600 hover:text-gray-900'
+                                        ? 'bg-white shadow-sm text-[#1E6862]' 
+                                        : 'text-ink-600 hover:text-ink-900'
                                 }`}
                             >
                                 Menunggu
@@ -246,8 +246,8 @@ export default function AdminClaims() {
                                 onClick={() => { setFilter('approved'); setCurrentPage(1); }}
                                 className={`px-6 py-2 rounded-lg font-semibold text-sm transition ${
                                     filter === 'approved' 
-                                        ? 'bg-white shadow-sm text-[#185FA5]' 
-                                        : 'text-gray-600 hover:text-gray-900'
+                                        ? 'bg-white shadow-sm text-[#1E6862]' 
+                                        : 'text-ink-600 hover:text-ink-900'
                                 }`}
                             >
                                 Disetujui
@@ -256,8 +256,8 @@ export default function AdminClaims() {
                                 onClick={() => { setFilter('rejected'); setCurrentPage(1); }}
                                 className={`px-6 py-2 rounded-lg font-semibold text-sm transition ${
                                     filter === 'rejected' 
-                                        ? 'bg-white shadow-sm text-[#185FA5]' 
-                                        : 'text-gray-600 hover:text-gray-900'
+                                        ? 'bg-white shadow-sm text-[#1E6862]' 
+                                        : 'text-ink-600 hover:text-ink-900'
                                 }`}
                             >
                                 Ditolak
@@ -267,32 +267,32 @@ export default function AdminClaims() {
                     
                     {/* Claim Table */}
                     {paginatedClaims.length === 0 ? (
-                        <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
+                        <div className="bg-white rounded-2xl border border-ink-200 p-12 text-center">
                             <div className="text-6xl mb-4">📭</div>
-                            <h3 className="text-lg font-semibold text-gray-900 mb-2">Tidak ada klaim</h3>
-                            <p className="text-gray-500">Belum ada permintaan klaim dari pengguna</p>
+                            <h3 className="text-lg font-semibold text-ink-900 mb-2">Tidak ada klaim</h3>
+                            <p className="text-ink-500">Belum ada permintaan klaim dari pengguna</p>
                         </div>
                     ) : (
-                        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+                        <div className="bg-white rounded-2xl border border-ink-200 overflow-hidden shadow-sm">
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left border-collapse">
                                     <thead>
-                                        <tr className="bg-gray-50 border-b border-gray-200">
-                                            <th className="px-5 py-4 text-xs font-semibold text-gray-500 uppercase">Barang &amp; Status</th>
-                                            <th className="px-5 py-4 text-xs font-semibold text-gray-500 uppercase">Pengklaim</th>
-                                            <th className="px-5 py-4 text-xs font-semibold text-gray-500 uppercase">Pemilik Temuan</th>
-                                            <th className="px-5 py-4 text-xs font-semibold text-gray-500 uppercase">Lokasi &amp; Waktu</th>
-                                            <th className="px-5 py-4 text-xs font-semibold text-gray-500 uppercase text-right">Aksi</th>
+                                        <tr className="bg-ink-50 border-b border-ink-200">
+                                            <th className="px-5 py-4 text-xs font-semibold text-ink-500 uppercase">Barang &amp; Status</th>
+                                            <th className="px-5 py-4 text-xs font-semibold text-ink-500 uppercase">Pengklaim</th>
+                                            <th className="px-5 py-4 text-xs font-semibold text-ink-500 uppercase">Pemilik Temuan</th>
+                                            <th className="px-5 py-4 text-xs font-semibold text-ink-500 uppercase">Lokasi &amp; Waktu</th>
+                                            <th className="px-5 py-4 text-xs font-semibold text-ink-500 uppercase text-right">Aksi</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-gray-100">
+                                    <tbody className="divide-y divide-ink-100">
                                         {paginatedClaims.map(claim => {
                                             const statusBadge = getStatusBadge(claim.status);
                                             return (
-                                                <tr key={claim.id} className="hover:bg-gray-50 transition-all group">
+                                                <tr key={claim.id} className="hover:bg-ink-50 transition-all group">
                                                     <td className="px-5 py-4">
                                                         <div className="flex items-center gap-4">
-                                                            <div className="w-14 h-14 rounded-xl overflow-hidden bg-gray-100 border border-gray-200 flex-shrink-0">
+                                                            <div className="w-14 h-14 rounded-xl overflow-hidden bg-ink-100 border border-ink-200 flex-shrink-0">
                                                                 {claim.report?.photo ? (
                                                                     <img 
                                                                         src={`/storage/${claim.report.photo}`} 
@@ -306,7 +306,7 @@ export default function AdminClaims() {
                                                                 )}
                                                             </div>
                                                             <div>
-                                                                <p className="font-semibold text-gray-900">{claim.report?.item_name}</p>
+                                                                <p className="font-semibold text-ink-900">{claim.report?.item_name}</p>
                                                                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusBadge.bg} ${statusBadge.text}`}>
                                                                     <span className={`w-1.5 h-1.5 rounded-full ${statusBadge.dot}`}></span>
                                                                     {statusBadge.label}
@@ -315,21 +315,21 @@ export default function AdminClaims() {
                                                         </div>
                                                     </td>
                                                     <td className="px-5 py-4">
-                                                        <p className="font-medium text-gray-800">{claim.claimant?.name}</p>
-                                                        <p className="text-xs text-gray-400">{claim.claimant?.email}</p>
+                                                        <p className="font-medium text-ink-800">{claim.claimant?.name}</p>
+                                                        <p className="text-xs text-ink-400">{claim.claimant?.email}</p>
                                                     </td>
                                                     <td className="px-5 py-4">
-                                                        <p className="font-medium text-gray-800">{claim.owner?.name}</p>
-                                                        <p className="text-xs text-gray-400">{claim.owner?.email}</p>
+                                                        <p className="font-medium text-ink-800">{claim.owner?.name}</p>
+                                                        <p className="text-xs text-ink-400">{claim.owner?.email}</p>
                                                     </td>
                                                     <td className="px-5 py-4">
-                                                        <div className="flex items-center gap-1.5 text-gray-500 mb-1">
+                                                        <div className="flex items-center gap-1.5 text-ink-500 mb-1">
                                                             <span className="material-symbols-outlined text-sm">location_on</span>
                                                             <p className="text-sm">{claim.report?.location}</p>
                                                         </div>
-                                                        <p className="text-xs text-gray-400">{formatDate(claim.created_at)}</p>
+                                                        <p className="text-xs text-ink-400">{formatDate(claim.created_at)}</p>
                                                         {claim.report?.region?.name && (
-                                                            <p className="text-xs text-gray-400 mt-0.5">{claim.report.region.name}</p>
+                                                            <p className="text-xs text-ink-400 mt-0.5">{claim.report.region.name}</p>
                                                         )}
                                                         {claim.status === 'approved' && (
                                                             <span className={`inline-block mt-1 mr-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -344,7 +344,7 @@ export default function AdminClaims() {
                                                             </span>
                                                         )}
                                                         {!claim.can_decide && (
-                                                            <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                                                            <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-ink-100 text-ink-600">
                                                                 Hanya info
                                                             </span>
                                                         )}
@@ -355,7 +355,7 @@ export default function AdminClaims() {
                                                                 <>
                                                                     <button
                                                                         onClick={() => openVerifyModal(claim)}
-                                                                        className="bg-[#185FA5] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#0C447C] transition"
+                                                                        className="bg-[#1E6862] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#124341] transition"
                                                                     >
                                                                         Verifikasi
                                                                     </button>
@@ -364,7 +364,7 @@ export default function AdminClaims() {
                                                             {/* ⭐ ICON MATA UNTUK DETAIL ⭐ */}
                                                             <Link
                                                                 href={`/admin/claims/${claim.id}`}
-                                                                className="p-2 text-gray-400 hover:bg-gray-100 rounded-lg transition"
+                                                                className="p-2 text-ink-400 hover:bg-ink-100 rounded-lg transition"
                                                                 title="Lihat Detail"
                                                             >
                                                                 <span className="material-symbols-outlined text-sm">visibility</span>
@@ -380,15 +380,15 @@ export default function AdminClaims() {
                             
                             {/* ⭐ PAGINATION - HANYA MUNCUL JIKA DATA > 10 ⭐ */}
                             {totalPages > 1 && (
-                                <div className="px-5 py-3 flex items-center justify-between border-t border-gray-200 bg-gray-50/50">
-                                    <p className="text-xs text-gray-500">
+                                <div className="px-5 py-3 flex items-center justify-between border-t border-ink-200 bg-ink-50/50">
+                                    <p className="text-xs text-ink-500">
                                         Menampilkan {startIndex + 1}-{Math.min(startIndex + itemsPerPage, filteredClaims.length)} dari {filteredClaims.length} klaim
                                     </p>
                                     <div className="flex items-center gap-2">
                                         <button
                                             onClick={() => handlePageChange(currentPage - 1)}
                                             disabled={currentPage === 1}
-                                            className="p-2 rounded-lg hover:bg-gray-100 text-gray-400 disabled:opacity-30 transition"
+                                            className="p-2 rounded-lg hover:bg-ink-100 text-ink-400 disabled:opacity-30 transition"
                                         >
                                             <span className="material-symbols-outlined text-sm">chevron_left</span>
                                         </button>
@@ -399,10 +399,10 @@ export default function AdminClaims() {
                                                 onClick={() => typeof page === 'number' && handlePageChange(page)}
                                                 className={`w-8 h-8 rounded-lg text-sm font-semibold transition ${
                                                     currentPage === page
-                                                        ? 'bg-[#185FA5] text-white'
+                                                        ? 'bg-[#1E6862] text-white'
                                                         : page === '...'
-                                                            ? 'cursor-default text-gray-400'
-                                                            : 'hover:bg-gray-100 text-gray-600'
+                                                            ? 'cursor-default text-ink-400'
+                                                            : 'hover:bg-ink-100 text-ink-600'
                                                 }`}
                                                 disabled={page === '...'}
                                             >
@@ -413,7 +413,7 @@ export default function AdminClaims() {
                                         <button
                                             onClick={() => handlePageChange(currentPage + 1)}
                                             disabled={currentPage === totalPages}
-                                            className="p-2 rounded-lg hover:bg-gray-100 text-gray-400 disabled:opacity-30 transition"
+                                            className="p-2 rounded-lg hover:bg-ink-100 text-ink-400 disabled:opacity-30 transition"
                                         >
                                             <span className="material-symbols-outlined text-sm">chevron_right</span>
                                         </button>

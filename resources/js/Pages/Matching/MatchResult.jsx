@@ -71,13 +71,13 @@ export default function MatchResult() {
     const getScoreColor = (score) => {
         if (score >= 80) return 'text-green-600';
         if (score >= 60) return 'text-yellow-600';
-        return 'text-gray-500';
+        return 'text-ink-500';
     };
     
     const getScoreBg = (score) => {
         if (score >= 80) return 'bg-green-100';
         if (score >= 60) return 'bg-yellow-100';
-        return 'bg-gray-100';
+        return 'bg-ink-100';
     };
     
     const getScoreLabel = (score) => {
@@ -92,13 +92,13 @@ export default function MatchResult() {
                 <div className="fixed inset-0 bg-on-background/40 backdrop-blur-md flex items-center justify-center z-50">
                     <div className="bg-white rounded-2xl p-8 shadow-2xl max-w-md w-full text-center">
                         <div className="relative inline-block mb-4">
-                            <div className="animate-spin rounded-full h-16 w-16 border-4 border-[#185FA5] border-t-transparent mx-auto"></div>
+                            <div className="animate-spin rounded-full h-16 w-16 border-4 border-[#1E6862] border-t-transparent mx-auto"></div>
                             <div className="absolute inset-0 flex items-center justify-center">
                                 <span className="text-2xl">🔍</span>
                             </div>
                         </div>
-                        <h3 className="text-lg font-bold text-gray-900">Mencari Kecocokan...</h3>
-                        <p className="text-sm text-gray-500 mt-2">Kami sedang menganalisis data barang yang cocok dengan laporan Anda</p>
+                        <h3 className="text-lg font-bold text-ink-900">Mencari Kecocokan...</h3>
+                        <p className="text-sm text-ink-500 mt-2">Kami sedang menganalisis data barang yang cocok dengan laporan Anda</p>
                     </div>
                 </div>
             </AuthenticatedLayout>
@@ -113,7 +113,7 @@ export default function MatchResult() {
                     <div className={`rounded-lg shadow-lg p-4 flex items-center gap-3 ${
                         toast.type === 'success' ? 'bg-green-50 border border-green-200' :
                         toast.type === 'error' ? 'bg-red-50 border border-red-200' :
-                        'bg-blue-50 border border-blue-200'
+                        'bg-brand-50 border border-brand-200'
                     }`}>
                         {toast.type === 'success' && (
                             <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -126,14 +126,14 @@ export default function MatchResult() {
                             </svg>
                         )}
                         {toast.type === 'info' && (
-                            <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                         )}
                         <span className={`text-sm font-medium ${
                             toast.type === 'success' ? 'text-green-800' :
                             toast.type === 'error' ? 'text-red-800' :
-                            'text-blue-800'
+                            'text-brand-800'
                         }`}>
                             {toast.message}
                         </span>
@@ -147,11 +147,11 @@ export default function MatchResult() {
                 <div className="bg-white w-full max-w-[680px] rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
                     
                     {/* Modal Header */}
-                    <div className="px-6 py-4 flex justify-between items-center border-b border-gray-200/30">
-                        <h2 className="text-xl font-bold text-gray-900">Hasil Pencocokan</h2>
+                    <div className="px-6 py-4 flex justify-between items-center border-b border-ink-200/30">
+                        <h2 className="text-xl font-bold text-ink-900">Hasil Pencocokan</h2>
                         <Link 
                             href={`/reports/${reportId}`}
-                            className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors text-gray-500"
+                            className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-ink-100 transition-colors text-ink-500"
                         >
                             <span className="material-symbols-outlined">close</span>
                         </Link>
@@ -159,7 +159,7 @@ export default function MatchResult() {
                     
                     {/* Modal Content */}
                     <div className="p-6">
-                        <p className="text-gray-500 text-sm mb-6">
+                        <p className="text-ink-500 text-sm mb-6">
                             {matches.length > 0 
                                 ? `Kami menemukan ${matches.length} barang yang memiliki kemiripan sangat tinggi dengan laporan Anda.`
                                 : 'Belum ditemukan barang yang cocok dengan laporan Anda.'
@@ -169,13 +169,13 @@ export default function MatchResult() {
                         {matches.length === 0 ? (
                             <div className="text-center py-8">
                                 <div className="text-6xl mb-4">🔍</div>
-                                <h3 className="text-lg font-semibold text-gray-900 mb-2">Belum Ada Kecocokan</h3>
-                                <p className="text-gray-500 text-sm">
+                                <h3 className="text-lg font-semibold text-ink-900 mb-2">Belum Ada Kecocokan</h3>
+                                <p className="text-ink-500 text-sm">
                                     Saat ini belum ditemukan barang yang cocok dengan laporan Anda.
                                 </p>
                                 <Link 
                                     href={`/reports/${reportId}`}
-                                    className="mt-4 inline-block px-4 py-2 bg-[#185FA5] text-white rounded-lg hover:bg-[#0C447C] transition"
+                                    className="mt-4 inline-block px-4 py-2 bg-[#1E6862] text-white rounded-lg hover:bg-[#124341] transition"
                                 >
                                     Kembali ke Laporan
                                 </Link>
@@ -189,13 +189,13 @@ export default function MatchResult() {
                                             ? 'bg-green-50/50 border-green-200/50' 
                                             : match.match_score >= 60 
                                                 ? 'bg-yellow-50/50 border-yellow-200/50' 
-                                                : 'bg-gray-50/50 border-gray-200/50'
+                                                : 'bg-ink-50/50 border-ink-200/50'
                                     }`}
                                 >
                                     {/* Match Card */}
                                     <div className="flex flex-col md:flex-row gap-6 items-start relative z-10">
                                         {/* Image */}
-                                        <div className="w-full md:w-40 h-40 rounded-xl overflow-hidden border border-gray-200/20 bg-gray-100 shadow-sm flex-shrink-0">
+                                        <div className="w-full md:w-40 h-40 rounded-xl overflow-hidden border border-ink-200/20 bg-ink-100 shadow-sm flex-shrink-0">
                                             {match.photo || match.matched_photo ? (
                                                 <img 
                                                     src={`/storage/${match.photo || match.matched_photo}`} 
@@ -214,7 +214,7 @@ export default function MatchResult() {
                                             <div className="flex justify-between items-start">
                                                 <div>
                                                     <div className="flex items-center gap-3 mb-1 flex-wrap">
-                                                        <h3 className="text-xl font-bold text-gray-900">
+                                                        <h3 className="text-xl font-bold text-ink-900">
                                                             {match.item_name || match.matched_report_name}
                                                         </h3>
                                                         <span className={`px-3 py-1 text-xs font-semibold rounded-full ${
@@ -222,12 +222,12 @@ export default function MatchResult() {
                                                                 ? 'bg-green-100 text-green-700' 
                                                                 : match.match_score >= 60 
                                                                     ? 'bg-yellow-100 text-yellow-700' 
-                                                                    : 'bg-gray-100 text-gray-700'
+                                                                    : 'bg-ink-100 text-ink-700'
                                                         }`}>
                                                             {getScoreLabel(match.match_score)}
                                                         </span>
                                                     </div>
-                                                    <div className="flex items-center gap-2 text-gray-500 text-sm">
+                                                    <div className="flex items-center gap-2 text-ink-500 text-sm">
                                                         <span className="material-symbols-outlined text-sm">inventory_2</span>
                                                         <span>{match.category || match.matched_category || 'Tidak ada kategori'}</span>
                                                     </div>
@@ -257,20 +257,20 @@ export default function MatchResult() {
                                             
                                             {/* Detail Grid */}
                                             <div className="grid grid-cols-2 gap-y-3 gap-x-4">
-                                                <div className="flex items-center gap-2 text-gray-600 text-sm">
-                                                    <span className="material-symbols-outlined text-[#185FA5] text-sm">palette</span>
+                                                <div className="flex items-center gap-2 text-ink-600 text-sm">
+                                                    <span className="material-symbols-outlined text-[#1E6862] text-sm">palette</span>
                                                     <span>{match.color || match.matched_color || '-'}</span>
                                                 </div>
-                                                <div className="flex items-center gap-2 text-gray-600 text-sm">
-                                                    <span className="material-symbols-outlined text-[#185FA5] text-sm">calendar_today</span>
+                                                <div className="flex items-center gap-2 text-ink-600 text-sm">
+                                                    <span className="material-symbols-outlined text-[#1E6862] text-sm">calendar_today</span>
                                                     <span>{match.date ? formatDate(match.date) : match.matched_date ? formatDate(match.matched_date) : '-'}</span>
                                                 </div>
-                                                <div className="flex items-center gap-2 text-gray-600 text-sm">
-                                                    <span className="material-symbols-outlined text-[#185FA5] text-sm">location_on</span>
+                                                <div className="flex items-center gap-2 text-ink-600 text-sm">
+                                                    <span className="material-symbols-outlined text-[#1E6862] text-sm">location_on</span>
                                                     <span>{match.location || match.matched_location || '-'}</span>
                                                 </div>
-                                                <div className="flex items-center gap-2 text-gray-600 text-sm">
-                                                    <span className="material-symbols-outlined text-[#185FA5] text-sm">person</span>
+                                                <div className="flex items-center gap-2 text-ink-600 text-sm">
+                                                    <span className="material-symbols-outlined text-[#1E6862] text-sm">person</span>
                                                     <span>Ditemukan oleh: {match.user?.name || match.matched_user?.name || 'Admin'}</span>
                                                 </div>
                                             </div>
@@ -279,18 +279,18 @@ export default function MatchResult() {
                                     
                                     {/* Comparison Section */}
                                     {match.description && match.matched_description && (
-                                        <div className="mt-6 pt-6 border-t border-gray-200/30">
+                                        <div className="mt-6 pt-6 border-t border-ink-200/30">
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                                 <div className="space-y-2">
-                                                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">Deskripsi Anda</span>
-                                                    <div className="p-4 bg-gray-50 rounded-xl border border-gray-200/20">
-                                                        <p className="text-sm text-gray-600 italic">"{match.description}"</p>
+                                                    <span className="text-[10px] font-semibold text-ink-400 uppercase tracking-widest">Deskripsi Anda</span>
+                                                    <div className="p-4 bg-ink-50 rounded-xl border border-ink-200/20">
+                                                        <p className="text-sm text-ink-600 italic">"{match.description}"</p>
                                                     </div>
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">Temuan Sistem</span>
-                                                    <div className="p-4 bg-gray-50 rounded-xl border border-gray-200/20">
-                                                        <p className="text-sm text-gray-600 italic">"{match.matched_description}"</p>
+                                                    <span className="text-[10px] font-semibold text-ink-400 uppercase tracking-widest">Temuan Sistem</span>
+                                                    <div className="p-4 bg-ink-50 rounded-xl border border-ink-200/20">
+                                                        <p className="text-sm text-ink-600 italic">"{match.matched_description}"</p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -303,16 +303,16 @@ export default function MatchResult() {
                     
                     {/* Modal Footer (Actions) - Only show if there are matches */}
                     {matches.length > 0 && (
-                        <div className="px-6 py-4 bg-gray-50 flex flex-col sm:flex-row-reverse gap-3 border-t border-gray-100">
+                        <div className="px-6 py-4 bg-ink-50 flex flex-col sm:flex-row-reverse gap-3 border-t border-ink-100">
                             <button
                                 onClick={() => handleClaim(matches[0]?.id, matches[0]?.item_name || matches[0]?.matched_report_name)}
-                                className="flex-1 sm:flex-none px-8 py-3 bg-[#185FA5] text-white font-semibold text-sm rounded-xl shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 active:scale-95"
+                                className="flex-1 sm:flex-none px-8 py-3 bg-[#1E6862] text-white font-semibold text-sm rounded-xl shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 active:scale-95"
                             >
                                 Klaim Barang
                             </button>
                             <Link
                                 href={`/reports/${reportId}`}
-                                className="flex-1 sm:flex-none px-8 py-3 bg-transparent border border-gray-400 text-gray-600 font-semibold text-sm rounded-xl hover:bg-gray-100 transition-all duration-200 text-center"
+                                className="flex-1 sm:flex-none px-8 py-3 bg-transparent border border-ink-400 text-ink-600 font-semibold text-sm rounded-xl hover:bg-ink-100 transition-all duration-200 text-center"
                             >
                                 Bukan Barang Saya
                             </Link>
