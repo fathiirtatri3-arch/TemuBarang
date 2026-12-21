@@ -114,6 +114,7 @@ class ImageMatchingService
         return [
             'success'         => true,
             'photo_score'     => $result['photo_score'] ?? 0.0,
+            'cnn_score'       => $result['cnn_score'] ?? null,
             'akaze_score'     => $result['akaze_score'] ?? 0.0,
             'orb_score'       => $result['orb_score'] ?? 0.0,
             'histogram_score' => $result['histogram_score'] ?? 0.0,

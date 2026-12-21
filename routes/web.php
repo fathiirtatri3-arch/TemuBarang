@@ -557,6 +557,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Route untuk halaman rekomendasi
     Route::get('/matches', [MatchingPageController::class, 'index'])->name('matches.index');
+    Route::get('/matches/{userReport}/{matchedReport}', [MatchingPageController::class, 'show'])->name('matches.show');
 
     // Routes untuk notifikasi
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
