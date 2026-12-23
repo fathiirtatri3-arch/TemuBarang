@@ -72,4 +72,50 @@ class MatchingPageController extends Controller
             ],
         ]);
     }
+
+    /**
+     * Halaman Detail Pencocokan AI: membandingkan 2 laporan secara rinci
+     * per atribut deskripsi + per komponen Computer Vision / CNN.
+     */
+    public function show(int $userReportId, int $matchedReportId)
+    {
+        $user = auth()->user();
+
+        $userReport = Report::with(['region', 'user:id,name'])->findOrFail($userReportId);
+        $matchedReport = Report::with(['region', 'user:id,name'])->findOrFail($matchedReportId);
+
+        // Pastikan pengguna berhak melihat laporan miliknya (atau admin)
+        if ($userReport->user_id !== $user->id && !$user->isAdmin()) {
+            abort(403, 'Anda tidak memiliki akses ke perbandingan laporan ini.');
+        }
+
+        $breakdown = $this->scorer->detailedBreakdown($userReport, $matchedReport);
+
+        $formatReport = fn (Report $r) => [
+            'id'          => $r->id,
+            'item_name'   => $r->item_name,
+            'type'        => $r->type,
+            'category'    => $r->category,
+            'color'       => $r->color,
+            'location'    => $r->location,
+            'region'      => $r->region?->name,
+            'description' => $r->description,
+            'date'        => $r->date,
+            'status'      => $r->status,
+            'photo'       => $r->photo,
+            'photo_blurred' => (bool) $r->photo_blurred,
+            'reporter_name' => $r->user?->name ?? 'Warga',
+        ];
+
+        $claimUrl = ($userReport->type === 'lost' && $matchedReport->type === 'found')
+            ? "/reports/{$matchedReport->id}?lost_report_id={$userReport->id}"
+            : "/reports/{$matchedReport->id}";
+
+        return Inertia::render('Matching/MatchDetail', [
+            'userReport'    => $formatReport($userReport),
+            'matchedReport' => $formatReport($matchedReport),
+            'breakdown'     => $breakdown,
+            'claimUrl'      => $claimUrl,
+        ]);
+    }
 }

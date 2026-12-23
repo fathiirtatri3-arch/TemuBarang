@@ -172,7 +172,7 @@ class ReportFollowupController extends Controller
         if ($report->user_id) {
             NotificationHelper::send(
                 $report->user_id,
-                '📦 Barang Temuan Anda Sudah Ditindaklanjuti',
+                'Barang Temuan Anda Sudah Ditindaklanjuti',
                 "Barang temuan \"{$report->item_name}\" sudah ditindaklanjuti dengan status: {$label}. " .
                 "Barang diserahkan kepada {$recipientLabel}" . ($orgLabel ? " ({$orgLabel})" : '') . ". " .
                 "Terima kasih atas kejujuran Anda. Data sensitif laporan telah dihapus dari sistem.",

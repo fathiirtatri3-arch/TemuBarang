@@ -1,8 +1,12 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage, useForm, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import PetaSambikerepView from '@/Components/GoogleMapView';
 import { isValidImei, imeiErrorMessage, formatImei } from '@/services/imei';
+import { StatusBadge, TypeBadge } from '@/Components/ui/StatusBadge';
+import ScoreRing from '@/Components/ui/ScoreRing';
+import { Reveal, EASE } from '@/Components/ui/Motion';
 
 export default function ReportDetail() {
     const {
@@ -24,7 +28,9 @@ export default function ReportDetail() {
         piiReasons = [],
         piiCheckedAt = null,
         piiCheckError = null,
+        auth,
     } = usePage().props;
+
     const [showMatch, setShowMatch] = useState(false);
     const [matches, setMatches] = useState([]);
     const [loadingMatch, setLoadingMatch] = useState(false);
@@ -40,26 +46,27 @@ export default function ReportDetail() {
     const [serialInput, setSerialInput] = useState('');
     const [privacyLoading, setPrivacyLoading] = useState(false);
 
-    // ID laporan hilang yang dibawa dari halaman Pencocokan (?lost_report_id=XX)
     const lostReportIdFromUrl = typeof window !== 'undefined'
         ? new URLSearchParams(window.location.search).get('lost_report_id')
         : null;
 
-    const { auth } = usePage().props;
     const user = auth?.user;
     const isOwner = user && report.user_id === user.id;
     const isAdmin = user?.role === 'super_admin' || user?.role === 'admin_kelurahan';
+    const isLost = report.type === 'lost';
 
     const { delete: destroy, processing } = useForm();
 
     const showToast = (message, type = 'success') => {
         setToast({ show: true, message, type });
-        setTimeout(() => setToast({ show: false, message: '', type: '' }), 3000);
+        setTimeout(() => setToast({ show: false, message: '', type: '' }), 3200);
     };
 
-    const formatDate = (date) => new Date(date).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
+    const formatDate = (date) =>
+        date ? new Date(date).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' }) : '-';
 
     const formatRelativeTime = (date) => {
+        if (!date) return '-';
         const diff = new Date() - new Date(date);
         const minutes = Math.floor(diff / 60000);
         const hours = Math.floor(diff / 3600000);
@@ -77,9 +84,9 @@ export default function ReportDetail() {
             const data = await response.json();
             setMatches(data);
             setShowMatch(true);
-            if (data.length === 0) showToast('Belum ditemukan barang yang cocok', 'info');
-        } catch (error) {
-            showToast('Gagal mencari kecocokan', 'error');
+            if (data.length === 0) showToast('Belum ditemukan barang yang cocok.', 'info');
+        } catch {
+            showToast('Gagal mencari kecocokan.', 'error');
         } finally {
             setLoadingMatch(false);
         }
@@ -87,42 +94,17 @@ export default function ReportDetail() {
 
     const handleDelete = () => {
         destroy(`/reports/${report.id}`, {
-            onSuccess: () => { showToast('Laporan berhasil dihapus', 'success'); setTimeout(() => { window.location.href = '/reports'; }, 500); },
-            onError: () => showToast('Gagal menghapus laporan', 'error'),
+            onSuccess: () => {
+                showToast('Laporan berhasil dihapus.', 'success');
+                setTimeout(() => {
+                    window.location.href = '/reports';
+                }, 400);
+            },
+            onError: () => showToast('Gagal menghapus laporan.', 'error'),
         });
     };
 
-    const handleClaim = async (targetReportId, itemName, lostReportId = null) => {
-        const confirmMsg = itemName
-            ? `Anda yakin ingin mengklaim "${itemName}"? Admin akan memproses permintaan Anda.`
-            : 'Anda yakin ingin mengklaim barang ini? Admin akan memproses permintaan Anda.';
-
-        if (confirm(confirmMsg)) {
-            setClaimLoading(true);
-            try {
-                const response = await fetch(`/claims/${targetReportId}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content },
-                    credentials: 'include',
-                    body: JSON.stringify({ lost_report_id: lostReportId }),
-                });
-                const data = await response.json();
-                if (response.ok) {
-                    showToast('Permintaan klaim berhasil dikirim!', 'success');
-                    setShowMatch(false);
-                } else {
-                    showToast(data.message || 'Gagal mengirim klaim', 'error');
-                }
-            } catch (error) {
-                showToast('Terjadi kesalahan', 'error');
-            } finally {
-                setClaimLoading(false);
-            }
-        }
-    };
-
     const openClaimModal = () => {
-        // Kalau datang dari halaman Pencocokan (?lost_report_id=XX), langsung terpilih
         const preselect = lostReportIdFromUrl ? Number(lostReportIdFromUrl) : null;
         const valid = myLostReports.some((r) => r.id === preselect);
         setSelectedLostId(valid ? preselect : null);
@@ -133,11 +115,11 @@ export default function ReportDetail() {
 
     const submitClaim = async () => {
         if (!selectedLostId) {
-            showToast('Pilih laporan barang hilang Anda terlebih dahulu', 'error');
+            showToast('Pilih laporan barang hilang Anda terlebih dahulu.', 'error');
             return;
         }
         if (report.category === 'Elektronik' && claimSerial.trim().length < 5) {
-            showToast('Isi nomor seri/IMEI perangkat', 'error');
+            showToast('Isi nomor seri/IMEI perangkat.', 'error');
             return;
         }
         if (report.category === 'Elektronik' && !isValidImei(claimSerial)) {
@@ -145,7 +127,7 @@ export default function ReportDetail() {
             return;
         }
         if (requiresProof && claimProof.trim().length < 5) {
-            showToast('Sebutkan ciri khusus barang yang hanya Anda ketahui', 'error');
+            showToast('Sebutkan ciri khusus barang yang hanya Anda ketahui.', 'error');
             return;
         }
         setClaimLoading(true);
@@ -154,126 +136,781 @@ export default function ReportDetail() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Accept': 'application/json',
+                    Accept: 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content,
                 },
                 credentials: 'include',
-                body: JSON.stringify({ lost_report_id: selectedLostId, claimant_proof: claimProof, claimant_serial: claimSerial }),
+                body: JSON.stringify({
+                    lost_report_id: selectedLostId,
+                    claimant_proof: claimProof,
+                    claimant_serial: claimSerial,
+                }),
             });
             const data = await response.json();
             if (response.ok) {
-                showToast('Permintaan klaim berhasil dikirim!', 'success');
+                showToast('Permintaan klaim berhasil dikirim.', 'success');
                 setShowClaimModal(false);
             } else {
-                showToast(data.message || 'Gagal mengirim klaim', 'error');
+                showToast(data.message || 'Gagal mengirim klaim.', 'error');
             }
-        } catch (error) {
-            showToast('Terjadi kesalahan', 'error');
+        } catch {
+            showToast('Terjadi kesalahan saat mengirim klaim.', 'error');
         } finally {
             setClaimLoading(false);
         }
     };
 
     const receiveItem = () => {
-        // Barang elektronik: nomor seri harus IMEI yang sah (15 digit + checksum)
         if (report.category === 'Elektronik' && !isValidImei(serialInput)) {
             showToast(imeiErrorMessage(serialInput), 'error');
             return;
         }
-
-        router.put(`/admin/reports/${report.id}/receive`, { serial_number: serialInput }, {
-            preserveScroll: true,
-            onSuccess: (page) => {
-                const f = page.props.flash || {};
-                showToast(f.warning || f.error || f.success || 'Penerimaan barang dicatat',
-                    f.error ? 'error' : (f.warning ? 'info' : 'success'));
-                if (!f.error) setShowReceiveModal(false);
+        router.put(
+            `/admin/reports/${report.id}/receive`,
+            { serial_number: serialInput },
+            {
+                preserveScroll: true,
+                onSuccess: (page) => {
+                    const f = page.props.flash || {};
+                    showToast(
+                        f.warning || f.error || f.success || 'Penerimaan barang dicatat.',
+                        f.error ? 'error' : f.warning ? 'info' : 'success',
+                    );
+                    if (!f.error) setShowReceiveModal(false);
+                },
             },
-        });
+        );
     };
 
-    // Admin mengoreksi hasil deteksi data pribadi (samarkan / buka samaran)
     const updatePrivacy = (mode) => {
         setPrivacyLoading(true);
-        router.put(`/admin/reports/${report.id}/privacy/${mode}`, {}, {
-            preserveScroll: true,
-            onSuccess: (page) => {
-                const f = page.props.flash || {};
-                showToast(f.error || f.success || 'Status privasi foto diperbarui', f.error ? 'error' : 'success');
+        router.put(
+            `/admin/reports/${report.id}/privacy/${mode}`,
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: (page) => {
+                    const f = page.props.flash || {};
+                    showToast(f.error || f.success || 'Status privasi foto diperbarui.', f.error ? 'error' : 'success');
+                },
+                onError: () => showToast('Gagal memperbarui status privasi foto.', 'error'),
+                onFinish: () => setPrivacyLoading(false),
             },
-            onError: () => showToast('Gagal memperbarui status privasi foto', 'error'),
-            onFinish: () => setPrivacyLoading(false),
-        });
+        );
     };
 
-    // Pemilik/admin berwenang melihat foto asli; yang lain melihat versi buram
-    const photoSrc = report.has_original_photo && report.can_view_original
-        ? `/reports/${report.id}/photo-original`
-        : (report.photo ? `/storage/${report.photo}` : null);
+    const photoSrc =
+        report.has_original_photo && report.can_view_original
+            ? `/reports/${report.id}/photo-original`
+            : report.photo
+                ? `/storage/${report.photo}`
+                : null;
 
-    const isLost = report.type === 'lost';
-    const statusConfig = {
-        pending: { label: 'Menunggu Verifikasi', bg: 'bg-amber-100', text: 'text-amber-800', dot: 'bg-amber-500' },
-        verified: { label: 'Terverifikasi', bg: 'bg-brand-100', text: 'text-brand-800', dot: 'bg-brand-600' },
-        resolved: { label: 'Selesai', bg: 'bg-emerald-100', text: 'text-emerald-800', dot: 'bg-emerald-600' },
-        matched: { label: 'Serah Terima', bg: 'bg-indigo-100', text: 'text-indigo-800', dot: 'bg-indigo-600' },
-        expired: { label: 'Kedaluwarsa', bg: 'bg-amber-100', text: 'text-amber-800', dot: 'bg-amber-600' },
-        rejected: { label: 'Ditolak', bg: 'bg-rose-100', text: 'text-rose-800', dot: 'bg-rose-600' },
-    }[report.status] || { label: report.status, bg: 'bg-ink-100', text: 'text-ink-700', dot: 'bg-ink-400' };
+    const hasCoords = Boolean(report.latitude && report.longitude);
+    const hasPrivacyBlock = Boolean(piiDetected || piiStatus !== 'none' || photoBlurred || photoSensitive);
+
+    // Hitung sisa hari masa klaim untuk progress bar (jika ada claim_deadline)
+    let claimDaysLeft = null;
+    if (report.claim_deadline) {
+        const diffMs = new Date(report.claim_deadline) - new Date();
+        claimDaysLeft = Math.max(0, Math.ceil(diffMs / 86400000));
+    }
+
+    const timelineSteps = [
+        {
+            title: 'Laporan dibuat',
+            meta: `${formatDate(report.created_at)} · Oleh ${report.user?.name || 'Warga'}`,
+            done: true,
+        },
+        {
+            title: 'Diverifikasi admin kelurahan',
+            meta:
+                report.status === 'pending'
+                    ? 'Menunggu verifikasi petugas'
+                    : report.status === 'rejected'
+                        ? 'Ditolak — perlu perbaikan data'
+                        : `Terverifikasi · ${formatRelativeTime(report.updated_at)}`,
+            done: ['verified', 'matched', 'resolved', 'expired'].includes(report.status),
+            rejected: report.status === 'rejected',
+        },
+        ...(!isLost
+            ? [
+                  {
+                      title: `Penyimpanan di ${report.region?.name || 'kantor kelurahan'}`,
+                      meta: report.received_at
+                          ? `Diterima pada ${formatDate(report.received_at)}`
+                          : 'Menunggu penyerahan fisik dari penemu',
+                      done: Boolean(report.received_at),
+                  },
+              ]
+            : []),
+        {
+            title: 'Serah terima & selesai',
+            meta:
+                report.status === 'resolved'
+                    ? `Selesai · ${formatRelativeTime(report.updated_at)}`
+                    : report.status === 'matched'
+                        ? 'Sedang proses serah terima di kelurahan'
+                        : 'Belum selesai',
+            done: report.status === 'resolved',
+        },
+    ];
 
     return (
         <AuthenticatedLayout>
             <Head title={report?.item_name || 'Detail Laporan'} />
+
             {/* Toast */}
             {toast.show && (
-                <div className="fixed top-5 right-5 z-50" style={{ animation: 'slideIn 0.3s ease-out' }}>
-                    <div className={`rounded-xl shadow-lg px-4 py-3 flex items-center gap-3 border ${
-                        toast.type === 'success' ? 'bg-green-50 border-green-200' :
-                        toast.type === 'error' ? 'bg-red-50 border-red-200' : 'bg-brand-50 border-brand-200'
-                    }`}>
-                        <span className={`text-sm font-semibold ${toast.type === 'success' ? 'text-green-800' : toast.type === 'error' ? 'text-red-800' : 'text-brand-800'}`}>
-                            {toast.message}
+                <div className="fixed top-5 right-5 z-50">
+                    <div
+                        className={`rounded-lg shadow-lg px-4 py-3 border text-xs font-semibold flex items-center gap-2 ${
+                            toast.type === 'success'
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                                : toast.type === 'error'
+                                    ? 'bg-rose-50 border-rose-200 text-rose-900'
+                                    : 'bg-brand-50 border-brand-200 text-brand-900'
+                        }`}
+                    >
+                        <span className="material-symbols-outlined text-[17px]">
+                            {toast.type === 'success' ? 'check_circle' : toast.type === 'error' ? 'error' : 'info'}
                         </span>
+                        <span>{toast.message}</span>
                     </div>
                 </div>
             )}
 
-            {/* Modal: catat penerimaan barang elektronik (nomor seri/IMEI) */}
-            {showReceiveModal && (
-                <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-                    <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
-                        <h3 className="text-lg font-bold text-ink-900 mb-1">Catat Barang Diterima</h3>
-                        <p className="text-ink-500 text-sm mb-4">
-                            Baca nomor seri atau IMEI langsung dari <strong>fisik perangkat</strong> (bukan dari pengakuan penemu).
-                            {report.category === 'Elektronik' && (
-                                <span className="block mt-2 text-xs text-ink-600 bg-brand-50 border border-brand-200 rounded-lg p-2">
-                                    💡 Untuk barang elektronik, isi IMEI 15 digit yang sah. Nilainya akan dibandingkan otomatis dengan yang dilaporkan penemu — kalau berbeda, sistem memberi peringatan.
-                                </span>
+            {/* Main Dossier Container — Tanpa Banner Hijau, Langsung di Atas Kanvas Hangat */}
+            <div className="w-full px-5 sm:px-8 py-6 space-y-6">
+                {/* Architectural Dossier Header */}
+                <Reveal>
+                    <header className="pb-5 border-b border-ink-200 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                        <div className="space-y-2 min-w-0">
+                            <nav className="flex items-center gap-1.5 text-xs text-ink-500">
+                                <Link href="/reports" className="hover:text-brand-700 transition-colors">
+                                    Laporan
+                                </Link>
+                                <span>/</span>
+                                <span>{isLost ? 'Barang Hilang' : 'Barang Temuan'}</span>
+                                <span>/</span>
+                                <span className="font-semibold text-ink-900 tabular-nums">#{report.id}</span>
+                            </nav>
+
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <h1 className="text-2xl sm:text-3xl font-bold text-ink-950 tracking-[-0.025em] leading-tight">
+                                    {report.item_name}
+                                </h1>
+                                <TypeBadge type={report.type} />
+                                <StatusBadge status={report.status} />
+                            </div>
+                        </div>
+
+                        {/* Baris Aksi Utama Dossier */}
+                        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    navigator.clipboard.writeText(window.location.href);
+                                    showToast('Tautan laporan disalin.', 'success');
+                                }}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-ink-200 text-ink-700 text-xs font-semibold hover:border-brand-500 hover:text-brand-700 transition-colors"
+                            >
+                                <span className="material-symbols-outlined text-[16px]">share</span>
+                                Bagikan
+                            </button>
+
+                            {isLost && canManage && report.status === 'verified' && (
+                                <button
+                                    type="button"
+                                    onClick={checkMatching}
+                                    disabled={loadingMatch}
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-700 text-white text-xs font-semibold hover:bg-brand-800 transition-colors disabled:opacity-50"
+                                >
+                                    <span className="material-symbols-outlined text-[16px]">compare_arrows</span>
+                                    {loadingMatch ? 'Mencari...' : 'Cari Kecocokan AI'}
+                                </button>
                             )}
+
+                            {!isLost && !isOwner && report.status === 'verified' && (
+                                <button
+                                    type="button"
+                                    onClick={openClaimModal}
+                                    disabled={claimLoading}
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-700 text-white text-xs font-semibold hover:bg-brand-800 transition-colors disabled:opacity-50"
+                                >
+                                    <span className="material-symbols-outlined text-[16px]">assignment_turned_in</span>
+                                    {claimLoading ? 'Memproses...' : 'Klaim Barang Ini'}
+                                </button>
+                            )}
+
+                            {!isLost && !isOwner && report.status === 'expired' && (
+                                <button
+                                    type="button"
+                                    onClick={openClaimModal}
+                                    disabled={claimLoading}
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-saffron-500 text-ink-950 text-xs font-bold hover:bg-saffron-500/90 transition-colors disabled:opacity-50"
+                                >
+                                    <span className="material-symbols-outlined text-[16px]">redeem</span>
+                                    {claimLoading ? 'Memproses...' : 'Tebus Barang Ini'}
+                                </button>
+                            )}
+
+                            {canManage && !['resolved', 'matched'].includes(report.status) && (
+                                <Link
+                                    href={`/reports/${report.id}/edit`}
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-ink-200 text-ink-800 text-xs font-semibold hover:border-brand-500 transition-colors"
+                                >
+                                    <span className="material-symbols-outlined text-[16px]">edit</span>
+                                    Edit
+                                </Link>
+                            )}
+
+                            {canManage && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowDeleteModal(true)}
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors"
+                                >
+                                    <span className="material-symbols-outlined text-[16px]">delete</span>
+                                    Hapus
+                                </button>
+                            )}
+                        </div>
+                    </header>
+                </Reveal>
+
+                {/* Alert Penolakan / Pending (Ringkas, tanpa kotak bertumpuk) */}
+                {report.status === 'rejected' && canManage && (
+                    <Reveal delay={0.04}>
+                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 flex items-start gap-3">
+                            <span className="material-symbols-outlined text-rose-700 text-[20px] shrink-0 mt-0.5">cancel</span>
+                            <div className="text-xs text-rose-900 leading-relaxed">
+                                <p className="font-bold">Laporan Ditolak Admin</p>
+                                <p className="mt-0.5">{rejectionReason || 'Tidak ada alasan yang dicantumkan.'}</p>
+                                {isOwner && (
+                                    <p className="mt-1 text-rose-700">
+                                        Silakan perbaiki data melalui tombol <strong>Edit</strong> agar laporan diajukan ulang untuk verifikasi.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    </Reveal>
+                )}
+
+                {isLost && canManage && report.status === 'pending' && (
+                    <Reveal delay={0.04}>
+                        <div className="rounded-xl border border-saffron-500/35 bg-saffron-50 px-5 py-3.5 flex items-center gap-2.5 text-xs text-saffron-700">
+                            <span className="material-symbols-outlined text-[18px]">hourglass_top</span>
+                            <span>Pencocokan AI akan aktif setelah laporan ini diverifikasi oleh admin kelurahan.</span>
+                        </div>
+                    </Reveal>
+                )}
+
+                {/* BARIS 1: Bukti Visual (5 Kolom) + Lembar Spesifikasi Dossier (7 Kolom) */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    {/* Bingkai Bukti Foto */}
+                    <Reveal delay={0.06} className="lg:col-span-5">
+                        <section className="panel overflow-hidden">
+                            <div className="panel-head">
+                                <span className="text-xs font-bold uppercase tracking-wider text-ink-500">
+                                    Dokumentasi Visual
+                                </span>
+                                {photoSrc && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedImage(photoSrc)}
+                                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-800"
+                                    >
+                                        <span className="material-symbols-outlined text-[15px]">zoom_in</span>
+                                        Perbesar
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="p-4 bg-ink-50/70">
+                                <div
+                                    onClick={() => photoSrc && setSelectedImage(photoSrc)}
+                                    className={`relative aspect-[4/3] rounded-lg overflow-hidden bg-ink-100 border border-ink-200 ${
+                                        photoSrc ? 'cursor-zoom-in group' : ''
+                                    }`}
+                                >
+                                    {photoSrc ? (
+                                        <img
+                                            src={photoSrc}
+                                            alt={report.item_name}
+                                            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                                        />
+                                    ) : (
+                                        <div className="w-full h-full flex flex-col items-center justify-center text-ink-400">
+                                            <span className="material-symbols-outlined text-5xl">image_not_supported</span>
+                                            <span className="text-xs mt-1.5">Tidak ada foto dilampirkan</span>
+                                        </div>
+                                    )}
+
+                                    {(photoBlurred || photoSensitive) && (
+                                        <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-ink-950/80 backdrop-blur-xs text-white text-[11px] font-semibold">
+                                            <span className="material-symbols-outlined text-[14px]">visibility_off</span>
+                                            {report.can_view_original ? 'Foto Asli (Khusus Anda/Admin)' : 'Foto Disamarkan Otomatis'}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Bar Privasi & Kontrol Admin Foto */}
+                            {hasPrivacyBlock && (
+                                <div className="px-4 py-3.5 border-t border-ink-200 bg-white space-y-2.5">
+                                    <div className="flex items-start gap-2.5 text-xs text-ink-600 leading-relaxed">
+                                        <span className="material-symbols-outlined text-[17px] text-brand-700 shrink-0 mt-0.5">
+                                            privacy_tip
+                                        </span>
+                                        <div>
+                                            <span className="font-semibold text-ink-900">Perlindungan Privasi Foto: </span>
+                                            {photoSensitive
+                                                ? `Kategori ${report.category} otomatis disamarkan untuk publik.`
+                                                : photoBlurred
+                                                    ? 'Terdeteksi memuat data pribadi (PII) sehingga otomatis disamarkan untuk publik.'
+                                                    : 'Tidak ditemukan data pribadi; foto tampil normal.'}
+                                            {piiReasons?.length > 0 && (
+                                                <span className="block mt-1 text-[11px] text-ink-500">
+                                                    Temuan: {piiReasons.join(' · ')}
+                                                </span>
+                                            )}
+                                            {piiCheckError && (
+                                                <span className="block mt-1 text-[11px] text-rose-700">{piiCheckError}</span>
+                                            )}
+                                            {piiCheckedAt && (
+                                                <span className="block mt-0.5 text-[11px] text-ink-400">
+                                                    Diperiksa {formatDate(piiCheckedAt)}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {isAdmin && canManage && (
+                                        <div className="flex gap-2 pt-1">
+                                            {!photoBlurred && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => updatePrivacy('blur')}
+                                                    disabled={privacyLoading}
+                                                    className="px-3 py-1.5 rounded-lg bg-saffron-500 text-ink-950 text-xs font-bold hover:bg-saffron-500/90 transition disabled:opacity-50"
+                                                >
+                                                    Samarkan Foto
+                                                </button>
+                                            )}
+                                            {photoBlurred && !photoSensitive && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => updatePrivacy('unblur')}
+                                                    disabled={privacyLoading}
+                                                    className="px-3 py-1.5 rounded-lg border border-ink-200 bg-white text-ink-800 text-xs font-semibold hover:bg-ink-50 transition disabled:opacity-50"
+                                                >
+                                                    Buka Samaran
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </section>
+                    </Reveal>
+
+                    {/* Kolom Kanan (7 Kolom): Lembar Spesifikasi + Panel Deskripsi & Atribut */}
+                    <Reveal delay={0.1} className="lg:col-span-7 space-y-5">
+                        <section className="panel overflow-hidden">
+                            <div className="panel-head">
+                                <span className="text-xs font-bold uppercase tracking-wider text-ink-500">
+                                    Lembar Informasi Laporan
+                                </span>
+                                <span className="text-xs font-semibold text-ink-400 tabular-nums">
+                                    REG #{report.id}
+                                </span>
+                            </div>
+
+                            <dl className="divide-y divide-ink-200 text-sm">
+                                {/* Pelapor */}
+                                <div className="px-5 py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-center">
+                                    <dt className="sm:col-span-4 text-xs font-semibold text-ink-500">Pelapor</dt>
+                                    <dd className="sm:col-span-8 flex items-center gap-2.5">
+                                        <span className="w-7 h-7 rounded-full bg-brand-700 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                            {report.user?.name?.charAt(0)?.toUpperCase() || '?'}
+                                        </span>
+                                        <span className="font-semibold text-ink-950">{report.user?.name || 'Warga'}</span>
+                                        <span className="text-xs text-ink-500">
+                                            · {report.user?.role === 'super_admin'
+                                                ? 'Admin Kecamatan'
+                                                : report.user?.role === 'admin_kelurahan'
+                                                    ? 'Admin Kelurahan'
+                                                    : 'Warga'}
+                                        </span>
+                                    </dd>
+                                </div>
+
+                                {/* Kategori & Warna */}
+                                <div className="px-5 py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                                    <dt className="sm:col-span-4 text-xs font-semibold text-ink-500">Kategori &amp; Warna</dt>
+                                    <dd className="sm:col-span-8 flex flex-wrap items-center gap-2">
+                                        <span className="px-2.5 py-0.5 rounded-md bg-brand-50 text-brand-800 border border-brand-200/70 text-xs font-semibold">
+                                            {report.category || 'Umum'}
+                                        </span>
+                                        {report.color && (
+                                            <span className="px-2.5 py-0.5 rounded-md bg-ink-100 text-ink-700 border border-ink-200 text-xs font-medium">
+                                                Warna {report.color}
+                                            </span>
+                                        )}
+                                    </dd>
+                                </div>
+
+                                {/* Lokasi & Wilayah */}
+                                <div className="px-5 py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                                    <dt className="sm:col-span-4 text-xs font-semibold text-ink-500">Lokasi &amp; Wilayah</dt>
+                                    <dd className="sm:col-span-8 text-ink-900 font-medium">
+                                        {report.location}
+                                        {report.region && (
+                                            <span className="text-ink-500 font-normal"> · {report.region.name}</span>
+                                        )}
+                                    </dd>
+                                </div>
+
+                                {/* Tanggal Kejadian */}
+                                <div className="px-5 py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                                    <dt className="sm:col-span-4 text-xs font-semibold text-ink-500">
+                                        Tanggal {isLost ? 'Kehilangan' : 'Penemuan'}
+                                    </dt>
+                                    <dd className="sm:col-span-8 text-ink-900 tabular-nums">{formatDate(report.date)}</dd>
+                                </div>
+
+                                {/* Penyimpanan & Masa Klaim (Khusus Barang Temuan) */}
+                                {!isLost && (
+                                    <div className="px-5 py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 bg-ink-50/40">
+                                        <dt className="sm:col-span-4 text-xs font-semibold text-ink-500">
+                                            Penyimpanan &amp; Masa Klaim
+                                        </dt>
+                                        <dd className="sm:col-span-8 space-y-3">
+                                            <div className="flex items-start gap-2 text-xs leading-relaxed">
+                                                <span
+                                                    className={`material-symbols-outlined text-[17px] shrink-0 mt-0.5 ${
+                                                        report.received_at ? 'text-emerald-700' : 'text-saffron-700'
+                                                    }`}
+                                                >
+                                                    {report.received_at ? 'inventory' : 'home_work'}
+                                                </span>
+                                                <span className="text-ink-700">
+                                                    {report.received_at ? (
+                                                        <>
+                                                            Tersimpan di <strong>kantor {report.region?.name || 'kelurahan'}</strong> sejak{' '}
+                                                            {formatDate(report.received_at)}.
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            Belum tercatat diterima di kantor {report.region?.name || 'kelurahan'}. Penemu diminta menyerahkan barang setelah verifikasi.
+                                                        </>
+                                                    )}
+                                                </span>
+                                            </div>
+
+                                            {report.claim_deadline && (
+                                                <div>
+                                                    <div className="flex items-center justify-between text-xs mb-1.5">
+                                                        <span className="font-semibold text-ink-800">
+                                                            {report.status === 'expired'
+                                                                ? 'Masa klaim 30 hari berakhir'
+                                                                : `Batas klaim hingga ${formatDate(report.claim_deadline)}`}
+                                                        </span>
+                                                        {claimDaysLeft !== null && report.status !== 'expired' && (
+                                                            <span className="font-bold text-brand-700 tabular-nums">
+                                                                {claimDaysLeft} hari lagi
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div className="h-1.5 w-full rounded-full bg-ink-200 overflow-hidden">
+                                                        <motion.div
+                                                            className={`h-full rounded-full ${
+                                                                report.status === 'expired'
+                                                                    ? 'bg-saffron-500'
+                                                                    : claimDaysLeft <= 7
+                                                                        ? 'bg-saffron-500'
+                                                                        : 'bg-brand-600'
+                                                            }`}
+                                                            initial={{ width: 0 }}
+                                                            animate={{
+                                                                width:
+                                                                    report.status === 'expired'
+                                                                        ? '100%'
+                                                                        : `${Math.min(100, Math.max(8, Math.round((claimDaysLeft / 30) * 100)))}%`,
+                                                            }}
+                                                            transition={{ duration: 0.8, ease: EASE }}
+                                                        />
+                                                    </div>
+                                                    {report.status === 'expired' && (
+                                                        <p className="mt-1.5 text-[11px] text-ink-500 leading-relaxed">
+                                                            Barang tetap tersimpan di kantor kelurahan dan masih dapat ditebus pemilik aslinya hingga dilepas melalui berita acara resmi.
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            )}
+
+                                            {/* Aksi Admin Penyimpanan & Berita Acara */}
+                                            <div className="flex flex-wrap gap-2 pt-1">
+                                                {isAdmin && canManage && report.status === 'verified' && !report.received_at && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            report.category === 'Elektronik'
+                                                                ? setShowReceiveModal(true)
+                                                                : receiveItem()
+                                                        }
+                                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand-700 text-white text-xs font-semibold hover:bg-brand-800 transition-colors"
+                                                    >
+                                                        <span className="material-symbols-outlined text-[15px]">inventory</span>
+                                                        Catat Barang Diterima
+                                                    </button>
+                                                )}
+
+                                                {canManage && report.status === 'expired' && !report.released_at && (
+                                                    <Link
+                                                        href={`/admin/reports/${report.id}/followup`}
+                                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-saffron-500/50 bg-saffron-50 text-saffron-700 text-xs font-bold hover:bg-saffron-100 transition-colors"
+                                                    >
+                                                        <span className="material-symbols-outlined text-[15px]">description</span>
+                                                        Catat Berita Acara Tindak Lanjut
+                                                    </Link>
+                                                )}
+                                            </div>
+                                        </dd>
+                                    </div>
+                                )}
+
+                                {/* Nomor Seri / IMEI (Pemilik & Admin) */}
+                                {canManage && (reportedImei || imeiUnreadable || serialNumber) && (
+                                    <div className="px-5 py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                                        <dt className="sm:col-span-4 text-xs font-semibold text-ink-500">Nomor Seri / IMEI</dt>
+                                        <dd className="sm:col-span-8 space-y-1.5 text-xs">
+                                            <div className="flex justify-between gap-3">
+                                                <span className="text-ink-500">Dilaporkan pelapor</span>
+                                                <span className="font-mono font-semibold text-ink-900">
+                                                    {reportedImeiFormatted || (imeiUnreadable ? 'Tidak terbaca' : '—')}
+                                                </span>
+                                            </div>
+                                            <div className="flex justify-between gap-3">
+                                                <span className="text-ink-500">Dibaca admin (fisik)</span>
+                                                <span className="font-mono font-semibold text-ink-900">
+                                                    {formatImei(serialNumber) || '—'}
+                                                </span>
+                                            </div>
+                                            {reportedImei && serialNumber && formatImei(reportedImei) !== formatImei(serialNumber) && (
+                                                <p className="text-rose-700 font-semibold pt-1">
+                                                    Nomor seri fisik berbeda dengan laporan pelapor — mohon verifikasi ulang.
+                                                </p>
+                                            )}
+                                            {reportedImei && serialNumber && formatImei(reportedImei) === formatImei(serialNumber) && (
+                                                <p className="text-emerald-700 font-semibold pt-1">
+                                                    Nomor seri fisik cocok dengan laporan pelapor.
+                                                </p>
+                                            )}
+                                            {imeiVerifiedAt && (
+                                                <p className="text-[11px] text-ink-400">
+                                                    Diverifikasi admin {formatDate(imeiVerifiedAt)}
+                                                </p>
+                                            )}
+                                        </dd>
+                                    </div>
+                                )}
+
+                                {/* Ciri Khusus Rahasia (Pemilik & Admin) */}
+                                {canManage && secretFeature && (
+                                    <div className="px-5 py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 bg-brand-50/40">
+                                        <dt className="sm:col-span-4 text-xs font-semibold text-brand-800 flex items-center gap-1">
+                                            <span className="material-symbols-outlined text-[15px]">lock</span>
+                                            Ciri Khusus Rahasia
+                                        </dt>
+                                        <dd className="sm:col-span-8 text-ink-900 text-sm break-words">{secretFeature}</dd>
+                                    </div>
+                                )}
+                            </dl>
+                        </section>
+
+                        {/* Panel Deskripsi & Ciri Lengkap — Mengisi Ruang Bawah Kolom Kanan */}
+                        <section className="panel overflow-hidden">
+                            <div className="panel-head">
+                                <span className="text-xs font-bold uppercase tracking-wider text-ink-500">
+                                    Deskripsi &amp; Ciri Barang
+                                </span>
+                                <span className="text-[11px] text-ink-400">
+                                    Catatan pelapor
+                                </span>
+                            </div>
+                            <div className="p-5 space-y-4">
+                                <p className="text-sm text-ink-800 leading-relaxed whitespace-pre-line">
+                                    {report.description || 'Pelapor tidak menyertakan deskripsi tambahan untuk barang ini.'}
+                                </p>
+
+                                <div className="pt-3.5 border-t border-ink-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                                    <div className="p-2.5 rounded-lg bg-ink-50 border border-ink-200/80">
+                                        <div className="text-[10px] font-bold uppercase tracking-wider text-ink-400">Kategori</div>
+                                        <div className="mt-0.5 font-semibold text-ink-900 truncate">{report.category || 'Umum'}</div>
+                                    </div>
+                                    <div className="p-2.5 rounded-lg bg-ink-50 border border-ink-200/80">
+                                        <div className="text-[10px] font-bold uppercase tracking-wider text-ink-400">Warna</div>
+                                        <div className="mt-0.5 font-semibold text-ink-900 truncate">{report.color || '—'}</div>
+                                    </div>
+                                    <div className="p-2.5 rounded-lg bg-ink-50 border border-ink-200/80">
+                                        <div className="text-[10px] font-bold uppercase tracking-wider text-ink-400">Kelurahan</div>
+                                        <div className="mt-0.5 font-semibold text-ink-900 truncate">{report.region?.name || '—'}</div>
+                                    </div>
+                                    <div className="p-2.5 rounded-lg bg-ink-50 border border-ink-200/80">
+                                        <div className="text-[10px] font-bold uppercase tracking-wider text-ink-400">Tanggal</div>
+                                        <div className="mt-0.5 font-semibold text-ink-900 truncate tabular-nums">{formatDate(report.date)}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </Reveal>
+                </div>
+
+                {/* BARIS 2: Peta Lokasi (7 Kolom) + Jejak Status Laporan (5 Kolom) */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <Reveal delay={0.14} className="lg:col-span-7">
+                        <section className="panel overflow-hidden">
+                            <div className="panel-head">
+                                <div>
+                                    <h2 className="text-[15px] font-bold text-ink-950">Lokasi di Peta</h2>
+                                    <p className="text-xs text-ink-500 mt-0.5">
+                                        {report.location}
+                                        {report.region ? ` · ${report.region.name}` : ''}
+                                    </p>
+                                </div>
+                                {hasCoords && (
+                                    <a
+                                        href={`https://www.google.com/maps?q=${report.latitude},${report.longitude}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="text-xs font-semibold text-brand-700 hover:text-brand-800"
+                                    >
+                                        Buka Google Maps →
+                                    </a>
+                                )}
+                            </div>
+                            <div className="p-4">
+                                {hasCoords ? (
+                                    <div className="rounded-lg overflow-hidden border border-ink-200">
+                                        <PetaSambikerepView
+                                            latitude={parseFloat(report.latitude)}
+                                            longitude={parseFloat(report.longitude)}
+                                            itemName={report.item_name}
+                                            location={report.location}
+                                        />
+                                    </div>
+                                ) : (
+                                    <div className="py-12 text-center text-xs text-ink-500 bg-ink-50 rounded-lg border border-ink-200">
+                                        Koordinat peta tidak dicantumkan pada laporan ini.
+                                    </div>
+                                )}
+                            </div>
+                        </section>
+                    </Reveal>
+
+                    <Reveal delay={0.18} className="lg:col-span-5">
+                        <section className="panel overflow-hidden">
+                            <div className="panel-head">
+                                <div>
+                                    <h2 className="text-[15px] font-bold text-ink-950">Jejak Status Laporan</h2>
+                                    <p className="text-xs text-ink-500 mt-0.5">Tahapan verifikasi dan penyelesaian</p>
+                                </div>
+                            </div>
+                            <div className="p-5">
+                                <ol>
+                                    {timelineSteps.map((step, idx) => (
+                                        <li key={step.title} className="relative flex gap-3.5 pb-5 last:pb-0">
+                                            {idx < timelineSteps.length - 1 && (
+                                                <span className="absolute left-[11px] top-6 bottom-0 w-px bg-ink-200" />
+                                            )}
+                                            <span
+                                                className={`relative w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                                                    step.rejected
+                                                        ? 'bg-rose-600 text-white'
+                                                        : step.done
+                                                            ? 'bg-brand-700 text-white'
+                                                            : 'bg-ink-100 border border-ink-300 text-ink-400'
+                                                }`}
+                                            >
+                                                <span className="material-symbols-outlined text-[14px]">
+                                                    {step.rejected ? 'close' : step.done ? 'check' : 'schedule'}
+                                                </span>
+                                            </span>
+                                            <div className={step.done || step.rejected ? '' : 'opacity-60'}>
+                                                <p className="text-sm font-semibold text-ink-950">{step.title}</p>
+                                                <p className="text-xs text-ink-500 mt-0.5">{step.meta}</p>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ol>
+
+                                <div className="mt-5 pt-4 border-t border-ink-200 text-xs text-ink-500 leading-relaxed">
+                                    Gunakan selalu jalur resmi TemuBarang untuk berkoordinasi. Hindari mencantumkan nomor telepon pribadi di deskripsi publik.
+                                </div>
+                            </div>
+                        </section>
+                    </Reveal>
+                </div>
+            </div>
+
+            {/* Lightbox Foto */}
+            {selectedImage && (
+                <div
+                    className="fixed inset-0 bg-ink-950/90 z-50 flex items-center justify-center p-4 cursor-pointer"
+                    onClick={() => setSelectedImage(null)}
+                >
+                    <img src={selectedImage} alt={report.item_name} className="max-w-full max-h-[88vh] object-contain rounded-lg" />
+                    <button
+                        type="button"
+                        className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 text-white hover:bg-white/25 flex items-center justify-center"
+                        aria-label="Tutup foto"
+                    >
+                        <span className="material-symbols-outlined text-[20px]">close</span>
+                    </button>
+                </div>
+            )}
+
+            {/* Modal Catat Penerimaan Barang Elektronik */}
+            {showReceiveModal && (
+                <div className="fixed inset-0 bg-ink-950/55 z-50 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-xl border border-ink-200 shadow-2xl max-w-md w-full p-6">
+                        <h3 className="text-base font-bold text-ink-950">Catat Barang Diterima</h3>
+                        <p className="text-ink-600 text-xs mt-1.5 leading-relaxed">
+                            Baca nomor seri atau IMEI langsung dari <strong>fisik perangkat</strong>. Untuk barang elektronik, isi IMEI 15 digit yang sah agar sistem membandingkannya otomatis dengan laporan penemu.
                         </p>
-                        <label className="block text-xs font-bold text-ink-500 uppercase tracking-wider mb-1.5">
-                            Nomor seri / IMEI <span className="text-red-500">*</span>
+                        <label className="block text-[11px] font-bold text-ink-500 uppercase tracking-wider mt-4 mb-1.5">
+                            Nomor seri / IMEI <span className="text-rose-600">*</span>
                         </label>
                         <input
                             type="text"
                             inputMode="numeric"
                             value={serialInput}
                             onChange={(e) => setSerialInput(e.target.value.replace(/[^\d\s-]/g, ''))}
-                            className="w-full px-4 py-2.5 border border-ink-200 rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#1E6862]"
+                            className="w-full px-3.5 py-2.5 border border-ink-200 rounded-lg text-sm font-mono focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
                             placeholder="Mis. 352099001761481 (15 digit)"
                         />
                         {serialInput && report.category === 'Elektronik' && (
-                            <p className={`text-xs mt-1.5 ${isValidImei(serialInput) ? 'text-green-600' : 'text-red-500'}`}>
+                            <p className={`text-xs mt-1.5 ${isValidImei(serialInput) ? 'text-emerald-700' : 'text-rose-600'}`}>
                                 {isValidImei(serialInput)
-                                    ? `✓ Checksum valid — dibaca sebagai ${formatImei(serialInput)}`
+                                    ? `Checksum valid — dibaca sebagai ${formatImei(serialInput)}`
                                     : imeiErrorMessage(serialInput)}
                             </p>
                         )}
-                        <div className="flex gap-3 justify-end mt-5">
-                            <button onClick={() => setShowReceiveModal(false)} className="px-4 py-2 border border-ink-200 rounded-xl text-ink-600 hover:bg-ink-50 transition text-sm font-semibold">
+                        <div className="flex gap-2.5 justify-end mt-5">
+                            <button
+                                type="button"
+                                onClick={() => setShowReceiveModal(false)}
+                                className="px-4 py-2 border border-ink-200 rounded-lg text-ink-700 hover:bg-ink-50 text-xs font-semibold"
+                            >
                                 Batal
                             </button>
-                            <button onClick={receiveItem} className="px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition text-sm font-bold">
+                            <button
+                                type="button"
+                                onClick={receiveItem}
+                                className="px-4 py-2 bg-brand-700 text-white rounded-lg hover:bg-brand-800 text-xs font-semibold"
+                            >
                                 Simpan Penerimaan
                             </button>
                         </div>
@@ -281,15 +918,28 @@ export default function ReportDetail() {
                 </div>
             )}
 
-            {/* Delete Modal */}
+            {/* Modal Hapus Laporan */}
             {showDeleteModal && (
-                <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-                    <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
-                        <h3 className="text-lg font-bold text-ink-900 mb-2">Hapus Laporan</h3>
-                        <p className="text-ink-500 text-sm mb-6">Apakah Anda yakin ingin menghapus laporan "<strong>{report.item_name}</strong>"? Tindakan ini tidak dapat dibatalkan.</p>
-                        <div className="flex gap-3 justify-end">
-                            <button onClick={() => setShowDeleteModal(false)} className="px-4 py-2 border border-ink-200 rounded-xl text-ink-600 hover:bg-ink-50 transition text-sm font-semibold">Batal</button>
-                            <button onClick={handleDelete} disabled={processing} className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition text-sm font-semibold disabled:opacity-50">
+                <div className="fixed inset-0 bg-ink-950/55 z-50 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-xl border border-ink-200 shadow-2xl max-w-md w-full p-6">
+                        <h3 className="text-base font-bold text-ink-950">Hapus Laporan</h3>
+                        <p className="text-ink-600 text-xs mt-2 leading-relaxed">
+                            Apakah Anda yakin ingin menghapus laporan <strong>"{report.item_name}"</strong>? Tindakan ini tidak dapat dibatalkan.
+                        </p>
+                        <div className="flex gap-2.5 justify-end mt-5">
+                            <button
+                                type="button"
+                                onClick={() => setShowDeleteModal(false)}
+                                className="px-4 py-2 border border-ink-200 rounded-lg text-ink-700 hover:bg-ink-50 text-xs font-semibold"
+                            >
+                                Batal
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleDelete}
+                                disabled={processing}
+                                className="px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 text-xs font-semibold disabled:opacity-50"
+                            >
                                 {processing ? 'Menghapus...' : 'Ya, Hapus'}
                             </button>
                         </div>
@@ -297,573 +947,36 @@ export default function ReportDetail() {
                 </div>
             )}
 
-            {/* Lightbox */}
-            {selectedImage && (
-                <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center cursor-pointer" onClick={() => setSelectedImage(null)}>
-                    <img src={selectedImage} alt="Full size" className="max-w-full max-h-full object-contain p-4" />
-                    <button className="absolute top-4 right-4 text-white text-3xl hover:text-ink-300">✕</button>
-                </div>
-            )}
-
-            <div className="min-h-screen bg-[#F3F1EA]">
-                <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10">
-
-                    {/* Breadcrumb + Editorial Header */}
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-ink-200 mb-8">
-                        <div>
-                            <nav className="flex items-center gap-1.5 text-xs text-ink-500 mb-2">
-                                <Link href="/reports" className="hover:text-ink-950 transition">Laporan</Link>
-                                <span>/</span>
-                                <span>{isLost ? 'Barang Hilang' : 'Barang Temuan'}</span>
-                                <span>/</span>
-                                <span className="text-ink-950 font-semibold tabular-nums">#{report.id}</span>
-                            </nav>
-                            <h1 className="text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">Detail Laporan</h1>
-                        </div>
-                        <div className="flex items-center gap-2.5">
-                            {/* Status badge */}
-                            <span className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold ${statusConfig.bg} ${statusConfig.text}`}>
-                                <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot}`}></span>
-                                {statusConfig.label}
-                            </span>
-                            {/* Share */}
-                            <button
-                                onClick={() => { navigator.clipboard.writeText(window.location.href); showToast('Link disalin!', 'success'); }}
-                                className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white border border-ink-300 rounded-full text-xs font-medium text-ink-700 hover:bg-ink-50 transition"
-                            >
-                                <span className="material-symbols-outlined text-[15px]">share</span>
-                                Bagikan
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Main Grid */}
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-
-                        {/* LEFT: Foto + Detail */}
-                        <div className="lg:col-span-2 space-y-5">
-
-                            {/* Photo Card */}
-                            <div className="bg-white rounded-2xl border border-ink-100 shadow-sm overflow-hidden">
-                                {/* Foto besar */}
-                                <div className="relative h-80 md:h-96 overflow-hidden bg-ink-100 group cursor-pointer"
-                                    onClick={() => photoSrc && setSelectedImage(photoSrc)}>
-                                    {photoSrc ? (
-                                        <img
-                                            src={photoSrc}
-                                            alt={report.item_name}
-                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center">
-                                            <div className="text-center">
-                                                <div className="text-7xl mb-3">{isLost ? '🔍' : '📦'}</div>
-                                                <p className="text-ink-400 text-sm">Tidak ada foto</p>
-                                            </div>
-                                        </div>
-                                    )}
-                                    {photoSrc && (
-                                        <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/40 to-transparent p-4">
-                                            <p className="text-white text-xs opacity-80">Klik untuk memperbesar</p>
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Detail konten */}
-                                <div className="p-5 space-y-5">
-                                    {/* Type badge + nama */}
-                                    <div className="flex flex-wrap gap-2 mb-3">
-                                        <span className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${isLost ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
-                                            <span className={`w-2 h-2 rounded-full ${isLost ? 'bg-red-500' : 'bg-green-500'}`}></span>
-                                            {isLost ? 'Barang Hilang' : 'Barang Temuan'}
-                                        </span>
-                                        {report.category && (
-                                            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-brand-50 text-brand-600 border border-brand-100">
-                                                {report.category}
-                                            </span>
-                                        )}
-                                        {report.color && (
-                                            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-orange-50 text-orange-600 border border-orange-100">
-                                                <span className="w-3 h-3 rounded-full border border-orange-200" style={{ backgroundColor: report.color.toLowerCase() }}></span>
-                                                {report.color}
-                                            </span>
-                                        )}
-                                    </div>
-
-                                    {report.photo_sensitive && !(report.has_original_photo && report.can_view_original) && (
-                                        <div className="flex gap-2.5 p-3 rounded-xl bg-ink-50 border border-ink-200">
-                                            <span className="material-symbols-outlined text-ink-500 text-lg">visibility_off</span>
-                                            <p className="text-xs text-ink-600 leading-relaxed">
-                                                Foto disamarkan otomatis untuk melindungi data pribadi pemilik barang. Admin kelurahan melihat foto aslinya saat verifikasi.
-                                            </p>
-                                        </div>
-                                    )}
-
-                                    <h2 className="text-2xl font-black text-ink-900">{report.item_name}</h2>
-
-                                    {report.description && (
-                                        <p className="text-ink-600 leading-relaxed text-sm">{report.description}</p>
-                                    )}
-
-                                    <hr className="border-ink-200 border" />
-
-                                    {/* ⭐ PETA LOKASI - TAMBAHKAN DI SINI ⭐ */}
-                                    <div className="mt-2">
-                                        <p className="text-xs text-ink-400 mb-2 flex items-center gap-1.5">
-                                            <svg className="w-3.5 h-3.5 text-[#1E6862]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            </svg>
-                                            Lokasi di Peta
-                                        </p>
-                                        <PetaSambikerepView
-                                            latitude={report.latitude}
-                                            longitude={report.longitude}
-                                            itemName={report.item_name}
-                                        />
-                                    </div>
-
-                                    {/* Info grid */}
-                                    <div className="grid grid-cols-2 gap-4">
-                                        {/* Lokasi Terakhir */}
-                                        <div className="flex items-start gap-3">
-                                            <div className="w-9 h-9 rounded-xl bg-[#EAF1FF] flex items-center justify-center flex-shrink-0">
-                                                <svg className="w-4 h-4 text-[#1E6862]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                                            </div>
-                                            <div>
-                                                <p className="text-xs text-ink-400 mb-0.5">Lokasi Terakhir</p>
-                                                <p className="text-sm font-semibold text-ink-800">{report.location}</p>
-                                            </div>
-                                        </div>
-                                        
-                                        {/* ⭐ Kelurahan - TAMBAHKAN DI SINI ⭐ */}
-                                        {report.region && (
-                                            <div className="flex items-start gap-3">
-                                                <div className="w-9 h-9 rounded-xl bg-[#EAF1FF] flex items-center justify-center flex-shrink-0">
-                                                    <svg className="w-4 h-4 text-[#1E6862]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" /></svg>
-                                                </div>
-                                                <div>
-                                                    <p className="text-xs text-ink-400 mb-0.5">Kelurahan</p>
-                                                    <p className="text-sm font-semibold text-ink-800">{report.region.name}</p>
-                                                </div>
-                                            </div>
-                                        )}
-                                        
-                                        {/* Tanggal Kejadian */}
-                                        <div className="flex items-start gap-3">
-                                            <div className="w-9 h-9 rounded-xl bg-[#EAF1FF] flex items-center justify-center flex-shrink-0">
-                                                <svg className="w-4 h-4 text-[#1E6862]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                                            </div>
-                                            <div>
-                                                <p className="text-xs text-ink-400 mb-0.5">Tanggal Kejadian</p>
-                                                <p className="text-sm font-semibold text-ink-800">{formatDate(report.date)}</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* RIGHT: Sidebar */}
-                        <div className="space-y-4">
-
-                            {/* Pelapor Card */}
-                            <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5 space-y-4">
-                                <p className="text-xs font-black text-ink-400 uppercase tracking-wider">Pelapor</p>
-                                <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 rounded-2xl bg-[#1E6862] flex items-center justify-center text-white font-black text-lg flex-shrink-0">
-                                        {report.user?.name?.charAt(0)?.toUpperCase() || '?'}
-                                    </div>
-                                    <div>
-                                        <p className="font-bold text-ink-900 text-sm">{report.user?.name || 'Unknown'}</p>
-                                        <p className="text-xs text-ink-400">
-                                            {report.user?.role === 'super_admin' ? 'Super Admin' 
-                                            : report.user?.role === 'admin_kelurahan' ? 'Admin Kelurahan' 
-                                            : 'Warga'}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {/* Action buttons */}
-                                <div className="space-y-2 pt-1">
-                                    {/* Info: laporan hilang belum diverifikasi */}
-                                    {isLost && canManage && report.status === 'pending' && (
-                                        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                                            Pencocokan bisa dilakukan setelah laporan ini diverifikasi admin kelurahan.
-                                        </p>
-                                    )}
-
-                                    {/* Cari Kecocokan */}
-                                    {isLost && canManage && report.status === 'verified' && (
-                                        <button
-                                            onClick={checkMatching}
-                                            disabled={loadingMatch}
-                                            className="w-full py-2.5 bg-[#1E6862] text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#134d87] transition disabled:opacity-50"
-                                        >
-                                            {loadingMatch ? (
-                                                <><svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg> Mencari...</>
-                                            ) : (
-                                                <><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg> Cari Kecocokan</>
-                                            )}
-                                        </button>
-                                    )}
-
-                                    {/* Klaim */}
-                                    {!isLost && !isOwner && report.status === 'verified' && (
-                                        <button
-                                            onClick={openClaimModal}
-                                            disabled={claimLoading}
-                                            className="w-full py-2.5 bg-green-600 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-green-700 transition disabled:opacity-50"
-                                        >
-                                            {claimLoading ? 'Memproses...' : '📦 Klaim Barang Ini'}
-                                        </button>
-                                    )}
-
-                                    {/* Tebus: masa klaim sudah habis, tapi barang masih di kantor kelurahan */}
-                                    {!isLost && !isOwner && report.status === 'expired' && (
-                                        <button
-                                            onClick={openClaimModal}
-                                            disabled={claimLoading}
-                                            className="w-full py-2.5 bg-amber-600 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-amber-700 transition disabled:opacity-50"
-                                        >
-                                            {claimLoading ? 'Memproses...' : '📦 Tebus Barang Ini'}
-                                        </button>
-                                    )}
-
-                                    {/* Tindak lanjut barang temuan yang masa klaimnya habis (admin) */}
-                                    {!isLost && canManage && report.status === 'expired' && !report.released_at && (
-                                        <Link
-                                            href={`/admin/reports/${report.id}/followup`}
-                                            className="w-full py-2.5 border border-amber-200 text-amber-700 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-amber-50 transition"
-                                        >
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                                            Catat Berita acara Tindak Lanjut
-                                        </Link>
-                                    )}
-
-                                    {/* Edit */}
-                                    {canManage && !['resolved', 'matched'].includes(report.status) && (
-                                        <Link
-                                            href={`/reports/${report.id}/edit`}
-                                            className="w-full py-2.5 border border-ink-200 text-ink-700 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-ink-50 transition"
-                                        >
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                                            Edit Laporan
-                                        </Link>
-                                    )}
-
-                                    {/* Hapus */}
-                                    {canManage && (
-                                        <button
-                                            onClick={() => setShowDeleteModal(true)}
-                                            className="w-full py-2.5 border border-red-200 text-red-600 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-red-50 transition"
-                                        >
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                                            Hapus Laporan
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Alasan penolakan (pemilik & admin wilayah) */}
-                            {report.status === 'rejected' && canManage && (
-                                <div className="bg-red-50 border border-red-200 rounded-2xl p-4">
-                                    <p className="text-xs font-black text-red-700 uppercase tracking-wider mb-1">Laporan Ditolak</p>
-                                    <p className="text-sm text-red-800 break-words">{rejectionReason || 'Tidak ada alasan yang dicantumkan.'}</p>
-                                    {isOwner && (
-                                        <p className="text-xs text-red-600 mt-2">
-                                            Perbaiki laporan lewat tombol Edit, lalu laporan akan diajukan ulang untuk diverifikasi.
-                                        </p>
-                                    )}
-                                </div>
-                            )}
-
-                            {/* Penyimpanan barang temuan + ciri rahasia */}                            {!isLost && (
-                                <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5 space-y-3">
-                                    <p className="text-xs font-black text-ink-400 uppercase tracking-wider">Penyimpanan Barang</p>
-
-                                    {report.received_at ? (
-                                        <div className="flex gap-2.5 p-3 rounded-xl bg-green-50 border border-green-200">
-                                            <span className="material-symbols-outlined text-green-600 text-lg">inventory</span>
-                                            <p className="text-xs text-green-800 leading-relaxed">
-                                                Tersimpan di <strong>kantor {report.region?.name || 'kelurahan'}</strong> sejak {formatDate(report.received_at)}.
-                                            </p>
-                                        </div>
-                                    ) : (
-                                        <div className="flex gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200">
-                                            <span className="material-symbols-outlined text-amber-600 text-lg">home_work</span>
-                                            <p className="text-xs text-amber-800 leading-relaxed">
-                                                Barang belum tercatat diterima di kantor {report.region?.name || 'kelurahan'}. Penemu diminta menyerahkan barang setelah laporan diverifikasi.
-                                            </p>
-                                        </div>
-                                    )}
-
-                                    {isAdmin && canManage && report.status === 'verified' && !report.received_at && (
-                                        <button
-                                            onClick={() => (report.category === 'Elektronik' ? setShowReceiveModal(true) : receiveItem())}
-                                            className="w-full py-2.5 bg-green-600 text-white rounded-xl font-bold text-sm hover:bg-green-700 transition"
-                                        >
-                                            Catat Barang Diterima
-                                        </button>
-                                    )}
-
-                                    {/* Masa klaim barang temuan */}
-                                    {report.claim_deadline && (
-                                        <div className={`flex gap-2.5 p-3 rounded-xl border ${
-                                            report.status === 'expired'
-                                                ? 'bg-amber-50 border-amber-200'
-                                                : 'bg-ink-50 border-ink-200'
-                                        }`}>
-                                            <span className={`material-symbols-outlined text-lg ${
-                                                report.status === 'expired' ? 'text-amber-600' : 'text-ink-500'
-                                            }`}>
-                                                {report.status === 'expired' ? 'hourglass_top' : 'schedule'}
-                                            </span>
-                                            <div>
-                                                <p className={`text-xs font-bold ${
-                                                    report.status === 'expired' ? 'text-amber-800' : 'text-ink-700'
-                                                }`}>
-                                                    {report.status === 'expired'
-                                                        ? 'Masa klaim habis - menunggu tindak lanjut'
-                                                        : 'Masa klaim aktif'}
-                                                </p>
-                                                <p className={`text-xs mt-1 leading-relaxed ${
-                                                    report.status === 'expired' ? 'text-amber-700' : 'text-ink-600'
-                                                }`}>
-                                                    {report.status === 'expired' ? (
-                                                        <>
-                                                            Barang <strong>bukan</strong> hilang dan <strong>bukan</strong> milik negara.
-                                                            Barang masih tersimpan di kantor kelurahan dan pemilik aslinya
-                                                            masih bisa menebusnya sampai barang benar-benar dilepas.
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            Pemilik bisa mengklaim sampai{' '}
-                                                            <strong>{formatDate(report.claim_deadline)}</strong>.
-                                                        </>
-                                                    )}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* Nomor seri / IMEI — tiga sumber: dilaporkan, dibaca admin, diverifikasi */}
-                                    {(canManage && (reportedImei || imeiUnreadable || serialNumber)) && (
-                                        <div className="p-3 rounded-xl bg-ink-50 border border-ink-200 space-y-2">
-                                            <p className="text-[10px] font-black text-ink-500 uppercase tracking-wider flex items-center gap-1">
-                                                <span className="material-symbols-outlined text-sm">numbers</span>
-                                                Nomor Seri / IMEI
-                                            </p>
-
-                                            <div className="space-y-1.5">
-                                                <div className="flex items-start justify-between gap-2">
-                                                    <span className="text-xs text-ink-500">Dilaporkan pelapor</span>
-                                                    <span className="text-sm font-mono text-ink-800 text-right break-all">
-                                                        {reportedImeiFormatted || (imeiUnreadable ? 'Tidak bisa dibaca' : '—')}
-                                                    </span>
-                                                </div>
-
-                                                <div className="flex items-start justify-between gap-2">
-                                                    <span className="text-xs text-ink-500">Dibaca admin (fisik)</span>
-                                                    <span className="text-sm font-mono text-ink-800 text-right break-all">
-                                                        {formatImei(serialNumber) || '—'}
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            {/* Peringatan kalau angka berbeda */}
-                                            {reportedImei && serialNumber && formatImei(reportedImei) !== formatImei(serialNumber) && (
-                                                <div className="flex gap-2 p-2 rounded-lg bg-amber-50 border border-amber-200">
-                                                    <span className="material-symbols-outlined text-amber-600 text-sm">warning</span>
-                                                    <p className="text-[11px] text-amber-800 leading-relaxed">
-                                                        ⚠️ Nomor seri yang dibaca admin <strong>BERBEDA</strong> dengan yang dilaporkan pelapor. Mohon verifikasi ulang sebelum menyetujui klaim.
-                                                    </p>
-                                                </div>
-                                            )}
-
-                                            {reportedImei && serialNumber && formatImei(reportedImei) === formatImei(serialNumber) && (
-                                                <div className="flex gap-2 p-2 rounded-lg bg-green-50 border border-green-200">
-                                                    <span className="material-symbols-outlined text-green-600 text-sm">verified</span>
-                                                    <p className="text-[11px] text-green-800 leading-relaxed">
-                                                        ✅ Nomor seri <strong>cocok</strong> dengan yang dilaporkan pelapor.
-                                                    </p>
-                                                </div>
-                                            )}
-
-                                            {imeiVerifiedAt && (
-                                                <p className="text-[10px] text-ink-400">Diverifikasi admin pada {formatDate(imeiVerifiedAt)}</p>
-                                            )}
-                                        </div>
-                                    )}
-
-                                    {/* Privasi foto: hasil deteksi data pribadi otomatis + koreksi admin */}
-                                    {(piiDetected || piiStatus !== 'none' || photoBlurred || photoSensitive) && (
-                                        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
-                                            <p className="text-[10px] font-black text-amber-700 uppercase tracking-wider flex items-center gap-1">
-                                                <span className="material-symbols-outlined text-sm">privacy_tip</span>
-                                                Privasi Foto
-                                            </p>
-
-                                            {photoSensitive ? (
-                                                <p className="text-[11px] text-amber-800 leading-relaxed">
-                                                    🔒 Foto disamarkan otomatis karena kategori <strong>{report.category}</strong> berisi data sensitif. Foto asli disimpan di server dan hanya bisa dilihat pemilik laporan &amp; admin.
-                                                </p>
-                                            ) : photoBlurred ? (
-                                                <p className="text-[11px] text-amber-800 leading-relaxed">
-                                                    🔒 Foto disamarkan otomatis karena terdeteksi memuat data pribadi. Foto asli disimpan di server dan hanya bisa dilihat pemilik laporan &amp; admin.
-                                                </p>
-                                            ) : (
-                                                <p className="text-[11px] text-green-800 leading-relaxed">
-                                                    ✅ Tidak ada data pribadi yang terdeteksi. Foto tampil normal.
-                                                </p>
-                                            )}
-
-                                            {piiReasons?.length > 0 && (
-                                                <ul className="space-y-0.5">
-                                                    {piiReasons.map((r, i) => (
-                                                        <li key={i} className="text-[11px] text-amber-800">• {r}</li>
-                                                    ))}
-                                                </ul>
-                                            )}
-
-                                            {piiCheckError && (
-                                                <p className="text-[11px] text-red-700">⚠️ {piiCheckError}</p>
-                                            )}
-
-                                            {piiCheckedAt && (
-                                                <p className="text-[10px] text-amber-600/70">Diperiksa otomatis pada {formatDate(piiCheckedAt)}</p>
-                                            )}
-
-                                            {/* Koreksi admin untuk hasil deteksi yang keliru */}
-                                            {isAdmin && canManage && (
-                                                <div className="flex gap-2 pt-1">
-                                                    {!photoBlurred && (
-                                                        <button
-                                                            onClick={() => updatePrivacy('blur')}
-                                                            disabled={privacyLoading}
-                                                            className="flex-1 px-3 py-1.5 bg-amber-600 text-white rounded-lg text-xs font-bold hover:bg-amber-700 transition disabled:opacity-50"
-                                                        >
-                                                            Samarkan foto
-                                                        </button>
-                                                    )}
-                                                    {photoBlurred && !photoSensitive && (
-                                                        <button
-                                                            onClick={() => updatePrivacy('unblur')}
-                                                            disabled={privacyLoading}
-                                                            className="flex-1 px-3 py-1.5 bg-white border border-amber-300 text-amber-700 rounded-lg text-xs font-bold hover:bg-amber-50 transition disabled:opacity-50"
-                                                        >
-                                                            Buka samaran
-                                                        </button>
-                                                    )}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-
-                                    {canManage && secretFeature && (
-                                        <div className="p-3 rounded-xl bg-ink-50 border border-ink-200">
-                                            <p className="text-[10px] font-black text-ink-500 uppercase tracking-wider flex items-center gap-1">
-                                                <span className="material-symbols-outlined text-sm">lock</span>
-                                                Ciri khusus (rahasia)
-                                            </p>
-                                            <p className="text-sm text-ink-800 mt-1 break-words">{secretFeature}</p>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-
-                            {/* Status Timeline Card */}
-                            <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
-                                <p className="text-xs font-black text-ink-400 uppercase tracking-wider mb-4">Status Laporan</p>
-                                <div className="relative space-y-4 pl-2">
-                                    <div className="absolute left-[17px] top-2 bottom-2 w-0.5 bg-ink-100"></div>
-
-                                    {/* Step 1: Dibuat */}
-                                    <div className="flex gap-3 items-start">
-                                        <div className="w-7 h-7 rounded-full bg-[#1E6862] flex items-center justify-center z-10 flex-shrink-0 shadow-sm">
-                                            <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
-                                        </div>
-                                        <div>
-                                            <p className="text-sm font-bold text-ink-800">Laporan Dibuat</p>
-                                            <p className="text-xs text-ink-400">{formatDate(report.created_at)} • Oleh {report.user?.name}</p>
-                                        </div>
-                                    </div>
-
-                                    {/* Step 2: Verifikasi */}
-                                    <div className="flex gap-3 items-start">
-                                        <div className={`w-7 h-7 rounded-full flex items-center justify-center z-10 flex-shrink-0 shadow-sm ${['verified', 'matched', 'resolved'].includes(report.status) ? 'bg-[#1E6862]' : 'bg-ink-100 border border-ink-200'}`}>
-                                            {['verified', 'matched', 'resolved'].includes(report.status) ? (
-                                                <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
-                                            ) : (
-                                                <div className="w-2 h-2 rounded-full bg-ink-300"></div>
-                                            )}
-                                        </div>
-                                        <div className={['verified', 'matched', 'resolved'].includes(report.status) ? '' : 'opacity-40'}>
-                                            <p className="text-sm font-bold text-ink-800">Diverifikasi Admin</p>
-                                            <p className="text-xs text-ink-400">{report.status === 'pending' ? 'Menunggu verifikasi...' : formatRelativeTime(report.updated_at)}</p>
-                                        </div>
-                                    </div>
-
-                                    {/* Step 3: Selesai */}
-                                    <div className="flex gap-3 items-start">
-                                        <div className={`w-7 h-7 rounded-full flex items-center justify-center z-10 flex-shrink-0 shadow-sm ${report.status === 'resolved' ? 'bg-green-500' : 'bg-ink-100 border border-ink-200'}`}>
-                                            {report.status === 'resolved' ? (
-                                                <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
-                                            ) : (
-                                                <div className="w-2 h-2 rounded-full bg-ink-300"></div>
-                                            )}
-                                        </div>
-                                        <div className={report.status === 'resolved' ? '' : 'opacity-40'}>
-                                            <p className="text-sm font-bold text-ink-800">Selesai / Ditemukan</p>
-                                            <p className="text-xs text-ink-400">{report.status === 'resolved' ? formatRelativeTime(report.updated_at) : 'Menunggu update...'}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Tips Card */}
-                            <div className="bg-[#EAF1FF] border border-brand-100 rounded-2xl p-4 flex gap-3">
-                                <svg className="w-4 h-4 text-[#1E6862] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                                <p className="text-xs text-[#1E6862] leading-relaxed">
-                                    <strong>Tips:</strong> Selalu gunakan fitur resmi untuk berkoordinasi. Jangan bagikan nomor telepon pribadi di deskripsi publik.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-
             {/* Modal Pilih Laporan Hilang untuk Klaim */}
             {showClaimModal && (
-                <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-                    <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden">
-                        <div className="px-6 py-4 border-b border-ink-100 flex justify-between items-start gap-3">
+                <div className="fixed inset-0 bg-ink-950/55 z-50 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-xl border border-ink-200 shadow-2xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden">
+                        <div className="px-6 py-4 border-b border-ink-200 flex justify-between items-start gap-3">
                             <div>
-                                <h3 className="text-lg font-bold text-ink-900">Klaim "{report.item_name}"</h3>
+                                <h3 className="text-base font-bold text-ink-950">Klaim "{report.item_name}"</h3>
                                 <p className="text-xs text-ink-500 mt-0.5">
                                     Pilih laporan barang hilang Anda yang ingin dikaitkan dengan klaim ini.
                                 </p>
                             </div>
                             <button
+                                type="button"
                                 onClick={() => setShowClaimModal(false)}
-                                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-ink-100 text-ink-400 hover:text-ink-600 text-xl leading-none flex-shrink-0"
+                                className="p-1 rounded-lg hover:bg-ink-100 text-ink-500"
                             >
-                                ×
+                                <span className="material-symbols-outlined text-[19px]">close</span>
                             </button>
                         </div>
 
-                        <div className="p-6 overflow-y-auto space-y-3">
+                        <div className="p-6 overflow-y-auto space-y-2.5">
                             {myLostReports.length === 0 ? (
                                 <div className="text-center py-6">
-                                    <div className="text-5xl mb-3">🔍</div>
-                                    <h4 className="font-bold text-ink-900 mb-1">Belum Ada Laporan Hilang Terverifikasi</h4>
-                                    <p className="text-ink-500 text-sm mb-4">
-                                        Untuk mengklaim barang, Anda harus punya laporan barang hilang yang sudah diverifikasi admin kelurahan.
+                                    <h4 className="font-bold text-ink-950 text-sm">Belum Ada Laporan Hilang Terverifikasi</h4>
+                                    <p className="text-ink-500 text-xs mt-1.5 max-w-sm mx-auto leading-relaxed">
+                                        Untuk mengajukan klaim, Anda harus memiliki laporan barang hilang yang sudah diverifikasi admin kelurahan.
                                     </p>
                                     <Link
                                         href="/reports/create"
-                                        className="inline-block px-5 py-2.5 bg-[#1E6862] text-white rounded-xl font-bold text-sm hover:bg-[#134d87] transition"
+                                        className="mt-4 inline-flex px-4 py-2 bg-brand-700 text-white rounded-lg font-semibold text-xs hover:bg-brand-800 transition"
                                     >
                                         Buat Laporan Hilang
                                     </Link>
@@ -874,48 +987,44 @@ export default function ReportDetail() {
                                         key={lost.id}
                                         type="button"
                                         onClick={() => setSelectedLostId(lost.id)}
-                                        className={`w-full flex items-center gap-3 p-3 rounded-xl border-2 text-left transition ${
+                                        className={`w-full flex items-center gap-3 p-3 rounded-lg border text-left transition ${
                                             selectedLostId === lost.id
-                                                ? 'border-[#1E6862] bg-[#EAF1FF]'
+                                                ? 'border-brand-600 bg-brand-50/70'
                                                 : 'border-ink-200 bg-white hover:border-ink-300'
                                         }`}
                                     >
-                                        <div className="w-16 h-16 rounded-lg overflow-hidden bg-ink-100 flex-shrink-0">
+                                        <div className="w-12 h-12 rounded-md overflow-hidden bg-ink-100 shrink-0 flex items-center justify-center">
                                             {lost.photo ? (
-                                                <img
-                                                    src={`/storage/${lost.photo}`}
-                                                    alt={lost.item_name}
-                                                    className="w-full h-full object-cover"
-                                                />
+                                                <img src={`/storage/${lost.photo}`} alt={lost.item_name} className="w-full h-full object-cover" />
                                             ) : (
-                                                <div className="w-full h-full flex items-center justify-center text-2xl">🔍</div>
+                                                <span className="material-symbols-outlined text-ink-400 text-[20px]">inventory_2</span>
                                             )}
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className="font-bold text-sm text-ink-900 truncate">{lost.item_name}</p>
+                                            <p className="font-semibold text-sm text-ink-950 truncate">{lost.item_name}</p>
                                             <p className="text-xs text-ink-500 truncate">
-                                                {lost.category || '-'} • {lost.color || '-'}
+                                                {lost.category || '-'} · {lost.color || '-'}
                                             </p>
-                                            <p className="text-xs text-ink-400 truncate">
-                                                📍 {lost.location} • {formatDate(lost.date)}
+                                            <p className="text-[11px] text-ink-400 truncate">
+                                                {lost.location} · {formatDate(lost.date)}
                                             </p>
                                         </div>
-                                        <div
-                                            className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                                                selectedLostId === lost.id ? 'border-[#1E6862] bg-[#1E6862]' : 'border-ink-300'
+                                        <span
+                                            className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                                                selectedLostId === lost.id ? 'border-brand-700 bg-brand-700' : 'border-ink-300'
                                             }`}
                                         >
-                                            {selectedLostId === lost.id && <div className="w-2 h-2 rounded-full bg-white"></div>}
-                                        </div>
+                                            {selectedLostId === lost.id && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                                        </span>
                                     </button>
                                 ))
                             )}
                         </div>
 
                         {report.category === 'Elektronik' && myLostReports.length > 0 && (
-                            <div className="px-6 pb-3 pt-3 border-t border-ink-100">
-                                <label className="block text-xs font-bold text-ink-500 uppercase tracking-wider mb-1.5">
-                                    Nomor seri / IMEI perangkat <span className="text-red-500">*</span>
+                            <div className="px-6 pb-3 pt-3 border-t border-ink-200">
+                                <label className="block text-[11px] font-bold text-ink-500 uppercase tracking-wider mb-1.5">
+                                    Nomor seri / IMEI perangkat <span className="text-rose-600">*</span>
                                 </label>
                                 <input
                                     type="text"
@@ -924,52 +1033,48 @@ export default function ReportDetail() {
                                     onChange={(e) => setClaimSerial(e.target.value.replace(/[^\d\s-]/g, ''))}
                                     maxLength="25"
                                     placeholder="352099001761481 (15 digit)"
-                                    className="w-full px-4 py-2.5 border border-ink-200 rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#1E6862]"
+                                    className="w-full px-3.5 py-2 border border-ink-200 rounded-lg text-sm font-mono focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
                                 />
                                 {claimSerial && (
-                                    <p className={`text-[11px] mt-1 ${isValidImei(claimSerial) ? 'text-green-600' : 'text-red-500'}`}>
+                                    <p className={`text-[11px] mt-1 ${isValidImei(claimSerial) ? 'text-emerald-700' : 'text-rose-600'}`}>
                                         {isValidImei(claimSerial)
-                                            ? `✓ Checksum valid — dibaca sebagai ${formatImei(claimSerial)}`
+                                            ? `Checksum valid — dibaca sebagai ${formatImei(claimSerial)}`
                                             : imeiErrorMessage(claimSerial)}
                                     </p>
                                 )}
-                                <p className="text-[11px] text-ink-400 mt-1">
-                                    Tidak hafal? Cek kotak, nota pembelian, atau akun Google/Apple. Admin mencocokkan dengan catatan dari fisik perangkat.
-                                </p>
                             </div>
                         )}
 
                         {requiresProof && myLostReports.length > 0 && (
-                            <div className="px-6 pb-4 pt-3 border-t border-ink-100">
-                                <label className="block text-xs font-bold text-ink-500 uppercase tracking-wider mb-1.5">
-                                    Ciri khusus barang ini <span className="text-red-500">*</span>
+                            <div className="px-6 pb-4 pt-3 border-t border-ink-200">
+                                <label className="block text-[11px] font-bold text-ink-500 uppercase tracking-wider mb-1.5">
+                                    Ciri khusus barang ini <span className="text-rose-600">*</span>
                                 </label>
                                 <textarea
                                     value={claimProof}
                                     onChange={(e) => setClaimProof(e.target.value)}
                                     rows="3"
                                     maxLength="500"
-                                    placeholder="Sebutkan ciri yang hanya pemilik tahu, mis. wallpaper HP, isi dompet, goresan/stiker di bagian dalam"
-                                    className="w-full px-4 py-2.5 border border-ink-200 rounded-xl text-sm focus:ring-2 focus:ring-[#1E6862] resize-none"
+                                    placeholder="Sebutkan ciri yang hanya pemilik tahu (mis. isi dompet, stiker, goresan khusus)"
+                                    className="w-full px-3.5 py-2 border border-ink-200 rounded-lg text-sm focus:border-brand-600 focus:ring-1 focus:ring-brand-600 resize-none"
                                 />
-                                <p className="text-[11px] text-ink-400 mt-1">
-                                    Jawaban Anda dibandingkan admin dengan catatan penemu. Jangan menebak.
-                                </p>
                             </div>
                         )}
 
                         {myLostReports.length > 0 && (
-                            <div className="px-6 py-4 border-t border-ink-100 flex gap-3 justify-end">
+                            <div className="px-6 py-4 border-t border-ink-200 flex gap-2.5 justify-end bg-ink-50">
                                 <button
+                                    type="button"
                                     onClick={() => setShowClaimModal(false)}
-                                    className="px-4 py-2 border border-ink-200 rounded-xl text-ink-600 hover:bg-ink-50 transition text-sm font-semibold"
+                                    className="px-4 py-2 border border-ink-200 bg-white rounded-lg text-ink-700 hover:bg-ink-100 text-xs font-semibold"
                                 >
                                     Batal
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={submitClaim}
                                     disabled={claimLoading || !selectedLostId}
-                                    className="px-5 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition text-sm font-bold disabled:opacity-50"
+                                    className="px-5 py-2 bg-brand-700 text-white rounded-lg hover:bg-brand-800 text-xs font-semibold disabled:opacity-50"
                                 >
                                     {claimLoading ? 'Memproses...' : 'Kirim Klaim'}
                                 </button>
@@ -979,123 +1084,80 @@ export default function ReportDetail() {
                 </div>
             )}
 
-
             {/* Modal Hasil Pencocokan */}
             {showMatch && (
-                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden">
-                        <div className="px-6 py-4 border-b border-ink-100 flex justify-between items-center">
-                            <h2 className="text-xl font-bold text-ink-900">Hasil Pencocokan</h2>
-                            <button onClick={() => setShowMatch(false)} className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-ink-100 transition text-ink-400 hover:text-ink-600 text-xl leading-none">×</button>
+                <div className="fixed inset-0 bg-ink-950/55 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-xl border border-ink-200 shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col">
+                        <div className="px-6 py-4 border-b border-ink-200 flex justify-between items-center">
+                            <div>
+                                <h2 className="text-base font-bold text-ink-950">Hasil Pencocokan AI</h2>
+                                <p className="text-xs text-ink-500 mt-0.5">
+                                    {matches.length > 0
+                                        ? `Ditemukan ${matches.length} kandidat yang berpotensi cocok.`
+                                        : 'Belum ditemukan barang yang cocok saat ini.'}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowMatch(false)}
+                                className="p-1.5 rounded-lg hover:bg-ink-100 text-ink-500"
+                            >
+                                <span className="material-symbols-outlined text-[19px]">close</span>
+                            </button>
                         </div>
-                        <div className="p-6 overflow-y-auto max-h-[calc(85vh-80px)]">
-                            <p className="text-ink-500 text-sm mb-5">
-                                {matches.length > 0
-                                    ? `Kami menemukan ${matches.length} barang yang memiliki kemiripan sangat tinggi dengan laporan Anda.`
-                                    : 'Belum ditemukan barang yang cocok dengan laporan Anda.'}
-                            </p>
 
+                        <div className="p-5 overflow-y-auto space-y-3">
                             {matches.length === 0 ? (
-                                <div className="text-center py-10">
-                                    <div className="text-5xl mb-3">🔍</div>
-                                    <h3 className="font-bold text-ink-900 mb-1">Belum Ada Kecocokan</h3>
-                                    <p className="text-ink-400 text-sm">Kami akan memberi tahu jika ada kecocokan baru.</p>
+                                <div className="text-center py-10 text-xs text-ink-500">
+                                    Kami akan mengirimkan notifikasi otomatis begitu ada laporan baru yang cocok.
                                 </div>
                             ) : (
-                                <div className="space-y-4">
-                                    {matches.map((match) => (
-                                        <div key={match.id} className={`rounded-2xl p-5 border ${
-                                            match.match_score >= 80 ? 'bg-green-50/50 border-green-200' :
-                                            match.match_score >= 60 ? 'bg-yellow-50/50 border-yellow-200' : 'bg-ink-50/50 border-ink-200'
-                                        }`}>
-                                            <div className="flex gap-4">
-                                                {/* Foto */}
-                                                <div className="w-20 h-20 rounded-xl overflow-hidden bg-ink-100 flex-shrink-0">
-                                                    {match.photo ? (
-                                                        <img src={`/storage/${match.photo}`} alt={match.item_name} className="w-full h-full object-cover" />
-                                                    ) : (
-                                                        <div className="w-full h-full flex items-center justify-center text-2xl">📦</div>
-                                                    )}
-                                                </div>
-
-                                                {/* Info */}
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                                        <h3 className="font-bold text-ink-900">{match.item_name}</h3>
-                                                        {match.match_score >= 80 && <span className="px-2.5 py-0.5 text-xs bg-green-100 text-green-700 rounded-full font-bold">Sangat Cocok</span>}
-                                                        {match.match_score >= 60 && match.match_score < 80 && <span className="px-2.5 py-0.5 text-xs bg-yellow-100 text-yellow-700 rounded-full font-bold">Cukup Cocok</span>}
-                                                    </div>
-                                                    <p className="text-xs text-ink-400 mb-2">{match.category || '-'}</p>
-
-                                                    <div className="grid grid-cols-2 gap-y-1.5 gap-x-3 text-xs text-ink-500">
-                                                        <span className="flex items-center gap-1">🎨 {match.color || '-'}</span>
-                                                        <span className="flex items-center gap-1">📅 {formatDate(match.date)}</span>
-                                                        <span className="flex items-center gap-1">📍 {match.location}</span>
-                                                        <span className="flex items-center gap-1">👤 {match.user?.name || 'Admin'}</span>
-                                                    </div>
-                                                </div>
-
-                                                {/* Match ring */}
-                                                <div className="flex flex-col items-center flex-shrink-0">
-                                                    <div className="relative w-14 h-14 mb-1">
-                                                        <svg className="w-14 h-14 -rotate-90">
-                                                            <circle cx="28" cy="28" r="24" stroke="#E5E7EB" strokeWidth="4" fill="none"/>
-                                                            <circle cx="28" cy="28" r="24" stroke={match.match_score >= 80 ? '#22C55E' : match.match_score >= 60 ? '#F59E0B' : '#6B7280'} strokeWidth="4" fill="none" strokeDasharray={`${(match.match_score / 100) * 150} 150`} strokeLinecap="round"/>
-                                                        </svg>
-                                                        <span className="absolute inset-0 flex items-center justify-center text-xs font-black text-ink-700">{match.match_score}%</span>
-                                                    </div>
-                                                    <span className="text-[9px] font-bold text-green-600 uppercase tracking-wider">Match</span>
-                                                </div>
-                                            </div>
-
-                                            {/* Deskripsi compare */}
-                                            {(report.description || match.description) && (
-                                                <div className="mt-4 pt-4 border-t border-ink-200/60 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                                    <div>
-                                                        <p className="text-[10px] font-bold text-ink-400 uppercase tracking-widest mb-1">Deskripsi Anda</p>
-                                                        <p className="text-xs text-ink-600 italic bg-white rounded-lg p-2.5 border border-ink-100">
-                                                            "{report.description || '-'}"
-                                                        </p>
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-[10px] font-bold text-ink-400 uppercase tracking-widest mb-1">Temuan Sistem</p>
-                                                        <p className="text-xs text-ink-600 italic bg-white rounded-lg p-2.5 border border-ink-100">
-                                                            "{match.description || '-'}"
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {/* Tombol aksi per-item */}
-                                            <div className="mt-4 pt-4 border-t border-ink-200/60 flex flex-col sm:flex-row-reverse gap-2">
-                                                {match.user_id !== user?.id && (
-                                                    <button
-                                                        onClick={() => router.visit(`/reports/${match.id}?lost_report_id=${report.id}`)}
-                                                        disabled={claimLoading}
-                                                        className="flex-1 sm:flex-none px-5 py-2 bg-[#1E6862] text-white font-bold text-xs rounded-xl shadow-sm hover:bg-[#134d87] hover:shadow-md transition-all active:scale-95 disabled:opacity-50"
-                                                    >
-                                                        Lanjut Klaim
-                                                    </button>
+                                matches.map((match) => (
+                                    <div key={match.id} className="rounded-xl p-4 border border-ink-200 bg-ink-50/40 space-y-3">
+                                        <div className="flex items-center gap-3.5">
+                                            <div className="w-16 h-16 rounded-lg overflow-hidden bg-ink-100 border border-ink-200 shrink-0 flex items-center justify-center">
+                                                {match.photo ? (
+                                                    <img src={`/storage/${match.photo}`} alt={match.item_name} className="w-full h-full object-cover" />
+                                                ) : (
+                                                    <span className="material-symbols-outlined text-ink-400">inventory_2</span>
                                                 )}
-                                                <button
-                                                    onClick={() => showToast('Baik, dilewati.', 'info')}
-                                                    className="flex-1 sm:flex-none px-5 py-2 bg-white border border-ink-300 text-ink-600 font-bold text-xs rounded-xl hover:bg-ink-100 transition-all active:scale-95"
-                                                >
-                                                    Bukan Barang Saya
-                                                </button>
                                             </div>
+                                            <div className="flex-1 min-w-0">
+                                                <h3 className="font-bold text-sm text-ink-950 truncate">{match.item_name}</h3>
+                                                <p className="text-xs text-ink-500 truncate">
+                                                    {match.category || '-'} · {match.color || '-'}
+                                                </p>
+                                                <p className="text-xs text-ink-500 truncate mt-0.5">
+                                                    {match.location} · {formatDate(match.date)}
+                                                </p>
+                                            </div>
+                                            <ScoreRing value={match.match_score} size={48} />
                                         </div>
-                                    ))}
-                                </div>
+
+                                        <div className="flex items-center justify-end gap-2 pt-2 border-t border-ink-200">
+                                            <Link
+                                                href={`/matches/${report.id}/${match.id}`}
+                                                className="px-3.5 py-1.5 rounded-lg border border-brand-600/40 bg-white text-brand-800 text-xs font-semibold hover:bg-brand-50"
+                                            >
+                                                Detail Pencocokan
+                                            </Link>
+                                            {match.user_id !== user?.id && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => router.visit(`/reports/${match.id}?lost_report_id=${report.id}`)}
+                                                    className="px-3.5 py-1.5 rounded-lg bg-brand-700 text-white text-xs font-semibold hover:bg-brand-800"
+                                                >
+                                                    Lanjut Klaim
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))
                             )}
                         </div>
                     </div>
                 </div>
             )}
-
-            <style>{`
-                @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-            `}</style>
         </AuthenticatedLayout>
     );
 }

@@ -1,6 +1,34 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Head, Link } from '@inertiajs/react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+    LuSearch,
+    LuX,
+    LuMapPin,
+    LuCalendar,
+    LuPackage,
+    LuArrowUpRight,
+    LuRotateCcw,
+    LuSlidersHorizontal,
+    LuChevronLeft,
+    LuChevronRight,
+    LuSearchX,
+    LuArrowUpDown,
+    LuEyeOff,
+} from 'react-icons/lu';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { StatusBadge, TypeBadge } from '@/Components/ui/StatusBadge';
+import { Reveal, Stagger, StaggerItem, EASE } from '@/Components/ui/Motion';
+
+const QUICK_KEYWORDS = ['Dompet', 'Kunci Motor', 'HP', 'KTP / Kartu', 'Tas', 'Helm'];
+
+const SORT_OPTIONS = [
+    { value: 'latest', label: 'Terbaru' },
+    { value: 'oldest', label: 'Terlama' },
+    { value: 'name_asc', label: 'Nama (A–Z)' },
+    { value: 'name_desc', label: 'Nama (Z–A)' },
+    { value: 'location_asc', label: 'Lokasi (A–Z)' },
+];
 
 export default function SearchPage() {
     const [searchResults, setSearchResults] = useState([]);
@@ -46,7 +74,7 @@ export default function SearchPage() {
                 setCategories(catData.data || catData.categories || []);
                 if (regData.success) setRegions(regData.data || []);
             } catch {
-                // abaikan error master
+                // abaikan error master sementara
             }
         };
         loadMaster();
@@ -122,7 +150,7 @@ export default function SearchPage() {
     };
 
     const formatDate = (date) => {
-        if (!date) return '-';
+        if (!date) return '—';
         return new Date(date).toLocaleDateString('id-ID', {
             day: 'numeric',
             month: 'short',
@@ -130,323 +158,485 @@ export default function SearchPage() {
         });
     };
 
-    const getStatusBadge = (status) => {
-        switch (status) {
-            case 'pending':
-                return { cls: 'bg-amber-50 text-amber-800 border-amber-200', label: 'Menunggu' };
-            case 'verified':
-                return { cls: 'bg-ink-100 text-ink-800 border-ink-300', label: 'Terverifikasi' };
-            case 'resolved':
-                return { cls: 'bg-emerald-50 text-emerald-800 border-emerald-200', label: 'Selesai' };
-            default:
-                return { cls: 'bg-ink-100 text-ink-700 border-ink-200', label: status };
-        }
-    };
+    const activeTags = [];
+    if (filters.keyword) activeTags.push({ key: 'keyword', label: `Kata kunci: "${filters.keyword}"`, clear: () => handleFilterChange('keyword', '') });
+    if (filters.type !== 'all') activeTags.push({ key: 'type', label: filters.type === 'lost' ? 'Barang Hilang' : 'Barang Temuan', clear: () => handleFilterChange('type', 'all') });
+    if (filters.category) activeTags.push({ key: 'category', label: `Kategori: ${filters.category}`, clear: () => handleFilterChange('category', '') });
+    if (filters.region_id) {
+        const reg = regions.find((r) => String(r.id) === String(filters.region_id));
+        activeTags.push({ key: 'region_id', label: `Kel. ${reg?.name || filters.region_id}`, clear: () => handleFilterChange('region_id', '') });
+    }
+    if (filters.location) activeTags.push({ key: 'location', label: `Lokasi: ${filters.location}`, clear: () => handleFilterChange('location', '') });
+    if (filters.date_from || filters.date_to) {
+        activeTags.push({
+            key: 'date',
+            label: `Tanggal: ${filters.date_from || '...'} – ${filters.date_to || '...'}`,
+            clear: () => setFilters((prev) => ({ ...prev, date_from: '', date_to: '' })),
+        });
+    }
 
-    const hasActiveFilter = Boolean(
-        filters.keyword ||
-        filters.type !== 'all' ||
-        filters.category ||
-        filters.location ||
-        filters.region_id ||
-        filters.date_from ||
-        filters.date_to
-    );
-
-    const sortOptions = [
-        { value: 'latest', label: 'Terbaru' },
-        { value: 'oldest', label: 'Terlama' },
-        { value: 'name_asc', label: 'Nama (A–Z)' },
-        { value: 'name_desc', label: 'Nama (Z–A)' },
-        { value: 'location_asc', label: 'Lokasi (A–Z)' },
-    ];
+    const hasActiveFilter = activeTags.length > 0;
 
     return (
         <AuthenticatedLayout>
             <Head title="Cari Barang" />
 
-            {toast.show && (
-                <div className="fixed top-5 right-5 z-50 bg-rose-50 border border-rose-200 text-rose-900 px-4 py-3 rounded-lg shadow-md text-sm font-medium">
-                    {toast.message}
-                </div>
-            )}
-
-            <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10 space-y-8">
-                {/* Editorial Header */}
-                <div className="pb-6 border-b border-ink-200">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-500">
-                        Pencarian Lintas Kelurahan
-                    </p>
-                    <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">
-                        Cari Barang Hilang &amp; Temuan
-                    </h1>
-                    <p className="text-sm text-ink-500 mt-1">
-                        Telusuri seluruh laporan terverifikasi di Kecamatan Sambikerep berdasarkan kata kunci, kategori, atau wilayah.
-                    </p>
-                </div>
-
-                {/* Search Input Bar */}
-                <form
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        fetchResults(filters, 1);
-                    }}
-                    className="flex flex-col sm:flex-row gap-3"
-                >
-                    <div className="relative flex-1">
-                        <span className="material-symbols-outlined text-[19px] text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                            search
-                        </span>
-                        <input
-                            type="text"
-                            placeholder="Cari nama barang atau deskripsi (mis. Dompet, Kunci Motor, HP)..."
-                            value={filters.keyword}
-                            onChange={(e) => handleFilterChange('keyword', e.target.value)}
-                            className="w-full pl-11 pr-4 py-2.5 text-sm bg-white border border-ink-300 rounded-lg focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
-                        />
-                    </div>
-                    <button
-                        type="submit"
-                        className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition-colors shrink-0"
+            <AnimatePresence>
+                {toast.show && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        className="fixed top-20 right-6 z-50 bg-white border border-ink-200 border-l-[3px] border-l-rose-600 text-ink-900 px-4 py-3 rounded-lg shadow-lg text-xs font-semibold"
                     >
-                        Cari
-                    </button>
-                </form>
+                        {toast.message}
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
-                {/* Results Count Bar */}
-                <div className="flex items-center justify-between text-xs text-ink-500 border-b border-ink-200 pb-3">
-                    <span className="tabular-nums">
-                        {loading
-                            ? 'Memuat hasil pencarian...'
-                            : `Menampilkan ${searchResults.length} dari ${pagination.total} laporan`}
-                    </span>
-                    {hasActiveFilter && (
-                        <button
-                            type="button"
-                            onClick={resetFilters}
-                            className="font-semibold text-ink-950 hover:underline underline-offset-4"
-                        >
-                            Reset semua filter
-                        </button>
-                    )}
-                </div>
-
-                {/* Main Split */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                    {/* Bordered Filter Sidebar */}
-                    <aside className="lg:col-span-3 bg-white border border-ink-200 rounded-xl p-5 space-y-5">
-                        <div>
-                            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500 mb-2">
-                                Tipe Laporan
-                            </label>
-                            <div className="space-y-2">
-                                {[
-                                    { value: 'all', label: 'Semua Laporan' },
-                                    { value: 'lost', label: 'Barang Hilang' },
-                                    { value: 'found', label: 'Barang Temuan' },
-                                ].map((opt) => (
-                                    <label key={opt.value} className="flex items-center gap-2.5 cursor-pointer text-sm text-ink-700">
-                                        <input
-                                            type="radio"
-                                            name="report_type"
-                                            value={opt.value}
-                                            checked={filters.type === opt.value}
-                                            onChange={() => handleFilterChange('type', opt.value)}
-                                            className="w-4 h-4 text-ink-950 border-ink-300 focus:ring-brand-600"
-                                        />
-                                        <span>{opt.label}</span>
-                                    </label>
-                                ))}
+            <div className="w-full px-5 sm:px-8 py-7 space-y-6">
+                {/* Editorial Search Masthead */}
+                <Reveal>
+                    <header className="pb-6 border-b border-ink-200 space-y-5">
+                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                            <div>
+                                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700">
+                                    Direktori Pencarian · 4 Kelurahan Sambikerep
+                                </p>
+                                <h1 className="mt-1.5 text-2xl sm:text-[30px] font-extrabold text-ink-950 tracking-[-0.025em] leading-tight">
+                                    Cari Barang Hilang &amp; Temuan
+                                </h1>
+                                <p className="text-[13.5px] text-ink-500 mt-1">
+                                    Telusuri laporan terverifikasi lintas Kelurahan Sambikerep, Made, Bringin, dan Lontar.
+                                </p>
+                            </div>
+                            <div className="text-xs font-medium text-ink-500 tabular-nums">
+                                {loading ? 'Menyelaraskan indeks...' : `${pagination.total} laporan terindeks`}
                             </div>
                         </div>
 
-                        <div>
-                            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500 mb-1.5">
-                                Kategori
-                            </label>
-                            <select
-                                value={filters.category}
-                                onChange={(e) => handleFilterChange('category', e.target.value)}
-                                className="w-full rounded-lg border border-ink-300 text-sm bg-white py-2 px-3 focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
+                        {/* Precision Command Search Input */}
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                fetchResults(filters, 1);
+                            }}
+                            className="panel p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+                        >
+                            <div className="relative flex-1">
+                                <LuSearch className="w-4 h-4 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <input
+                                    type="text"
+                                    placeholder="Ketik nama barang, merek, warna, atau ciri khusus (mis. Dompet coklat, STNK, kunci Honda)..."
+                                    value={filters.keyword}
+                                    onChange={(e) => handleFilterChange('keyword', e.target.value)}
+                                    className="w-full pl-10 pr-9 py-2.5 text-sm bg-transparent border-0 focus:ring-0 text-ink-950 placeholder:text-ink-400"
+                                />
+                                {filters.keyword && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleFilterChange('keyword', '')}
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-ink-400 hover:text-ink-700"
+                                        aria-label="Hapus kata kunci"
+                                    >
+                                        <LuX className="w-4 h-4" />
+                                    </button>
+                                )}
+                            </div>
+                            <button
+                                type="submit"
+                                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-brand-800 text-white text-xs font-bold uppercase tracking-[0.06em] hover:bg-brand-900 transition-colors shrink-0"
                             >
-                                <option value="">Semua Kategori</option>
-                                {categories.map((cat) => (
-                                    <option key={cat} value={cat}>{cat}</option>
-                                ))}
-                            </select>
-                        </div>
+                                <LuSearch className="w-3.5 h-3.5" />
+                                <span>Telusuri</span>
+                            </button>
+                        </form>
 
-                        <div>
-                            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500 mb-1.5">
-                                Kelurahan
-                            </label>
-                            <select
-                                value={filters.region_id}
-                                onChange={(e) => handleFilterChange('region_id', e.target.value)}
-                                className="w-full rounded-lg border border-ink-300 text-sm bg-white py-2 px-3 focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
-                            >
-                                <option value="">Semua Kelurahan</option>
-                                {regions.map((region) => (
-                                    <option key={region.id} value={region.id}>{region.name}</option>
-                                ))}
-                            </select>
+                        {/* Quick Keyword Suggestions */}
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                            <span className="text-ink-400 font-medium">Pencarian populer:</span>
+                            {QUICK_KEYWORDS.map((kw) => {
+                                const isSame = filters.keyword.toLowerCase() === kw.toLowerCase();
+                                return (
+                                    <button
+                                        key={kw}
+                                        type="button"
+                                        onClick={() => handleFilterChange('keyword', isSame ? '' : kw)}
+                                        className={`px-2.5 py-1 rounded-[4px] border text-xs font-medium transition-colors ${
+                                            isSame
+                                                ? 'bg-ink-950 text-white border-ink-950'
+                                                : 'bg-white text-ink-600 border-ink-200 hover:border-brand-600 hover:text-brand-800'
+                                        }`}
+                                    >
+                                        {kw}
+                                    </button>
+                                );
+                            })}
                         </div>
+                    </header>
+                </Reveal>
 
-                        <div>
-                            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500 mb-1.5">
-                                Lokasi Spesifik
-                            </label>
-                            <input
-                                type="text"
-                                placeholder="Nama jalan atau tempat"
-                                value={filters.location}
-                                onChange={(e) => handleFilterChange('location', e.target.value)}
-                                className="w-full px-3 py-2 border border-ink-300 bg-white rounded-lg text-sm focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
-                            />
-                        </div>
+                {/* Main Split: 3-col Sticky Filter Desk + 9-col Results */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    {/* Filter Desk */}
+                    <aside className="lg:col-span-3 lg:sticky lg:top-20">
+                        <div className="panel overflow-hidden">
+                            <div className="panel-head">
+                                <div className="flex items-center gap-2">
+                                    <LuSlidersHorizontal className="w-4 h-4 text-brand-700" />
+                                    <h2 className="text-xs font-bold uppercase tracking-[0.1em] text-ink-900">
+                                        Penyaring
+                                    </h2>
+                                </div>
+                                {hasActiveFilter && (
+                                    <button
+                                        type="button"
+                                        onClick={resetFilters}
+                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 hover:text-brand-900"
+                                    >
+                                        <LuRotateCcw className="w-3 h-3" />
+                                        <span>Reset</span>
+                                    </button>
+                                )}
+                            </div>
 
-                        <div className="space-y-2">
-                            <span className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">
-                                Rentang Tanggal
-                            </span>
-                            <input
-                                type="date"
-                                value={filters.date_from}
-                                onChange={(e) => handleFilterChange('date_from', e.target.value)}
-                                className="w-full rounded-lg border border-ink-300 text-sm bg-white py-1.5 px-3 focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
-                            />
-                            <input
-                                type="date"
-                                value={filters.date_to}
-                                onChange={(e) => handleFilterChange('date_to', e.target.value)}
-                                className="w-full rounded-lg border border-ink-300 text-sm bg-white py-1.5 px-3 focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
-                            />
-                        </div>
+                            <div className="divide-y divide-ink-200/80">
+                                {/* 01 Tipe Laporan */}
+                                <div className="p-4 space-y-2.5">
+                                    <p className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-400">
+                                        01 · Tipe Laporan
+                                    </p>
+                                    <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-canvas border border-ink-200">
+                                        {[
+                                            { value: 'all', label: 'Semua' },
+                                            { value: 'lost', label: 'Hilang' },
+                                            { value: 'found', label: 'Temuan' },
+                                        ].map((opt) => {
+                                            const active = filters.type === opt.value;
+                                            return (
+                                                <button
+                                                    key={opt.value}
+                                                    type="button"
+                                                    onClick={() => handleFilterChange('type', opt.value)}
+                                                    className={`py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                                                        active
+                                                            ? 'bg-brand-800 text-white'
+                                                            : 'text-ink-600 hover:text-ink-950'
+                                                    }`}
+                                                >
+                                                    {opt.label}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
 
-                        <div>
-                            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500 mb-1.5">
-                                Urutkan
-                            </label>
-                            <select
-                                value={filters.sort_by}
-                                onChange={(e) => handleFilterChange('sort_by', e.target.value)}
-                                className="w-full rounded-lg border border-ink-300 text-sm bg-white py-2 px-3 focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
-                            >
-                                {sortOptions.map((opt) => (
-                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                ))}
-                            </select>
+                                {/* 02 Wilayah Kelurahan */}
+                                <div className="p-4 space-y-2">
+                                    <p className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-400">
+                                        02 · Wilayah Kelurahan
+                                    </p>
+                                    <div className="space-y-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleFilterChange('region_id', '')}
+                                            className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium transition-colors border-l-2 ${
+                                                !filters.region_id
+                                                    ? 'bg-canvas border-l-brand-700 text-ink-950 font-semibold'
+                                                    : 'border-l-transparent text-ink-600 hover:bg-canvas/60 hover:text-ink-950'
+                                            }`}
+                                        >
+                                            <span>Semua Kelurahan</span>
+                                        </button>
+                                        {regions.map((region) => {
+                                            const active = String(filters.region_id) === String(region.id);
+                                            return (
+                                                <button
+                                                    key={region.id}
+                                                    type="button"
+                                                    onClick={() => handleFilterChange('region_id', String(region.id))}
+                                                    className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium transition-colors border-l-2 ${
+                                                        active
+                                                            ? 'bg-canvas border-l-brand-700 text-ink-950 font-semibold'
+                                                            : 'border-l-transparent text-ink-600 hover:bg-canvas/60 hover:text-ink-950'
+                                                    }`}
+                                                >
+                                                    <span>{region.name}</span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                {/* 03 Kategori & Lokasi */}
+                                <div className="p-4 space-y-3">
+                                    <p className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-400">
+                                        03 · Kategori &amp; Lokasi
+                                    </p>
+                                    <div>
+                                        <label className="block text-[11px] font-semibold text-ink-600 mb-1">
+                                            Kategori Barang
+                                        </label>
+                                        <select
+                                            value={filters.category}
+                                            onChange={(e) => handleFilterChange('category', e.target.value)}
+                                            className="w-full rounded-lg border border-ink-200 text-xs bg-canvas/50 focus:bg-white py-2 px-3 text-ink-900 focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
+                                        >
+                                            <option value="">Semua Kategori</option>
+                                            {categories.map((cat) => (
+                                                <option key={cat} value={cat}>{cat}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-[11px] font-semibold text-ink-600 mb-1">
+                                            Lokasi Spesifik
+                                        </label>
+                                        <div className="relative">
+                                            <LuMapPin className="w-3.5 h-3.5 text-ink-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                            <input
+                                                type="text"
+                                                placeholder="Nama jalan atau tempat"
+                                                value={filters.location}
+                                                onChange={(e) => handleFilterChange('location', e.target.value)}
+                                                className="w-full pl-8 pr-3 py-2 border border-ink-200 bg-canvas/50 focus:bg-white rounded-lg text-xs text-ink-900 focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* 04 Rentang Tanggal */}
+                                <div className="p-4 space-y-2.5">
+                                    <p className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-400">
+                                        04 · Rentang Tanggal
+                                    </p>
+                                    <div className="grid grid-cols-1 gap-2">
+                                        <div>
+                                            <label className="block text-[11px] text-ink-500 mb-1">Dari</label>
+                                            <input
+                                                type="date"
+                                                value={filters.date_from}
+                                                onChange={(e) => handleFilterChange('date_from', e.target.value)}
+                                                className="w-full rounded-lg border border-ink-200 text-xs bg-canvas/50 focus:bg-white py-1.5 px-2.5 text-ink-900 focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-[11px] text-ink-500 mb-1">Sampai</label>
+                                            <input
+                                                type="date"
+                                                value={filters.date_to}
+                                                onChange={(e) => handleFilterChange('date_to', e.target.value)}
+                                                className="w-full rounded-lg border border-ink-200 text-xs bg-canvas/50 focus:bg-white py-1.5 px-2.5 text-ink-900 focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </aside>
 
-                    {/* Results Grid */}
-                    <div className="lg:col-span-9">
+                    {/* Results Column */}
+                    <div className="lg:col-span-9 space-y-4">
+                        {/* Results Utility Strip */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ink-200">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-semibold text-ink-700 tabular-nums">
+                                    {loading
+                                        ? 'Mencari berkas...'
+                                        : `Menampilkan ${searchResults.length} dari ${pagination.total} laporan`}
+                                </span>
+                                {activeTags.map((t) => (
+                                    <span
+                                        key={t.key}
+                                        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-white border border-ink-200 text-[11px] font-medium text-ink-700"
+                                    >
+                                        <span>{t.label}</span>
+                                        <button
+                                            type="button"
+                                            onClick={t.clear}
+                                            className="text-ink-400 hover:text-ink-900"
+                                            aria-label={`Hapus filter ${t.label}`}
+                                        >
+                                            <LuX className="w-3 h-3" />
+                                        </button>
+                                    </span>
+                                ))}
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                                <LuArrowUpDown className="w-3.5 h-3.5 text-ink-400" />
+                                <select
+                                    value={filters.sort_by}
+                                    onChange={(e) => handleFilterChange('sort_by', e.target.value)}
+                                    className="rounded-md border border-ink-200 bg-white py-1.5 pl-2.5 pr-7 text-xs font-medium text-ink-800 focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
+                                >
+                                    {SORT_OPTIONS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        {/* Loading / Empty / Grid */}
                         {loading ? (
-                            <div className="stagger grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-7">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                                 {[...Array(6)].map((_, i) => (
-                                    <div key={i} className="animate-pulse space-y-3">
-                                        <div className="aspect-[4/3] bg-ink-200 rounded-lg" />
-                                        <div className="h-4 bg-ink-200 rounded w-3/4" />
-                                        <div className="h-3 bg-ink-200 rounded w-1/2" />
+                                    <div key={i} className="panel overflow-hidden animate-pulse">
+                                        <div className="h-[3px] bg-ink-200" />
+                                        <div className="px-4 py-2.5 border-b border-ink-100 flex justify-between">
+                                            <div className="h-3 w-14 bg-ink-200 rounded" />
+                                            <div className="h-4 w-16 bg-ink-200 rounded" />
+                                        </div>
+                                        <div className="aspect-[16/10] bg-ink-100" />
+                                        <div className="p-4 space-y-2.5">
+                                            <div className="h-4 bg-ink-200 rounded w-3/4" />
+                                            <div className="h-3 bg-ink-100 rounded w-full" />
+                                            <div className="h-3 bg-ink-100 rounded w-1/2" />
+                                        </div>
                                     </div>
                                 ))}
                             </div>
                         ) : searchResults.length === 0 ? (
-                            <div className="py-16 text-center border-y border-ink-200">
-                                <h3 className="text-base font-semibold text-ink-950">Tidak ada hasil ditemukan</h3>
-                                <p className="text-sm text-ink-500 mt-1 max-w-sm mx-auto">
+                            <div className="panel px-6 py-16 text-center">
+                                <div className="w-12 h-12 rounded-lg bg-canvas border border-ink-200 mx-auto mb-4 flex items-center justify-center text-ink-400">
+                                    <LuSearchX className="w-5 h-5" />
+                                </div>
+                                <h3 className="text-base font-bold text-ink-950">Tidak ada laporan yang cocok</h3>
+                                <p className="text-sm text-ink-500 mt-1 max-w-md mx-auto">
                                     {hasActiveFilter
-                                        ? 'Coba ubah kata kunci atau reset filter pencarian Anda.'
-                                        : 'Belum ada laporan terverifikasi yang tersedia untuk dicari saat ini.'}
+                                        ? 'Coba perluas kata kunci atau hapus sebagian penyaring di sebelah kiri.'
+                                        : 'Belum ada laporan terverifikasi yang tersedia untuk ditelusuri saat ini.'}
                                 </p>
                                 {hasActiveFilter && (
                                     <button
                                         type="button"
                                         onClick={resetFilters}
-                                        className="mt-5 px-5 py-2.5 bg-brand-700 text-white rounded-full text-sm font-semibold hover:bg-brand-800 transition-colors"
+                                        className="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-ink-300 bg-white text-xs font-semibold text-ink-800 hover:bg-canvas transition-colors"
                                     >
-                                        Reset Filter
+                                        <LuRotateCcw className="w-3.5 h-3.5" />
+                                        <span>Reset semua penyaring</span>
                                     </button>
                                 )}
                             </div>
                         ) : (
                             <>
-                                <div className="stagger grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-7">
+                                <Stagger
+                                    className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
+                                    step={0.035}
+                                    delay={0.04}
+                                >
                                     {searchResults.map((report) => {
-                                        const st = getStatusBadge(report.status);
+                                        const isLost = report.type === 'lost';
+                                        const isBlurred = Boolean(report.is_photo_blurred || report.photo_blurred);
                                         return (
-                                            <Link
-                                                key={report.id}
-                                                href={`/reports/${report.id}`}
-                                                className="group bg-white border border-ink-200 rounded-xl overflow-hidden lift hover:border-brand-500 flex flex-col"
-                                            >
-                                                <div className="aspect-[4/3] relative bg-ink-100 overflow-hidden">
-                                                    <span
-                                                        className={`absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 text-[11px] font-semibold rounded-full ${
-                                                            report.type === 'lost'
-                                                                ? 'bg-rose-600 text-white'
-                                                                : 'bg-brand-700 text-white'
-                                                        }`}
-                                                    >
-                                                        {report.type === 'lost' ? 'Hilang' : 'Temuan'}
-                                                    </span>
-                                                    {report.photo ? (
-                                                        <img
-                                                            src={`/storage/${report.photo}`}
-                                                            alt={report.item_name}
-                                                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                                                        />
-                                                    ) : (
-                                                        <div className="w-full h-full flex items-center justify-center text-ink-400">
-                                                            <span className="material-symbols-outlined text-4xl">
-                                                                {report.type === 'lost' ? 'search' : 'inventory_2'}
-                                                            </span>
-                                                        </div>
-                                                    )}
-                                                </div>
+                                            <StaggerItem key={report.id}>
+                                                <Link
+                                                    href={`/reports/${report.id}`}
+                                                    className="group panel overflow-hidden flex flex-col h-full hover:border-ink-400/80 transition-all duration-200"
+                                                >
+                                                    <div className={`h-[3px] w-full ${isLost ? 'bg-rose-600' : 'bg-brand-700'}`} />
 
-                                                <div className="p-4 flex-1 flex flex-col">
-                                                    <div className="flex items-start justify-between gap-2">
-                                                        <h3 className="font-semibold text-ink-950 group-hover:underline underline-offset-4 text-sm">
+                                                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-ink-100 bg-canvas/40">
+                                                        <span className="text-[11px] font-mono font-semibold text-ink-500 tabular-nums">
+                                                            REG #{report.id}
+                                                        </span>
+                                                        <TypeBadge type={report.type} />
+                                                    </div>
+
+                                                    <div className="relative aspect-[16/10] bg-ink-100 overflow-hidden border-b border-ink-100">
+                                                        {report.photo ? (
+                                                            <img
+                                                                src={`/storage/${report.photo}`}
+                                                                alt={report.item_name}
+                                                                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                                                            />
+                                                        ) : (
+                                                            <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-ink-400 bg-canvas/70">
+                                                                {isLost ? (
+                                                                    <LuSearch className="w-6 h-6" strokeWidth={1.6} />
+                                                                ) : (
+                                                                    <LuPackage className="w-6 h-6" strokeWidth={1.6} />
+                                                                )}
+                                                                <span className="text-[11px] font-medium">Tanpa foto</span>
+                                                            </div>
+                                                        )}
+
+                                                        {isBlurred && (
+                                                            <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-ink-950/75 backdrop-blur-sm text-white text-[10px] font-semibold">
+                                                                <LuEyeOff className="w-3 h-3" />
+                                                                <span>Privasi</span>
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    <div className="p-4 flex-1 flex flex-col">
+                                                        {report.category && (
+                                                            <span className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-ink-400">
+                                                                {report.category}
+                                                            </span>
+                                                        )}
+                                                        <h3 className="mt-1 text-[15px] font-bold text-ink-950 leading-snug line-clamp-1 group-hover:text-brand-800 transition-colors">
                                                             {report.item_name}
                                                         </h3>
-                                                        <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-full border shrink-0 ${st.cls}`}>
-                                                            {st.label}
-                                                        </span>
+                                                        <p className="mt-1.5 text-xs text-ink-500 line-clamp-2 leading-relaxed">
+                                                            {report.description || `Barang ${isLost ? 'hilang' : 'ditemukan'} di wilayah Kecamatan Sambikerep.`}
+                                                        </p>
+
+                                                        <div className="mt-3 space-y-1 text-[11.5px] text-ink-500">
+                                                            <div className="flex items-center gap-1.5">
+                                                                <LuMapPin className="w-3.5 h-3.5 text-ink-400 shrink-0" />
+                                                                <span className="truncate">
+                                                                    {report.location}
+                                                                    {report.region ? `, ${report.region.name}` : ''}
+                                                                </span>
+                                                            </div>
+                                                            <div className="flex items-center gap-1.5 text-ink-400 tabular-nums">
+                                                                <LuCalendar className="w-3.5 h-3.5 shrink-0" />
+                                                                <span>{formatDate(report.date)}</span>
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="mt-auto pt-3.5 mt-4 border-t border-ink-100 flex items-center justify-between gap-2">
+                                                            <StatusBadge status={report.status} />
+                                                            <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-ink-500 group-hover:text-brand-700 transition-colors">
+                                                                <span>Detail</span>
+                                                                <LuArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                                            </span>
+                                                        </div>
                                                     </div>
-                                                    <p className="text-xs text-ink-500 mt-1 line-clamp-2">
-                                                        {report.description || `Barang ${report.type === 'lost' ? 'hilang' : 'ditemukan'} di Kecamatan Sambikerep.`}
-                                                    </p>
-                                                    <div className="mt-2 text-xs text-ink-400 truncate">
-                                                        {report.location}{report.region ? `, ${report.region.name}` : ''} · {formatDate(report.date)}
-                                                    </div>
-                                                </div>
-                                            </Link>
+                                                </Link>
+                                            </StaggerItem>
                                         );
                                     })}
-                                </div>
+                                </Stagger>
 
                                 {pagination.last_page > 1 && (
-                                    <div className="flex justify-center items-center gap-2 mt-10">
-                                        <button
-                                            type="button"
-                                            onClick={() => handlePageChange(pagination.current_page - 1)}
-                                            disabled={pagination.current_page === 1}
-                                            className="px-4 py-2 border border-ink-300 rounded-full text-xs font-medium text-ink-700 bg-white hover:bg-ink-50 disabled:opacity-40 disabled:cursor-not-allowed"
-                                        >
-                                            Sebelumnya
-                                        </button>
-                                        <span className="text-xs font-medium text-ink-500 px-3 tabular-nums">
-                                            Halaman {pagination.current_page} / {pagination.last_page}
-                                        </span>
-                                        <button
-                                            type="button"
-                                            onClick={() => handlePageChange(pagination.current_page + 1)}
-                                            disabled={pagination.current_page === pagination.last_page}
-                                            className="px-4 py-2 border border-ink-300 rounded-full text-xs font-medium text-ink-700 bg-white hover:bg-ink-50 disabled:opacity-40 disabled:cursor-not-allowed"
-                                        >
-                                            Selanjutnya
-                                        </button>
+                                    <div className="flex items-center justify-between pt-4 mt-4 border-t border-ink-200">
+                                        <p className="text-xs text-ink-500 tabular-nums">
+                                            Halaman <span className="font-semibold text-ink-900">{pagination.current_page}</span> dari{' '}
+                                            <span className="font-semibold text-ink-900">{pagination.last_page}</span>
+                                        </p>
+                                        <div className="flex items-center gap-1.5">
+                                            <button
+                                                type="button"
+                                                onClick={() => handlePageChange(pagination.current_page - 1)}
+                                                disabled={pagination.current_page === 1}
+                                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-ink-200 bg-white text-xs font-semibold text-ink-700 hover:bg-canvas disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                            >
+                                                <LuChevronLeft className="w-3.5 h-3.5" />
+                                                <span>Sebelumnya</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handlePageChange(pagination.current_page + 1)}
+                                                disabled={pagination.current_page === pagination.last_page}
+                                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-ink-200 bg-white text-xs font-semibold text-ink-700 hover:bg-canvas disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                            >
+                                                <span>Berikutnya</span>
+                                                <LuChevronRight className="w-3.5 h-3.5" />
+                                            </button>
+                                        </div>
                                     </div>
                                 )}
                             </>

@@ -235,17 +235,13 @@ export default function MatchesList() {
                                     </div>
                                 </div>
 
-                                <div className="px-5 py-3.5 bg-[#F3F1EA] border-t border-ink-200 flex justify-end">
+                                <div className="px-5 py-3.5 bg-[#F3F1EA] border-t border-ink-200 flex items-center justify-end">
                                     <Link
-                                        href={
-                                            match.user_report_type === 'lost' && match.matched_report_type === 'found'
-                                                ? `/reports/${match.matched_report_id}?lost_report_id=${match.user_report_id}`
-                                                : `/reports/${match.matched_report_id}`
-                                        }
-                                        className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs transition-colors"
+                                        href={`/matches/${match.user_report_id}/${match.matched_report_id}`}
+                                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs transition-colors"
                                     >
-                                        <span className="material-symbols-outlined text-[16px]">visibility</span>
-                                        <span>Lihat Detail &amp; Klaim</span>
+                                        <span className="material-symbols-outlined text-[16px]">analytics</span>
+                                        <span>Detail Pencocokan</span>
                                     </Link>
                                 </div>
                             </article>
