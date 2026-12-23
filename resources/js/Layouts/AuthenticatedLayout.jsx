@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LuBell, LuMapPin, LuShieldCheck } from 'react-icons/lu';
+import { recordNavigation } from '@/hooks/useSmartBack';
 
 const ROUTE_TITLES = [
     { match: '/dashboard', label: 'Dashboard' },
@@ -181,6 +182,7 @@ export default function AuthenticatedLayout({ children }) {
 
     useEffect(() => {
         setMobileMenuOpen(false);
+        recordNavigation(currentUrl);
     }, [currentUrl]);
 
     const currentPath = currentUrl.split('?')[0];

@@ -20,6 +20,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import PetaSambikerep from '@/Components/GoogleMap';
 import { StatusBadge, TypeBadge } from '@/Components/ui/StatusBadge';
 import { Reveal, EASE } from '@/Components/ui/Motion';
+import useSmartBack from '@/hooks/useSmartBack';
 import { isValidImei, imeiErrorMessage, formatImei } from '@/services/imei';
 
 const FALLBACK_CATEGORIES = [
@@ -40,6 +41,7 @@ const FALLBACK_CATEGORIES = [
 
 export default function EditReport() {
     const { report, secretFeature = '', reportedImei = '', imeiUnreadable = false } = usePage().props;
+    const { backUrl, backLabel } = useSmartBack(`/reports/${report.id}`, 'Detail Laporan');
     const [categories, setCategories] = useState(FALLBACK_CATEGORIES);
     const [regions, setRegions] = useState([]);
     const [regionsLoading, setRegionsLoading] = useState(true);
@@ -397,11 +399,11 @@ export default function EditReport() {
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2.5">
                                 <Link
-                                    href={`/reports/${report.id}`}
+                                    href={backUrl}
                                     className="inline-flex items-center gap-1 text-xs font-semibold text-ink-500 hover:text-brand-800 transition-colors"
                                 >
                                     <LuArrowLeft className="w-3.5 h-3.5" />
-                                    <span>Kembali ke Detail</span>
+                                    <span>Kembali ke {backLabel}</span>
                                 </Link>
                                 <span className="text-ink-300">/</span>
                                 <span className="text-[11px] font-mono font-bold text-ink-500">REG #{report.id}</span>

@@ -1,4 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import useSmartBack from '@/hooks/useSmartBack';
 import { Head, Link, usePage, useForm, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -30,6 +31,8 @@ export default function ReportDetail() {
         piiCheckError = null,
         auth,
     } = usePage().props;
+
+    const { backUrl, backLabel } = useSmartBack('/reports', 'Semua Laporan');
 
     const [showMatch, setShowMatch] = useState(false);
     const [matches, setMatches] = useState([]);
@@ -286,9 +289,13 @@ export default function ReportDetail() {
                 <Reveal>
                     <header className="pb-5 border-b border-ink-200 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
                         <div className="space-y-2 min-w-0">
-                            <nav className="flex items-center gap-1.5 text-xs text-ink-500">
-                                <Link href="/reports" className="hover:text-brand-700 transition-colors">
-                                    Laporan
+                            <nav className="flex flex-wrap items-center gap-1.5 text-xs text-ink-500">
+                                <Link
+                                    href={backUrl}
+                                    className="inline-flex items-center gap-1 font-semibold text-ink-600 hover:text-brand-800 transition-colors"
+                                >
+                                    <span>←</span>
+                                    <span>Kembali ke {backLabel}</span>
                                 </Link>
                                 <span>/</span>
                                 <span>{isLost ? 'Barang Hilang' : 'Barang Temuan'}</span>

@@ -11,6 +11,7 @@ import {
 } from 'react-icons/lu';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Reveal } from '@/Components/ui/Motion';
+import useSmartBack from '@/hooks/useSmartBack';
 
 export default function ReportFollowup() {
     const {
@@ -23,6 +24,7 @@ export default function ReportFollowup() {
         minimumWitnesses = 1,
         activeClaims = 0,
     } = usePage().props;
+    const { backUrl, backLabel } = useSmartBack(`/reports/${report.id}`, 'Detail Laporan');
 
     const form = useForm({
         action: recommendedAction || 'donated',
@@ -75,11 +77,11 @@ export default function ReportFollowup() {
                     <header className="pb-6 border-b border-ink-200 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                         <div>
                             <Link
-                                href={`/reports/${report.id}`}
+                                href={backUrl}
                                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-brand-800 mb-2"
                             >
                                 <LuArrowLeft className="w-3.5 h-3.5" />
-                                <span>Kembali ke Detail Laporan</span>
+                                <span>Kembali ke {backLabel}</span>
                             </Link>
                             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700">
                                 Administrasi Pelepasan · REG #{report.id}

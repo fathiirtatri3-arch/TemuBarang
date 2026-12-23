@@ -20,6 +20,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import ScoreRing from '@/Components/ui/ScoreRing';
 import { TypeBadge } from '@/Components/ui/StatusBadge';
 import { EASE } from '@/Components/ui/Motion';
+import useSmartBack from '@/hooks/useSmartBack';
 
 export default function MatchResult() {
     const { reportId: idFromProps } = usePage().props;
@@ -33,6 +34,7 @@ export default function MatchResult() {
         : null);
 
     const reportId = id;
+    const { backUrl, backLabel } = useSmartBack(reportId ? `/reports/${reportId}` : '/matches', reportId ? 'Detail Laporan' : 'Pencocokan AI');
 
     const showToast = (message, type = 'info') => {
         setToast({ show: true, message, type });
@@ -152,7 +154,7 @@ export default function MatchResult() {
                         </div>
 
                         <Link
-                            href={reportId ? `/reports/${reportId}` : '/matches'}
+                            href={backUrl}
                             className="p-2 rounded-lg border border-ink-200 bg-white text-ink-500 hover:text-ink-950 hover:bg-canvas transition-colors shrink-0"
                             aria-label="Tutup dialog"
                         >
@@ -338,11 +340,11 @@ export default function MatchResult() {
                     {/* Dialog Footer */}
                     <div className="px-6 py-3.5 bg-white border-t border-ink-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
                         <Link
-                            href={reportId ? `/reports/${reportId}` : '/reports'}
+                            href={backUrl}
                             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-ink-200 text-xs font-semibold text-ink-700 hover:bg-canvas transition-colors"
                         >
                             <LuArrowLeft className="w-3.5 h-3.5" />
-                            <span>Kembali ke Laporan</span>
+                            <span>Kembali ke {backLabel}</span>
                         </Link>
                         <Link
                             href="/matches"
