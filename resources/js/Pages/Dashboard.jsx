@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
+import { LuShieldCheck, LuArrowLeftRight, LuPackageCheck, LuBell } from 'react-icons/lu';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import api from '@/services/api';
 import AnimatedNumber from '@/Components/ui/AnimatedNumber';
@@ -400,23 +401,38 @@ export default function Dashboard() {
                                     <div className="px-5 py-8 text-sm text-ink-500">Belum ada aktivitas.</div>
                                 ) : (
                                     <ol className="px-5 py-4">
-                                        {activities.slice(0, 5).map((a, idx, arr) => (
-                                            <li key={idx} className="relative flex gap-4 pb-4 last:pb-0">
-                                                {idx < arr.length - 1 && (
-                                                    <span className="absolute left-[5px] top-3 bottom-0 w-px bg-ink-200" />
-                                                )}
-                                                <span className="relative mt-1.5 w-[11px] h-[11px] rounded-full bg-white border-2 border-brand-500 shrink-0" />
-                                                <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                                                    <div className="min-w-0">
-                                                        <p className="text-[13px] font-semibold text-ink-950 truncate">
-                                                            {a.title || 'Pembaruan laporan'}
-                                                        </p>
-                                                        {a.message && <p className="text-xs text-ink-500 line-clamp-1">{a.message}</p>}
+                                        {activities.slice(0, 5).map((a, idx, arr) => {
+                                            const cleanTitle = (a.title || 'Pembaruan laporan')
+                                                .replace(/^[\p{Extended_Pictographic}\u2600-\u27BF\uFE0F\s]+/u, '')
+                                                .trim() || 'Pembaruan laporan';
+                                            const lower = `${cleanTitle} ${a.message || ''}`.toLowerCase();
+                                            const ActivityIcon = lower.includes('cocok') || lower.includes('match') || lower.includes('imei')
+                                                ? LuArrowLeftRight
+                                                : lower.includes('klaim') || lower.includes('serah') || lower.includes('diterima')
+                                                    ? LuPackageCheck
+                                                    : lower.includes('verifikasi') || lower.includes('selesai')
+                                                        ? LuShieldCheck
+                                                        : LuBell;
+                                            return (
+                                                <li key={idx} className="relative flex gap-3.5 pb-4 last:pb-0">
+                                                    {idx < arr.length - 1 && (
+                                                        <span className="absolute left-[13px] top-7 bottom-0 w-px bg-ink-200" />
+                                                    )}
+                                                    <span className="relative mt-0.5 w-7 h-7 rounded-md bg-canvas border border-ink-200 flex items-center justify-center text-brand-700 shrink-0">
+                                                        <ActivityIcon className="w-3.5 h-3.5" strokeWidth={2.2} />
+                                                    </span>
+                                                    <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 pt-0.5">
+                                                        <div className="min-w-0">
+                                                            <p className="text-[13px] font-semibold text-ink-950 truncate">
+                                                                {cleanTitle}
+                                                            </p>
+                                                            {a.message && <p className="text-xs text-ink-500 line-clamp-1 mt-0.5">{a.message}</p>}
+                                                        </div>
+                                                        <span className="text-xs text-ink-400 shrink-0 tabular-nums">{a.created_at || 'Baru saja'}</span>
                                                     </div>
-                                                    <span className="text-xs text-ink-400 shrink-0">{a.created_at || 'Baru saja'}</span>
-                                                </div>
-                                            </li>
-                                        ))}
+                                                </li>
+                                            );
+                                        })}
                                     </ol>
                                 )}
                             </section>

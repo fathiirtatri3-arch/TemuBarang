@@ -31,8 +31,8 @@ export default function UpdatePasswordForm({ className = '' }) {
         });
     };
 
-    const inputClass = "w-full border border-ink-200 rounded-xl px-4 py-2.5 text-sm text-ink-800 bg-ink-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all duration-200";
-    const labelClass = "block text-xs font-semibold text-ink-500 uppercase tracking-wide mb-1.5";
+    const inputClass = "w-full border border-ink-200 rounded-lg px-3.5 py-2.5 text-sm text-ink-900 bg-white focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-colors";
+    const labelClass = "block text-xs font-semibold text-ink-600 uppercase tracking-wider mb-1.5";
 
     return (
         <section className={className}>
@@ -85,7 +85,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-semibold rounded-xl shadow-md shadow-emerald-200 transition-all duration-200"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-700 hover:bg-brand-800 disabled:opacity-50 text-white text-xs font-semibold rounded-lg transition-colors"
                     >
                         {processing ? (
                             <>

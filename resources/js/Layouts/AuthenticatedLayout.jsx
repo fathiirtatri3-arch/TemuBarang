@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { LuBell, LuMapPin, LuShieldCheck } from 'react-icons/lu';
 
 const ROUTE_TITLES = [
     { match: '/dashboard', label: 'Dashboard' },
@@ -247,18 +248,29 @@ export default function AuthenticatedLayout({ children }) {
                         </nav>
                     </div>
 
-                    <div className="flex items-center gap-2.5 shrink-0">
-                        <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md bg-ink-50 border border-ink-200 text-xs font-medium text-ink-600">
-                            {roleLabel}
-                        </span>
+                    <div className="flex items-center gap-3 shrink-0">
+                        <div className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-ink-500">
+                            {isAdmin ? (
+                                <LuShieldCheck className="w-3.5 h-3.5 text-brand-700" strokeWidth={2.1} />
+                            ) : (
+                                <LuMapPin className="w-3.5 h-3.5 text-brand-700" strokeWidth={2.1} />
+                            )}
+                            <span>{roleLabel}</span>
+                        </div>
+                        <span className="hidden sm:block h-4 w-px bg-ink-200" aria-hidden="true" />
                         <Link
                             href="/notifications"
-                            className="relative p-2 rounded-lg text-ink-600 hover:text-ink-950 hover:bg-ink-100 transition-colors"
+                            className="relative inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-ink-600 hover:text-ink-950 hover:bg-ink-100/80 transition-colors"
                             aria-label="Notifikasi"
                         >
-                            <span className="material-symbols-outlined text-[22px]">notifications</span>
+                            <LuBell className="w-[18px] h-[18px]" strokeWidth={2} />
                             {unreadCount > 0 && (
-                                <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-saffron-500 ring-2 ring-white" />
+                                <span className="text-[11px] font-bold text-ink-900 tabular-nums">
+                                    {unreadCount > 99 ? '99+' : unreadCount}
+                                </span>
+                            )}
+                            {unreadCount > 0 && (
+                                <span className="w-1.5 h-1.5 rounded-full bg-saffron-500" />
                             )}
                         </Link>
                     </div>

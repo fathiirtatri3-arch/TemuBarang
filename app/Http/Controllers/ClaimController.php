@@ -127,7 +127,7 @@ public function store(Request $request, $reportId)
     foreach ($decisionAdmins as $admin) {
         NotificationHelper::send(
             $admin->id,
-            $isRedemption ? '📦 Permintaan Tebus Barang' : '📦 Permintaan Klaim Barang',
+            $isRedemption ? 'Permintaan Tebus Barang' : 'Permintaan Klaim Barang',
             $isRedemption
                 ? "{$user->name} ingin menebus barang \"{$report->item_name}\" yang masa klaimnya sudah habis. Barang masih tersimpan di kantor kelurahan - please tangani."
                 : "{$user->name} ingin mengklaim \"{$report->item_name}\". Klaim ini menunggu keputusan Anda.",
@@ -143,7 +143,7 @@ public function store(Request $request, $reportId)
         foreach ($infoAdmins as $admin) {
             NotificationHelper::send(
                 $admin->id,
-                '📦 Warga Anda Mengajukan Klaim',
+                'Warga Anda Mengajukan Klaim',
                 "{$user->name} mengklaim barang temuan \"{$report->item_name}\" di Kel. " . ($report->region?->name ?? '-') . " lewat laporan hilangnya \"{$lost->item_name}\". Keputusan ada di admin wilayah barang temuan (info).",
                 'claim',
                 "/admin/claims/{$claim->id}"
@@ -265,7 +265,7 @@ public function verify(Request $request, $id)
 
             NotificationHelper::send(
                 $other->claimant_id,
-                '❌ Klaim Ditolak',
+                'Klaim Ditolak',
                 "Klaim Anda untuk barang \"{$claim->report->item_name}\" ditolak karena barang telah disetujui untuk pengklaim lain.",
                 'error',
                 "/reports/{$claim->report_id}"
@@ -280,7 +280,7 @@ public function verify(Request $request, $id)
     // 1) Pengklaim
     NotificationHelper::send(
         $claim->claimant_id,
-        $approved ? '✅ Klaim Disetujui' : '❌ Klaim Ditolak',
+        $approved ? 'Klaim Disetujui' : 'Klaim Ditolak',
         $approved
             ? "Klaim Anda untuk barang \"{$itemName}\" telah disetujui. Silakan mengambil barang di kantor Kelurahan {$regionName}."
             : "Klaim Anda untuk barang \"{$itemName}\" ditolak. Catatan: {$request->admin_note}",
@@ -291,7 +291,7 @@ public function verify(Request $request, $id)
     // 2) Penemu
     NotificationHelper::send(
         $claim->owner_id,
-        $approved ? '📦 Klaim atas Barang Temuan Anda Disetujui' : 'ℹ️ Klaim atas Barang Temuan Anda Ditolak',
+        $approved ? 'Klaim atas Barang Temuan Anda Disetujui' : 'Klaim atas Barang Temuan Anda Ditolak',
         $approved
             ? "Klaim atas barang temuan Anda \"{$itemName}\" telah disetujui admin. Barang akan diserahkan kepada pengklaim."
             : "Klaim atas barang temuan Anda \"{$itemName}\" ditolak admin. Barang tetap tersedia untuk diklaim.",
@@ -304,7 +304,7 @@ public function verify(Request $request, $id)
     if ($lostRegionId && (int) $lostRegionId !== (int) $claim->report->region_id) {
         NotificationHelper::sendToRegionAdmins(
             $lostRegionId,
-            $approved ? '✅ Klaim Warga Anda Disetujui' : '❌ Klaim Warga Anda Ditolak',
+            $approved ? 'Klaim Warga Anda Disetujui' : 'Klaim Warga Anda Ditolak',
             "Klaim {$claim->claimant->name} atas \"{$itemName}\" (Kel. {$regionName}) telah " . ($approved ? 'disetujui.' : 'ditolak.'),
             'info',
             "/admin/claims/{$claim->id}"
@@ -511,7 +511,7 @@ public function verify(Request $request, $id)
         // 1) Pengklaim
         NotificationHelper::send(
             $claim->claimant_id,
-            '✅ Barang Telah Diserahkan',
+            'Barang Telah Diserahkan',
             "Barang \"{$itemName}\" telah diserahkan kepada {$validated['receiver_name']} di kantor {$regionName}. Laporan Anda ditandai selesai.",
             'success',
             "/reports/{$claim->report_id}"
@@ -520,7 +520,7 @@ public function verify(Request $request, $id)
         // 2) Penemu
         NotificationHelper::send(
             $claim->owner_id,
-            '🎉 Barang Temuan Anda Kembali ke Pemiliknya',
+            'Barang Temuan Anda Kembali ke Pemiliknya',
             "Barang temuan Anda \"{$itemName}\" telah diserahkan kepada pemiliknya. Terima kasih atas kejujuran Anda!",
             'success',
             "/reports/{$claim->report_id}"
@@ -531,7 +531,7 @@ public function verify(Request $request, $id)
         if ($lostRegionId && (int) $lostRegionId !== (int) $claim->report->region_id) {
             NotificationHelper::sendToRegionAdmins(
                 $lostRegionId,
-                '✅ Barang Warga Anda Telah Diserahkan',
+                'Barang Warga Anda Telah Diserahkan',
                 "Barang \"{$itemName}\" milik {$claim->claimant->name} telah diserahkan di kantor {$regionName}.",
                 'info',
                 "/admin/claims/{$claim->id}"

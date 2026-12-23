@@ -1,325 +1,219 @@
 import { Head, usePage, Link } from '@inertiajs/react';
+import {
+    LuArrowLeft,
+    LuMapPin,
+    LuCalendar,
+    LuTag,
+    LuArrowUpRight,
+    LuShieldCheck,
+    LuUser,
+    LuMail,
+    LuFileText,
+} from 'react-icons/lu';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import AnimatedNumber from '@/Components/ui/AnimatedNumber';
+import { StatusBadge, TypeBadge } from '@/Components/ui/StatusBadge';
+import { Reveal } from '@/Components/ui/Motion';
 
 export default function UserDetail() {
-    const { user, stats, recentReports } = usePage().props;
-    
+    const { user, stats = {}, recentReports = [] } = usePage().props;
+
     const formatDate = (date) => {
-        if (!date) return '-';
-        return new Date(date).toLocaleDateString('id-ID', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-        });
-    };
-    
-    const formatDateTime = (date) => {
-        if (!date) return '-';
+        if (!date) return '—';
         return new Date(date).toLocaleDateString('id-ID', {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
         });
     };
-    
-    const getStatusBadge = (status) => {
-        switch(status) {
-            case 'pending': return { bg: 'bg-yellow-100', text: 'text-yellow-800', label: 'Menunggu' };
-            case 'verified': return { bg: 'bg-brand-100', text: 'text-brand-800', label: 'Terverifikasi' };
-            case 'resolved': return { bg: 'bg-green-100', text: 'text-green-800', label: 'Selesai' };
-            default: return { bg: 'bg-ink-100', text: 'text-ink-800', label: status };
-        }
-    };
-    
-    // ⭐ Fungsi helper role (khusus admin)
-    const getRoleLabel = (role) => {
-        switch(role) {
-            case 'super_admin': return 'Super Admin';
-            case 'admin_kelurahan': return 'Admin Kelurahan';
-            case 'admin': return 'Admin';
-            default: return 'Warga';
-        }
-    };
 
-    const getRoleBadge = (role) => {
-        switch(role) {
-            case 'super_admin': 
-                return { bg: 'bg-purple-100 text-purple-700', label: 'Super Admin' };
-            case 'admin_kelurahan': 
-                return { bg: 'bg-brand-100 text-brand-700', label: 'Admin Kelurahan' };
-            case 'admin': 
-                return { bg: 'bg-brand-100 text-brand-700', label: 'Admin' };
-            default: 
-                return { bg: 'bg-green-100 text-green-700', label: 'Warga' };
-        }
-    };
-    
-    const roleBadge = getRoleBadge(user.role);
-    
-    // Hitung persentase untuk statistik
+    const roleLabel =
+        user.role === 'super_admin'
+            ? 'Admin Kecamatan'
+            : user.role === 'admin_kelurahan' || user.role === 'admin'
+                ? 'Admin Kelurahan'
+                : 'Warga Sambikerep';
+
     const totalReports = stats.total_reports || 0;
-    const lostReports = stats.lost_reports || 0;
-    const foundReports = stats.found_reports || 0;
     const verifiedReports = stats.verified_reports || 0;
     const resolvedReports = stats.resolved_reports || 0;
-    
+    const lostReports = stats.lost_reports || 0;
+    const foundReports = stats.found_reports || 0;
+
     return (
         <AuthenticatedLayout>
             <Head title={user?.name ? `Detail Pengguna — ${user.name}` : 'Detail Pengguna'} />
-            <div className="min-h-screen bg-[#F3F1EA]">
-                <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10">
-                    
-                    {/* Back Button */}
-                    <Link 
-                        href="/admin/users" 
-                        className="inline-flex items-center gap-1.5 text-ink-500 hover:text-ink-950 transition mb-5 text-xs font-medium"
-                    >
-                        <span>←</span>
-                        <span>Kembali ke Kelola Pengguna</span>
-                    </Link>
-                    
-                    {/* Editorial Profile Header — Zero Blur Orbs */}
-                    <section className="pb-8 border-b border-ink-200 flex flex-col md:flex-row md:items-center gap-6">
-                        <div className="w-20 h-20 rounded-full bg-brand-700 text-white overflow-hidden shrink-0 flex items-center justify-center">
-                            {user.avatar ? (
-                                <img 
-                                    src={`/storage/${user.avatar}`} 
-                                    alt={user.name}
-                                    className="w-full h-full object-cover"
-                                />
-                            ) : (
-                                <span className="text-3xl font-semibold text-white">
-                                    {user.name?.charAt(0)?.toUpperCase() || '?'}
-                                </span>
-                            )}
-                        </div>
-                        
-                        <div className="space-y-1.5 flex-1">
-                            <div className="flex flex-wrap items-center gap-3">
-                                <h2 className="text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">{user.name}</h2>
-                                <span className="px-3 py-0.5 rounded-full text-xs font-semibold bg-ink-200/80 text-ink-800">
-                                    {roleBadge.label}
-                                </span>
-                            </div>
-                            <p className="text-sm text-ink-600">
-                                {user.email} · Bergabung {formatDate(user.created_at)}
-                            </p>
-                            <p className="text-xs text-ink-500 max-w-xl">
-                                {user.role === 'super_admin' 
-                                    ? 'Super Admin yang mengelola seluruh sistem TemuBarang Kecamatan Sambikerep.' 
-                                    : user.role === 'admin_kelurahan' 
-                                        ? 'Admin Kelurahan yang membantu verifikasi laporan di wilayahnya.' 
-                                        : 'Warga Kecamatan Sambikerep yang menggunakan sistem TemuBarang.'}
-                            </p>
-                        </div>
-                    </section>
-                    
-                    {/* GRID 2 KOLOM: Kiri (Laporan Terbaru) + Kanan (Statistik & Info) */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
-                        
-                        {/* KOLOM KIRI - Laporan Terbaru (7 kolom) */}
-                        <div className="lg:col-span-7">
-                            <div className="bg-white rounded-2xl border border-ink-200 shadow-sm overflow-hidden h-full">
-                                <div className="p-5 border-b border-ink-100 flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <span className="material-symbols-outlined text-[#1E6862]">list_alt</span>
-                                        <h3 className="font-bold text-lg text-ink-900">Laporan Terbaru</h3>
-                                    </div>
-                                    <span className="text-xs text-ink-400">{recentReports?.length || 0} laporan</span>
-                                </div>
-                                
-                                {recentReports?.length === 0 ? (
-                                    <div className="p-12 text-center">
-                                        <p className="text-ink-500 text-sm">Belum ada laporan dari pengguna ini.</p>
-                                    </div>
+
+            <div className="w-full px-5 sm:px-8 py-7 space-y-6">
+                {/* Editorial Profile Dossier Header */}
+                <Reveal>
+                    <header className="pb-6 border-b border-ink-200 space-y-4">
+                        <Link
+                            href="/admin/users"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-brand-800 transition-colors"
+                        >
+                            <LuArrowLeft className="w-3.5 h-3.5" />
+                            <span>Kembali ke Kelola Pengguna</span>
+                        </Link>
+
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+                            <div className="w-16 h-16 rounded-lg bg-brand-900 text-white overflow-hidden shrink-0 flex items-center justify-center">
+                                {user.avatar ? (
+                                    <img
+                                        src={`/storage/${user.avatar}`}
+                                        alt={user.name}
+                                        className="w-full h-full object-cover"
+                                    />
                                 ) : (
-                                    <div className="divide-y divide-ink-100">
-                                        {recentReports.map((report) => {
-                                            const statusBadge = getStatusBadge(report.status);
-                                            return (
-                                                <Link 
-                                                    key={report.id} 
-                                                    href={`/reports/${report.id}`}
-                                                    className="block hover:bg-ink-50 transition-colors group"
-                                                >
-                                                    <div className="px-5 py-4">
-                                                        {/* Baris 1: Nama + Badge Status + Type */}
-                                                        <div className="flex items-center gap-2 flex-wrap mb-2">
-                                                            <h4 className="font-semibold text-ink-900 group-hover:text-[#1E6862] transition-colors text-base">
-                                                                {report.item_name}
-                                                            </h4>
-                                                            <span className={`px-2.5 py-0.5 text-[10px] font-bold rounded-full ${statusBadge.bg} ${statusBadge.text}`}>
-                                                                {statusBadge.label}
-                                                            </span>
-                                                            <span className={`px-2.5 py-0.5 text-[10px] font-bold rounded-full ${
-                                                                report.type === 'lost' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
-                                                            }`}>
-                                                                {report.type === 'lost' ? 'Hilang' : 'Ditemukan'}
-                                                            </span>
-                                                        </div>
-                                                        
-                                                        {/* Baris 2: Detail Info (Lokasi, Tanggal, Kategori) */}
-                                                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-500">
-                                                            <span className="flex items-center gap-1">
-                                                                <span className="material-symbols-outlined text-sm">location_on</span>
-                                                                {report.location}
-                                                            </span>
-                                                            <span className="flex items-center gap-1">
-                                                                <span className="material-symbols-outlined text-sm">calendar_today</span>
-                                                                {formatDate(report.date)}
-                                                            </span>
-                                                            {report.category && (
-                                                                <span className="flex items-center gap-1">
-                                                                    <span className="material-symbols-outlined text-sm">category</span>
-                                                                    {report.category}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                        
-                                                        {/* Baris 3: Tanggal Dibuat (opsional, untuk info tambahan) */}
-                                                        <div className="mt-2 text-xs text-ink-400 flex items-center gap-1">
-                                                            <span className="material-symbols-outlined text-sm">schedule</span>
-                                                            Dibuat: {formatDateTime(report.created_at)}
-                                                        </div>
-                                                    </div>
-                                                </Link>
-                                            );
-                                        })}
-                                    </div>
-                                )}
-                                
-                                {recentReports?.length > 5 && (
-                                    <div className="p-4 border-t border-ink-100 text-center">
-                                        <Link 
-                                            href="/reports" 
-                                            className="text-sm font-semibold text-[#1E6862] hover:underline"
-                                        >
-                                            Lihat semua laporan →
-                                        </Link>
-                                    </div>
+                                    <span className="text-2xl font-extrabold">
+                                        {user.name?.charAt(0)?.toUpperCase() || '?'}
+                                    </span>
                                 )}
                             </div>
-                        </div>
-                        
-                        {/* KOLOM KANAN - Statistik & Info (5 kolom) */}
-                        <div className="lg:col-span-5 space-y-6">
-                            
-                            {/* Statistik Aktivitas */}
-                            <div className="bg-white rounded-2xl border border-ink-200 shadow-sm p-6">
-                                <h3 className="font-bold text-lg text-ink-900 mb-4 flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-[#1E6862]">analytics</span>
-                                    Statistik Aktivitas
-                                </h3>
-                                <div className="space-y-4">
-                                    {/* Metric 1: Laporan Diverifikasi */}
-                                    <div className="bg-ink-50 rounded-xl p-4 flex items-center justify-between border border-ink-100 hover:shadow-md transition-all">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 bg-[#D2EBE7] rounded-xl flex items-center justify-center">
-                                                <span className="material-symbols-outlined text-[#1E6862] text-sm">fact_check</span>
-                                            </div>
-                                            <div>
-                                                <p className="text-xs text-ink-500 font-medium">Laporan Diverifikasi</p>
-                                                <p className="text-xl font-extrabold text-ink-900">{verifiedReports || 0}</p>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center text-green-600 font-bold text-sm">
-                                            <span className="material-symbols-outlined text-sm">trending_up</span>
-                                            {totalReports > 0 ? Math.round((verifiedReports / totalReports) * 100) : 0}%
-                                        </div>
-                                    </div>
-                                    
-                                    {/* Metric 2: Klaim Disetujui */}
-                                    <div className="bg-ink-50 rounded-xl p-4 flex items-center justify-between border border-ink-100 hover:shadow-md transition-all">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 bg-[#FFDCC4] rounded-xl flex items-center justify-center">
-                                                <span className="material-symbols-outlined text-[#6F3800] text-sm">handshake</span>
-                                            </div>
-                                            <div>
-                                                <p className="text-xs text-ink-500 font-medium">Klaim Disetujui</p>
-                                                <p className="text-xl font-extrabold text-ink-900">{resolvedReports || 0}</p>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center text-green-600 font-bold text-sm">
-                                            <span className="material-symbols-outlined text-sm">trending_up</span>
-                                            {totalReports > 0 ? Math.round((resolvedReports / totalReports) * 100) : 0}%
-                                        </div>
-                                    </div>
-                                    
-                                    {/* Metric 3: Total Laporan */}
-                                    <div className="bg-ink-50 rounded-xl p-4 flex items-center justify-between border border-ink-100 hover:shadow-md transition-all">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 bg-[#E7E8EE] rounded-xl flex items-center justify-center">
-                                                <span className="material-symbols-outlined text-[#424751] text-sm">description</span>
-                                            </div>
-                                            <div>
-                                                <p className="text-xs text-ink-500 font-medium">Total Laporan</p>
-                                                <p className="text-xl font-extrabold text-ink-900">{totalReports}</p>
-                                            </div>
-                                        </div>
-                                        <div className="text-ink-500 font-bold text-sm">
-                                            Laporan
-                                        </div>
-                                    </div>
+
+                            <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-2.5">
+                                    <h1 className="text-2xl sm:text-[28px] font-extrabold text-ink-950 tracking-[-0.025em] leading-tight">
+                                        {user.name}
+                                    </h1>
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[4px] bg-white border border-ink-200 border-l-[3px] border-l-brand-700 text-[10.5px] font-bold uppercase tracking-[0.06em] text-ink-900">
+                                        {user.role === 'user' ? (
+                                            <LuUser className="w-3 h-3 text-brand-700" />
+                                        ) : (
+                                            <LuShieldCheck className="w-3 h-3 text-brand-700" />
+                                        )}
+                                        <span>{roleLabel}</span>
+                                    </span>
                                 </div>
-                            </div>
-                            
-                            {/* Log Login Terakhir */}
-                            <div className="bg-white rounded-2xl border border-ink-200 shadow-sm p-6">
-                                <h4 className="font-semibold text-ink-900 text-sm mb-3 flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-[#1E6862] text-sm">history</span>
-                                    Log Login Terakhir
-                                </h4>
-                                <div className="space-y-2">
-                                    <div className="flex items-center justify-between text-sm p-3 bg-ink-50 rounded-xl border border-ink-100">
-                                        <div className="flex items-center gap-3">
-                                            <span className="material-symbols-outlined text-ink-400 text-sm">computer</span>
-                                            <span className="text-ink-700">Chrome on Windows</span>
-                                        </div>
-                                        <span className="text-xs text-ink-400">Hari ini, 08:45</span>
-                                    </div>
-                                    <div className="flex items-center justify-between text-sm p-3 bg-ink-50 rounded-xl border border-ink-100">
-                                        <div className="flex items-center gap-3">
-                                            <span className="material-symbols-outlined text-ink-400 text-sm">smartphone</span>
-                                            <span className="text-ink-700">Safari on iPhone</span>
-                                        </div>
-                                        <span className="text-xs text-ink-400">Kemarin, 19:20</span>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            {/* Informasi Penting */}
-                            <div className="bg-[#1E6862]/5 rounded-2xl p-5 border border-[#1E6862]/10">
-                                <div className="flex gap-3">
-                                    <span className="material-symbols-outlined text-[#1E6862]">info</span>
-                                    <div className="space-y-1">
-                                        <p className="text-sm font-semibold text-[#1E6862]">Informasi Penting</p>
-                                        <p className="text-xs text-ink-600 leading-relaxed">
-                                            {user.role === 'super_admin' 
-                                                ? 'Sebagai Super Admin, Anda bertanggung jawab atas seluruh sistem dan pengelolaan data pengguna.' 
-                                                : user.role === 'admin_kelurahan' 
-                                                    ? 'Sebagai Admin Kelurahan, Anda bertanggung jawab atas verifikasi laporan di wilayah Anda.' 
-                                                    : 'Pastikan data laporan yang Anda kirimkan akurat untuk mempermudah proses verifikasi.'}
-                                        </p>
-                                    </div>
-                                </div>
+                                <p className="text-xs sm:text-sm text-ink-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <LuMail className="w-3.5 h-3.5 text-ink-400" />
+                                        {user.email}
+                                    </span>
+                                    <span>·</span>
+                                    <span>Bergabung {formatDate(user.created_at)}</span>
+                                    <span>·</span>
+                                    <span className="font-mono text-ink-400">ID #{user.id}</span>
+                                </p>
                             </div>
                         </div>
+                    </header>
+                </Reveal>
+
+                {/* 5-Cell Activity Metric Strip */}
+                <Reveal delay={0.04}>
+                    <div className="panel grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-ink-200 overflow-hidden">
+                        {[
+                            { label: 'Total Laporan', val: totalReports, bar: 'bg-ink-900' },
+                            { label: 'Terverifikasi', val: verifiedReports, bar: 'bg-brand-700' },
+                            { label: 'Selesai', val: resolvedReports, bar: 'bg-emerald-600' },
+                            { label: 'Barang Hilang', val: lostReports, bar: 'bg-rose-600' },
+                            { label: 'Barang Temuan', val: foundReports, bar: 'bg-saffron-500' },
+                        ].map((m) => (
+                            <div key={m.label} className="p-4 sm:p-5">
+                                <span className={`block w-5 h-[2px] mb-2 ${m.bar}`} />
+                                <p className="text-[11px] font-semibold text-ink-500">{m.label}</p>
+                                <div className="mt-1 text-2xl font-extrabold text-ink-950 tabular-nums leading-none">
+                                    <AnimatedNumber value={m.val} />
+                                </div>
+                            </div>
+                        ))}
                     </div>
-                    
+                </Reveal>
+
+                {/* 8 / 4 Split: Recent Reports Ledger + Account Summary */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <Reveal delay={0.08} className="lg:col-span-8">
+                        <section className="panel overflow-hidden">
+                            <div className="panel-head">
+                                <div className="flex items-center gap-2">
+                                    <LuFileText className="w-4 h-4 text-brand-700" />
+                                    <h2 className="text-sm font-bold text-ink-950">Riwayat Laporan Pengguna</h2>
+                                </div>
+                                <span className="text-xs text-ink-400 tabular-nums">{recentReports.length} berkas</span>
+                            </div>
+
+                            {recentReports.length === 0 ? (
+                                <div className="px-6 py-12 text-center text-xs text-ink-500">
+                                    Pengguna ini belum pernah membuat laporan barang hilang maupun temuan.
+                                </div>
+                            ) : (
+                                <div className="divide-y divide-ink-200/70">
+                                    {recentReports.map((report) => (
+                                        <Link
+                                            key={report.id}
+                                            href={`/reports/${report.id}`}
+                                            className="group px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-canvas/50 transition-colors"
+                                        >
+                                            <div className="min-w-0 space-y-1.5">
+                                                <div className="flex items-center gap-2 flex-wrap">
+                                                    <span className="text-[11px] font-mono text-ink-400">#{report.id}</span>
+                                                    <h3 className="text-sm font-bold text-ink-950 group-hover:text-brand-800 transition-colors">
+                                                        {report.item_name}
+                                                    </h3>
+                                                    <TypeBadge type={report.type} />
+                                                    <StatusBadge status={report.status} />
+                                                </div>
+                                                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-500">
+                                                    <span className="inline-flex items-center gap-1">
+                                                        <LuMapPin className="w-3.5 h-3.5 text-ink-400" />
+                                                        {report.location}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1 tabular-nums">
+                                                        <LuCalendar className="w-3.5 h-3.5 text-ink-400" />
+                                                        {formatDate(report.date)}
+                                                    </span>
+                                                    {report.category && (
+                                                        <span className="inline-flex items-center gap-1">
+                                                            <LuTag className="w-3.5 h-3.5 text-ink-400" />
+                                                            {report.category}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <LuArrowUpRight className="w-4 h-4 text-ink-300 group-hover:text-brand-700 shrink-0 transition-colors" />
+                                        </Link>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+                    </Reveal>
+
+                    <Reveal delay={0.12} className="lg:col-span-4">
+                        <section className="panel overflow-hidden">
+                            <div className="panel-head">
+                                <h2 className="text-xs font-bold uppercase tracking-[0.1em] text-ink-900">
+                                    Informasi Akun
+                                </h2>
+                            </div>
+                            <dl className="divide-y divide-ink-200/70 text-xs">
+                                <div className="px-5 py-3 flex justify-between gap-3">
+                                    <dt className="text-ink-500">Status Email</dt>
+                                    <dd className="font-semibold text-ink-900">
+                                        {user.email_verified_at ? 'Terverifikasi' : 'Belum terverifikasi'}
+                                    </dd>
+                                </div>
+                                <div className="px-5 py-3 flex justify-between gap-3">
+                                    <dt className="text-ink-500">Peran Sistem</dt>
+                                    <dd className="font-semibold text-ink-900">{roleLabel}</dd>
+                                </div>
+                                <div className="px-5 py-3 flex justify-between gap-3">
+                                    <dt className="text-ink-500">Tingkat Verifikasi</dt>
+                                    <dd className="font-semibold text-brand-800 tabular-nums">
+                                        {totalReports > 0 ? Math.round((verifiedReports / totalReports) * 100) : 0}%
+                                    </dd>
+                                </div>
+                                <div className="px-5 py-3 flex justify-between gap-3">
+                                    <dt className="text-ink-500">Tingkat Penyelesaian</dt>
+                                    <dd className="font-semibold text-emerald-700 tabular-nums">
+                                        {totalReports > 0 ? Math.round((resolvedReports / totalReports) * 100) : 0}%
+                                    </dd>
+                                </div>
+                            </dl>
+                        </section>
+                    </Reveal>
                 </div>
             </div>
-            
-            <style>{`
-                .interactive-card {
-                    transition: all 0.3s ease;
-                }
-                .interactive-card:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 12px 24px -4px rgba(24, 95, 165, 0.12);
-                }
-            `}</style>
         </AuthenticatedLayout>
     );
 }

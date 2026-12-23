@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Head, usePage, router, Link } from '@inertiajs/react';
+import { LuGitCompareArrows, LuArrowUpRight } from 'react-icons/lu';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import PetaSambikerepView from '@/Components/GoogleMapView';
 
@@ -259,7 +260,7 @@ function ReportPanel({ report, type, onZoom, showCompareBadge = false }) {
             <div className="pt-5">
                 <Link
                     href={`/reports/${report?.id}`}
-                    className="w-full py-2.5 px-4 rounded-xl border border-[#1E6862] text-[#1E6862] hover:bg-brand-50/70 font-bold text-xs flex items-center justify-center gap-1.5 transition"
+                    className="w-full py-2.5 px-4 rounded-xl border border-brand-700 text-brand-700 hover:bg-brand-50/70 font-bold text-xs flex items-center justify-center gap-1.5 transition"
                 >
                     <span>{isFound ? 'Lihat Detail Laporan Temuan' : 'Lihat Detail Laporan Hilang'}</span>
                     <span className="material-symbols-outlined text-base">arrow_forward</span>
@@ -349,10 +350,10 @@ export default function ClaimDetail() {
 
     const getStatusBadge = () => {
         switch (claim.status) {
-            case 'pending': return { bg: 'bg-amber-100', text: 'text-amber-800', label: '⏳ Menunggu Verifikasi', dot: 'bg-amber-500' };
-            case 'approved': return { bg: 'bg-green-100', text: 'text-green-800', label: '✅ Disetujui', dot: 'bg-green-500' };
-            case 'rejected': return { bg: 'bg-red-100', text: 'text-red-800', label: '❌ Ditolak', dot: 'bg-red-500' };
-            default: return { bg: 'bg-ink-100', text: 'text-ink-800', label: claim.status, dot: 'bg-ink-500' };
+            case 'pending': return { bg: 'bg-canvas border border-ink-200 border-l-[3px] border-l-saffron-500', text: 'text-ink-800', label: 'Menunggu Verifikasi', dot: 'bg-saffron-500' };
+            case 'approved': return { bg: 'bg-canvas border border-ink-200 border-l-[3px] border-l-emerald-600', text: 'text-ink-800', label: 'Disetujui', dot: 'bg-emerald-600' };
+            case 'rejected': return { bg: 'bg-canvas border border-ink-200 border-l-[3px] border-l-rose-600', text: 'text-ink-800', label: 'Ditolak', dot: 'bg-rose-600' };
+            default: return { bg: 'bg-canvas border border-ink-200', text: 'text-ink-800', label: claim.status, dot: 'bg-ink-500' };
         }
     };
 
@@ -416,7 +417,7 @@ export default function ClaimDetail() {
             {/* Confirm Verify Modal */}
             {showVerifyModal && (
                 <div className="fixed inset-0 bg-ink-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-                    <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scaleIn">
+                    <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 animate-scaleIn">
                         <div className="flex items-center justify-between pb-3 border-b border-ink-100">
                             <div className="flex items-center gap-2">
                                 <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
@@ -453,7 +454,7 @@ export default function ClaimDetail() {
                                     value={adminNote}
                                     onChange={(e) => setAdminNote(e.target.value)}
                                     placeholder="Contoh: Ciri fisik barang tidak sesuai dengan barang temuan..."
-                                    className="w-full px-4 py-2.5 border border-ink-300 rounded-xl focus:ring-2 focus:ring-[#1E6862] focus:border-transparent text-sm resize-none"
+                                    className="w-full px-4 py-2.5 border border-ink-300 rounded-xl focus:ring-2 focus:ring-brand-700 focus:border-transparent text-sm resize-none"
                                     rows="3"
                                     required
                                 />
@@ -486,7 +487,7 @@ export default function ClaimDetail() {
             {/* Modal: catat serah terima */}
             {showHandoverModal && (
                 <div className="fixed inset-0 bg-ink-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-                    <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scaleIn">
+                    <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 animate-scaleIn">
                         <div className="flex items-center justify-between pb-3 border-b border-ink-100">
                             <div className="flex items-center gap-2">
                                 <div className="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center">
@@ -517,7 +518,7 @@ export default function ClaimDetail() {
                                     type="text"
                                     value={handoverForm.receiver_name}
                                     onChange={(e) => setHandoverForm({ ...handoverForm, receiver_name: e.target.value })}
-                                    className="w-full px-4 py-2.5 border border-ink-300 rounded-xl text-sm focus:ring-2 focus:ring-[#1E6862] focus:border-transparent"
+                                    className="w-full px-4 py-2.5 border border-ink-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-700 focus:border-transparent"
                                     placeholder="Nama orang yang mengambil barang"
                                 />
                                 {handoverErrors.receiver_name && (
@@ -532,7 +533,7 @@ export default function ClaimDetail() {
                                 <select
                                     value={handoverForm.receiver_id_type}
                                     onChange={(e) => setHandoverForm({ ...handoverForm, receiver_id_type: e.target.value })}
-                                    className="w-full px-4 py-2.5 border border-ink-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-[#1E6862] focus:border-transparent"
+                                    className="w-full px-4 py-2.5 border border-ink-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-brand-700 focus:border-transparent"
                                 >
                                     {idTypes.map((t) => (
                                         <option key={t} value={t}>{t}</option>
@@ -555,7 +556,7 @@ export default function ClaimDetail() {
                                     onChange={(e) => setHandoverForm({ ...handoverForm, handover_note: e.target.value })}
                                     rows="2"
                                     maxLength="500"
-                                    className="w-full px-4 py-2.5 border border-ink-300 rounded-xl text-sm resize-none focus:ring-2 focus:ring-[#1E6862] focus:border-transparent"
+                                    className="w-full px-4 py-2.5 border border-ink-300 rounded-xl text-sm resize-none focus:ring-2 focus:ring-brand-700 focus:border-transparent"
                                     placeholder="Mis. diambil oleh kakak kandung, membawa surat kuasa"
                                 />
                             </div>
@@ -591,7 +592,7 @@ export default function ClaimDetail() {
                     onClick={() => setLightbox(null)}
                 >
                     <div
-                        className="relative max-w-3xl w-full bg-ink-900 rounded-2xl overflow-hidden p-2 shadow-2xl"
+                        className="relative max-w-3xl w-full bg-ink-900 rounded-xl overflow-hidden p-2 shadow-xl"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-center justify-between px-4 py-2 text-white">
@@ -615,7 +616,7 @@ export default function ClaimDetail() {
                 </div>
             )}
 
-            <div className="min-h-screen bg-[#F3F1EA]">
+            <div className="min-h-screen bg-canvas">
                 <div className="w-full px-6 sm:px-10 lg:px-12 pt-8 pb-28 md:pb-12">
 
                     {/* Breadcrumb + Editorial Header */}
@@ -636,7 +637,7 @@ export default function ClaimDetail() {
                                 <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">Detail Klaim</h1>
                                 <p className="text-ink-500 text-sm mt-1">Informasi lengkap permintaan klaim barang temuan</p>
                             </div>
-                            <div className={`inline-flex items-center gap-2 px-4 py-1.5 ${statusBadge.bg} rounded-full`}>
+                            <div className={`inline-flex items-center gap-2 px-3 py-1.5 ${statusBadge.bg} rounded-[4px]`}>
                                 <span className={`w-1.5 h-1.5 rounded-full ${statusBadge.dot}`}></span>
                                 <span className={`text-xs font-semibold ${statusBadge.text}`}>{statusBadge.label}</span>
                             </div>
@@ -646,15 +647,27 @@ export default function ClaimDetail() {
                     <div className="space-y-6">
 
                         {/* ============ 1. KARTU KOMPARASI ============ */}
-                        <section className="bg-white rounded-2xl border border-ink-200 shadow-sm p-6 md:p-8">
-                            <div className="pb-5 border-b border-ink-100">
-                                <h2 className="text-lg font-bold text-ink-900 flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-[#1E6862]">compare</span>
-                                    Komparasi Barang Temuan dan Laporan Hilang
-                                </h2>
-                                <p className="text-xs text-ink-500 mt-0.5">
-                                    Bandingkan ciri barang temuan dengan laporan hilang milik pengklaim untuk memastikan kepemilikan.
-                                </p>
+                        <section className="bg-white rounded-xl border border-ink-200 shadow-sm p-6 md:p-8">
+                            <div className="pb-5 border-b border-ink-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h2 className="text-lg font-bold text-ink-900 flex items-center gap-2">
+                                        <span className="material-symbols-outlined text-brand-700">compare</span>
+                                        Komparasi Barang Temuan dan Laporan Hilang
+                                    </h2>
+                                    <p className="text-xs text-ink-500 mt-0.5">
+                                        Bandingkan ciri barang temuan dengan laporan hilang milik pengklaim untuk memastikan kepemilikan.
+                                    </p>
+                                </div>
+                                {lostReport?.id && claim.report?.id && (
+                                    <Link
+                                        href={`/matches/${lostReport.id}/${claim.report.id}`}
+                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand-800 text-white hover:bg-brand-900 text-xs font-semibold transition-colors shrink-0 self-start sm:self-auto"
+                                    >
+                                        <LuGitCompareArrows className="w-3.5 h-3.5" />
+                                        <span>Detail Pencocokan AI</span>
+                                        <LuArrowUpRight className="w-3.5 h-3.5" />
+                                    </Link>
+                                )}
                             </div>
 
                             <div className="relative mt-6 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
@@ -672,7 +685,7 @@ export default function ClaimDetail() {
                                 {/* Pemisah mobile dengan badge panah */}
                                 <div className="md:hidden relative flex items-center justify-center">
                                     <div className="absolute inset-x-0 border-t border-ink-200"></div>
-                                    <div className="relative w-10 h-10 rounded-full bg-[#1E6862] text-white flex items-center justify-center shadow-lg ring-4 ring-white">
+                                    <div className="relative w-10 h-10 rounded-full bg-brand-800 text-white flex items-center justify-center shadow-lg ring-4 ring-white">
                                         <span className="material-symbols-outlined text-xl rotate-90">compare_arrows</span>
                                     </div>
                                 </div>
@@ -711,10 +724,10 @@ export default function ClaimDetail() {
 
                         {/* ============ VERIFIKASI CIRI KHUSUS (hanya pemutus klaim) ============ */}
                         {canVerify && (
-                            <section className="bg-white rounded-2xl border border-ink-200 shadow-sm p-6">
+                            <section className="bg-white rounded-xl border border-ink-200 shadow-sm p-6">
                                 <div className="pb-4 border-b border-ink-100">
                                     <h2 className="text-lg font-bold text-ink-900 flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-[#1E6862]">lock</span>
+                                        <span className="material-symbols-outlined text-brand-700">lock</span>
                                         Verifikasi Ciri Khusus
                                     </h2>
                                     <p className="text-xs text-ink-500 mt-0.5">
@@ -730,7 +743,7 @@ export default function ClaimDetail() {
                                         </p>
                                     </div>
                                     <div className="p-4 rounded-xl bg-brand-50 border border-brand-100">
-                                        <p className="text-[10px] font-bold tracking-wider text-[#1E6862] uppercase mb-1">Jawaban pengklaim</p>
+                                        <p className="text-[10px] font-bold tracking-wider text-brand-700 uppercase mb-1">Jawaban pengklaim</p>
                                         <p className="text-sm font-semibold text-ink-900 break-words">
                                             {claim.claimant_proof || 'Pengklaim tidak mengisi jawaban.'}
                                         </p>
@@ -776,10 +789,10 @@ export default function ClaimDetail() {
                                                     {imeiComparison?.admin || '—'}
                                                 </p>
                                                 {imeiComparison?.reported_vs_admin === false && (
-                                                    <p className="text-[10px] text-red-600 font-bold mt-1">⚠️ BEDA dari laporan penemu</p>
+                                                    <p className="text-[10px] text-rose-700 font-bold mt-1">Berbeda dari laporan penemu</p>
                                                 )}
                                                 {imeiComparison?.reported_vs_admin === true && (
-                                                    <p className="text-[10px] text-emerald-600 font-bold mt-1">✓ Sama</p>
+                                                    <p className="text-[10px] text-emerald-700 font-bold mt-1">Cocok</p>
                                                 )}
                                                 <p className="text-[10px] text-ink-400 mt-1">Saat terima barang</p>
                                             </div>
@@ -796,10 +809,10 @@ export default function ClaimDetail() {
                                                     {imeiComparison?.claimant || '—'}
                                                 </p>
                                                 {imeiComparison?.reported_vs_claimant === false && (
-                                                    <p className="text-[10px] text-red-600 font-bold mt-1">⚠️ BEDA dari laporan penemu</p>
+                                                    <p className="text-[10px] text-rose-700 font-bold mt-1">Berbeda dari laporan penemu</p>
                                                 )}
                                                 {imeiComparison?.reported_vs_claimant === true && (
-                                                    <p className="text-[10px] text-emerald-600 font-bold mt-1">✓ Sama</p>
+                                                    <p className="text-[10px] text-emerald-700 font-bold mt-1">Cocok</p>
                                                 )}
                                                 <p className="text-[10px] text-ink-400 mt-1">Dari formulir klaim</p>
                                             </div>
@@ -809,7 +822,7 @@ export default function ClaimDetail() {
                                             <div className="mt-3 flex gap-2 p-3 rounded-lg bg-emerald-50 border border-emerald-200">
                                                 <span className="material-symbols-outlined text-emerald-600 text-base">verified</span>
                                                 <p className="text-xs text-emerald-800 leading-relaxed">
-                                                    ✅ Tiga sumber nomor seri <strong>sama persis</strong>. Barang ini hampir pasti milik pengklaim.
+                                                    Tiga sumber nomor seri <strong>sama persis</strong>. Barang ini hampir pasti milik pengklaim.
                                                 </p>
                                             </div>
                                         )}
@@ -839,11 +852,11 @@ export default function ClaimDetail() {
 
                         {/* ============ SERAH TERIMA BARANG ============ */}
                         {claim.status === 'approved' && (
-                            <section className="bg-white rounded-2xl border border-ink-200 shadow-sm p-6">
+                            <section className="bg-white rounded-xl border border-ink-200 shadow-sm p-6">
                                 <div className="pb-4 border-b border-ink-100 flex items-center justify-between gap-3 flex-wrap">
                                     <div>
                                         <h2 className="text-lg font-bold text-ink-900 flex items-center gap-2">
-                                            <span className="material-symbols-outlined text-[#1E6862]">handshake</span>
+                                            <span className="material-symbols-outlined text-brand-700">handshake</span>
                                             Serah Terima Barang
                                         </h2>
                                         <p className="text-xs text-ink-500 mt-0.5">
@@ -908,9 +921,9 @@ export default function ClaimDetail() {
                             <section className="lg:col-span-8 space-y-6 min-w-0">
 
                                 {/* Peta */}
-                                <div className="bg-white rounded-2xl border border-ink-200 shadow-sm p-6">
+                                <div className="bg-white rounded-xl border border-ink-200 shadow-sm p-6">
                                     <div className="flex items-center gap-2 pb-4 border-b border-ink-100">
-                                        <div className="w-8 h-8 rounded-lg bg-brand-50 text-[#1E6862] flex items-center justify-center">
+                                        <div className="w-8 h-8 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center">
                                             <span className="material-symbols-outlined text-xl">map</span>
                                         </div>
                                         <div>
@@ -945,10 +958,10 @@ export default function ClaimDetail() {
                                 </div>
 
                                 {/* Kronologi */}
-                                <div className="bg-white rounded-2xl border border-ink-200 shadow-sm p-6">
+                                <div className="bg-white rounded-xl border border-ink-200 shadow-sm p-6">
                                     <div className="flex items-center justify-between pb-3 border-b border-ink-100">
                                         <h3 className="text-sm font-bold text-ink-900 flex items-center gap-2">
-                                            <span className="material-symbols-outlined text-[#1E6862] text-lg">history</span>
+                                            <span className="material-symbols-outlined text-brand-700 text-lg">history</span>
                                             Kronologi Klaim
                                         </h3>
                                         <span className="text-[11px] text-ink-400 font-medium">Zona waktu perangkat Anda</span>
@@ -974,13 +987,13 @@ export default function ClaimDetail() {
                             <section className="lg:col-span-4 space-y-5 lg:sticky lg:top-6">
 
                                 {/* Informasi Pengklaim */}
-                                <div className="bg-white rounded-2xl border border-ink-200 shadow-sm p-5">
+                                <div className="bg-white rounded-xl border border-ink-200 shadow-sm p-5">
                                     <p className="pb-3 border-b border-ink-100 text-[10px] font-bold tracking-wider text-ink-400 uppercase">
                                         Informasi Pengklaim
                                     </p>
 
                                     <div className="flex items-center gap-3 mt-3">
-                                        <div className="w-11 h-11 rounded-full bg-[#1E6862] text-white flex items-center justify-center font-bold text-base shadow-sm flex-shrink-0">
+                                        <div className="w-11 h-11 rounded-full bg-brand-800 text-white flex items-center justify-center font-bold text-base shadow-sm flex-shrink-0">
                                             {claim.claimant?.name?.charAt(0)?.toUpperCase() || '?'}
                                         </div>
                                         <div className="min-w-0">
@@ -999,7 +1012,7 @@ export default function ClaimDetail() {
                                             <span className="material-symbols-outlined text-ink-400 text-base flex-shrink-0">mail</span>
                                             <a
                                                 href={`mailto:${claim.claimant?.email}`}
-                                                className="min-w-0 truncate hover:text-[#1E6862] hover:underline font-medium"
+                                                className="min-w-0 truncate hover:text-brand-700 hover:underline font-medium"
                                             >
                                                 {claim.claimant?.email}
                                             </a>
@@ -1019,7 +1032,7 @@ export default function ClaimDetail() {
                                     <div className="mt-4 pt-3 border-t border-ink-100">
                                         <Link
                                             href={`/admin/users/${claim.claimant?.id}`}
-                                            className="w-full py-2 px-3 rounded-xl bg-[#EAF1FF] text-[#1E6862] hover:bg-brand-100/70 font-bold text-xs transition flex items-center justify-center gap-1.5"
+                                            className="w-full py-2 px-3 rounded-xl bg-canvas border border-ink-200 text-brand-700 hover:bg-brand-100/70 font-bold text-xs transition flex items-center justify-center gap-1.5"
                                         >
                                             <span className="material-symbols-outlined text-base">person_search</span>
                                             <span>Lihat Profil Pengklaim</span>
@@ -1028,7 +1041,7 @@ export default function ClaimDetail() {
                                 </div>
 
                                 {/* Informasi Penemu */}
-                                <div className="bg-white rounded-2xl border border-ink-200 shadow-sm p-5">
+                                <div className="bg-white rounded-xl border border-ink-200 shadow-sm p-5">
                                     <p className="pb-3 border-b border-ink-100 text-[10px] font-bold tracking-wider text-ink-400 uppercase">
                                         Informasi Penemu
                                     </p>
@@ -1053,7 +1066,7 @@ export default function ClaimDetail() {
                                             <span className="material-symbols-outlined text-ink-400 text-base flex-shrink-0">mail</span>
                                             <a
                                                 href={`mailto:${claim.owner?.email}`}
-                                                className="min-w-0 truncate hover:text-[#1E6862] hover:underline font-medium"
+                                                className="min-w-0 truncate hover:text-brand-700 hover:underline font-medium"
                                             >
                                                 {claim.owner?.email}
                                             </a>
@@ -1069,7 +1082,7 @@ export default function ClaimDetail() {
                                     <div className="mt-4 pt-3 border-t border-ink-100">
                                         <Link
                                             href={`/admin/users/${claim.owner?.id}`}
-                                            className="w-full py-2 px-3 rounded-xl bg-[#EAF1FF] text-[#1E6862] hover:bg-brand-100/70 font-bold text-xs transition flex items-center justify-center gap-1.5"
+                                            className="w-full py-2 px-3 rounded-xl bg-canvas border border-ink-200 text-brand-700 hover:bg-brand-100/70 font-bold text-xs transition flex items-center justify-center gap-1.5"
                                         >
                                             <span className="material-symbols-outlined text-base">person_search</span>
                                             <span>Lihat Profil Penemu</span>
@@ -1078,10 +1091,10 @@ export default function ClaimDetail() {
                                 </div>
 
                                 {/* Verifikasi Klaim */}
-                                <div className="bg-white rounded-2xl border border-ink-200 border-t-4 border-t-[#1E6862] shadow-sm p-5">
+                                <div className="bg-white rounded-xl border border-ink-200 border-t-4 border-t-[#1E6862] shadow-sm p-5">
                                     <div className="flex items-center justify-between pb-3 border-b border-ink-100">
                                         <h4 className="text-sm font-bold text-ink-900 flex items-center gap-1.5">
-                                            <span className="material-symbols-outlined text-[#1E6862] text-lg">verified_user</span>
+                                            <span className="material-symbols-outlined text-brand-700 text-lg">verified_user</span>
                                             Verifikasi Klaim
                                         </h4>
                                         {claim.status === 'pending' && (

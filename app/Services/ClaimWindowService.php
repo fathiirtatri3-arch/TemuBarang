@@ -261,7 +261,7 @@ class ClaimWindowService
         foreach (\App\Helpers\NotificationHelper::adminsOfRegion($report->region_id) as $admin) {
             \App\Helpers\NotificationHelper::sendOncePerReport(
                 $admin->id,
-                '📦 Barang Temuan Kedaluwarsa - Perlu Tindak Lanjut',
+                'Barang Temuan Kedaluwarsa - Perlu Tindak Lanjut',
                 "Masa klaim barang temuan \"{$report->item_name}\" (" .
                 ($report->region?->name ?? 'kelurahan') . ") telah habis. " .
                 "Barang TIDAK dianggap hilang dan TIDAK menjadi milik negara - barang masih tersimpan di kantor kelurahan " .
@@ -276,7 +276,7 @@ class ClaimWindowService
         if ($report->user_id) {
             \App\Helpers\NotificationHelper::sendOncePerReport(
                 $report->user_id,
-                '📦 Masa Klaim Barang Temuan Anda Berakhir',
+                'Masa Klaim Barang Temuan Anda Berakhir',
                 "Masa klaim untuk \"{$report->item_name}\" telah berakhir. Barang masih tersimpan di kantor kelurahan " .
                 "dan belum dilepas. Pemilik masih bisa menebusnya di kantor kelurahan.",
                 'info',

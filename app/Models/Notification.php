@@ -22,6 +22,15 @@ class Notification extends Model
         'is_read' => 'boolean',
     ];
 
+    public function getTitleAttribute($value)
+    {
+        if (!is_string($value)) {
+            return $value;
+        }
+        $cleaned = preg_replace('/^[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{FE0F}\s]+/u', '', $value);
+        return $cleaned !== '' ? $cleaned : 'Pembaruan Sistem';
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

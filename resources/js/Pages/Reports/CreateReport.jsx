@@ -1,8 +1,27 @@
 import { useState, useEffect } from 'react';
 import { Head, useForm, Link, router } from '@inertiajs/react';
+import { motion } from 'framer-motion';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import PetaSambikerep from '@/Components/GoogleMap';
 import { isValidImei, imeiErrorMessage, formatImei } from '@/services/imei';
+import { TypeBadge } from '@/Components/ui/StatusBadge';
+import { Reveal, EASE } from '@/Components/ui/Motion';
+
+const FALLBACK_CATEGORIES = [
+    'Elektronik',
+    'Dokumen & Surat',
+    'Pakaian & Aksesoris',
+    'Alat Tulis',
+    'Perlengkapan Makan & Minum',
+    'Dompet & Tas',
+    'Kartu & Identitas',
+    'Kunci',
+    'Perhiasan & Aksesoris',
+    'Kendaraan & Aksesoris',
+    'Anak & Bayi',
+    'Uang',
+    'Lainnya',
+];
 
 export default function CreateReport() {
     const [photoPreview, setPhotoPreview] = useState(null);
@@ -15,7 +34,9 @@ export default function CreateReport() {
     const [regions, setRegions] = useState([]);
     const [regionsLoading, setRegionsLoading] = useState(true);
     const [coordinates, setCoordinates] = useState(null);
-    
+    const [resolvingAddress, setResolvingAddress] = useState(false);
+    const [autoFilledFromMap, setAutoFilledFromMap] = useState(false);
+
     const { data, setData, post, processing, errors, reset } = useForm({
         type: 'lost',
         item_name: '',
@@ -33,12 +54,10 @@ export default function CreateReport() {
         imei_unreadable: false,
     });
 
-    // Barang elektronik memakai nomor seri/IMEI sebagai bukti kepemilikan
     const isElectronics = data.category === 'Elektronik';
     const imeiRequired = data.type === 'found' && isElectronics;
     const imeiPreview = formatImei(data.reported_imei);
-    
-    // Real-time validation
+
     useEffect(() => {
         const newErrors = {};
         if (data.item_name && data.item_name.length < 5) {
@@ -56,47 +75,29 @@ export default function CreateReport() {
     useEffect(() => {
         const fetchCategories = async () => {
             try {
-                const response = await fetch('/api/categories', {
-                    credentials: 'include'
-                });
-                const data = await response.json();
-                if (data.success) {
-                    setCategories(data.data);
-                } else {
-                    setCategories([
-                        'Elektronik', 'Dokumen & Surat', 'Pakaian & Aksesoris', 'Alat Tulis',
-                        'Perlengkapan Makan & Minum', 'Dompet & Tas', 'Kartu & Identitas', 'Kunci',
-                        'Perhiasan & Aksesoris', 'Kendaraan & Aksesoris', 'Anak & Bayi', 'Uang', 'Lainnya'
-                    ]);
-                }
-                } catch (error) {
-                    console.error('Error fetching categories:', error);
-                    setCategories([
-                        'Elektronik', 'Dokumen & Surat', 'Pakaian & Aksesoris', 'Alat Tulis',
-                        'Perlengkapan Makan & Minum', 'Dompet & Tas', 'Kartu & Identitas', 'Kunci',
-                        'Perhiasan & Aksesoris', 'Kendaraan & Aksesoris', 'Anak & Bayi', 'Uang', 'Lainnya'
-                    ]);
-                } finally {
-                    setCategoriesLoading(false);
-                }
-            };
-            fetchCategories();
-        }, []);
+                const response = await fetch('/api/categories', { credentials: 'include' });
+                const res = await response.json();
+                setCategories(res.success ? res.data : FALLBACK_CATEGORIES);
+            } catch {
+                setCategories(FALLBACK_CATEGORIES);
+            } finally {
+                setCategoriesLoading(false);
+            }
+        };
+        fetchCategories();
+    }, []);
 
-    // ⭐ TAMBAHKAN USEFFECT UNTUK FETCH REGIONS
     useEffect(() => {
         const fetchRegions = async () => {
             try {
                 const response = await fetch('/api/regions', {
                     credentials: 'include',
-                    headers: { 'Accept': 'application/json' }
+                    headers: { Accept: 'application/json' },
                 });
-                const data = await response.json();
-                if (data.success) {
-                    setRegions(data.data);
-                }
-            } catch (error) {
-                console.error('Error fetching regions:', error);
+                const res = await response.json();
+                if (res.success) setRegions(res.data);
+            } catch {
+                // abaikan error sementara
             } finally {
                 setRegionsLoading(false);
             }
@@ -104,78 +105,54 @@ export default function CreateReport() {
         fetchRegions();
     }, []);
 
-    const handlePhotoChange = (e) => {
-        const file = e.target.files[0];
-        console.log('File selected:', file);
-        
-        if (file) {
-            // Validasi ukuran
-            if (file.size > 2 * 1024 * 1024) {
-                showToast('Ukuran foto maksimal 2MB', 'error');
-                return;
-            }
-            // Validasi tipe
-            if (!['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
-                showToast('Format foto harus JPG atau PNG', 'error');
-                return;
-            }
-            
-            // Set data photo
-            setData('photo', file);
-            setHasPhoto(true);
-            
-            // Buat preview
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setPhotoPreview(reader.result);
-                console.log('Preview set:', reader.result.substring(0, 50));
-            };
-            reader.readAsDataURL(file);
-            
-            // Reset input agar bisa upload ulang
-            e.target.value = '';
-        }
+    const showToast = (message, type = 'success') => {
+        setToast({ show: true, message, type });
+        setTimeout(() => setToast({ show: false, message: '', type: '' }), 3200);
     };
-    
+
+    const handlePhotoChange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (file.size > 2 * 1024 * 1024) {
+            showToast('Ukuran foto maksimal 2MB.', 'error');
+            return;
+        }
+        if (!['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
+            showToast('Format foto harus JPG atau PNG.', 'error');
+            return;
+        }
+
+        setData('photo', file);
+        setHasPhoto(true);
+        const reader = new FileReader();
+        reader.onloadend = () => setPhotoPreview(reader.result);
+        reader.readAsDataURL(file);
+        e.target.value = '';
+    };
+
     const removePhoto = () => {
         setPhotoPreview(null);
         setData('photo', null);
         setHasPhoto(false);
-        document.getElementById('photo-input').value = '';
+        const input = document.getElementById('photo-input');
+        if (input) input.value = '';
     };
-    
-    const showToast = (message, type = 'success') => {
-        setToast({ show: true, message, type });
-        setTimeout(() => {
-            setToast({ show: false, message: '', type: '' });
-        }, 3000);
-    };
-    
+
     const handleSubmit = (e) => {
         e.preventDefault();
-        
-        console.log('Submitting form...');
-        console.log('Data:', data);
-        console.log('Has photo:', hasPhoto);
-        console.log('Photo file:', data.photo);
-        
-        // Validasi foto wajib
+
         if (!hasPhoto || !data.photo) {
-            showToast('Foto barang wajib diupload!', 'error');
+            showToast('Foto barang wajib diunggah.', 'error');
             return;
         }
-
-        // Ciri khusus rahasia hanya untuk barang temuan NON-elektronik.
-        // Untuk elektronik, wajib diisi nomor seri/IMEI.
         if (data.type === 'found' && !isElectronics && (data.secret_feature || '').trim().length < 5) {
-            showToast('Isi ciri khusus rahasia barang temuan (minimal 5 karakter)', 'error');
+            showToast('Isi ciri khusus rahasia barang temuan (minimal 5 karakter).', 'error');
             return;
         }
-
-        // Nomor seri / IMEI untuk barang elektronik
         if (imeiRequired && !data.imei_unreadable) {
             if (!data.reported_imei) {
-                showToast('Isi nomor seri/IMEI perangkat, atau tandai "tidak bisa membaca"', 'error');
+                showToast('Isi nomor seri/IMEI perangkat, atau tandai "tidak bisa membaca".', 'error');
                 return;
             }
             if (!isValidImei(data.reported_imei)) {
@@ -183,105 +160,141 @@ export default function CreateReport() {
                 return;
             }
         }
-
-        // Validate juga kalau diisi opsional (laporan barang hilang)
         if (!imeiRequired && data.reported_imei && !isValidImei(data.reported_imei)) {
             showToast(imeiErrorMessage(data.reported_imei), 'error');
             return;
         }
-
         if (!data.latitude || !data.longitude) {
-            showToast('Tandai lokasi di peta terlebih dahulu!', 'error');
+            showToast('Tandai lokasi di peta terlebih dahulu.', 'error');
+            return;
+        }
+        if (Object.keys(liveErrors).length > 0) {
+            showToast('Harap perbaiki isian yang masih belum valid.', 'error');
             return;
         }
 
-        if (Object.keys(liveErrors).length > 0) {
-            showToast('Harap perbaiki error yang ada', 'error');
-            return;
-        }
-        
         setShowConfirmModal(true);
     };
-    
+
     const confirmSubmit = () => {
         setShowConfirmModal(false);
-
         post('/reports', {
             forceFormData: true,
             onSuccess: () => {
-                showToast('Laporan berhasil dikirim!', 'success');
+                showToast('Laporan berhasil dikirim.', 'success');
                 reset();
                 setPhotoPreview(null);
                 setHasPhoto(false);
                 setCoordinates(null);
-                setTimeout(() => {
-                    router.visit('/reports');
-                }, 1500);
+                setTimeout(() => router.visit('/reports'), 1200);
             },
-            onError: (errors) => {
-                console.error('Submit errors:', errors);
+            onError: (err) => {
                 showToast(
-                    errors.error || errors.item_name || errors.description || errors.photo || errors.latitude || errors.secret_feature || errors.reported_imei || 'Gagal mengirim laporan. Cek kembali data Anda.',
-                    'error'
+                    err.error ||
+                        err.item_name ||
+                        err.description ||
+                        err.photo ||
+                        err.latitude ||
+                        err.secret_feature ||
+                        err.reported_imei ||
+                        'Gagal mengirim laporan. Periksa kembali data Anda.',
+                    'error',
                 );
             },
         });
     };
-    
+
     const today = new Date().toISOString().split('T')[0];
-    const selectedRegionName = regions.find(r => String(r.id) === String(data.region_id))?.name;
-    
+    const selectedRegionName = regions.find((r) => String(r.id) === String(data.region_id))?.name;
+
+    // Checklist kelengkapan real-time
+    const hasIdentity = data.item_name.trim().length >= 5 && Boolean(data.category) && Boolean(data.date);
+    const hasLocation = Boolean(data.region_id) && data.location.trim().length >= 3 && Boolean(data.latitude && data.longitude);
+    const hasSecurityProof =
+        data.type === 'lost'
+            ? true
+            : isElectronics
+                ? data.imei_unreadable || isValidImei(data.reported_imei)
+                : (data.secret_feature || '').trim().length >= 5;
+
+    const checklist = [
+        { label: 'Nama barang, kategori & tanggal', done: hasIdentity },
+        { label: 'Kelurahan, lokasi & titik peta', done: hasLocation },
+        { label: 'Foto barang (JPG/PNG)', done: hasPhoto },
+        ...(data.type === 'found'
+            ? [{ label: isElectronics ? 'Nomor IMEI / status terbaca' : 'Ciri khusus rahasia', done: hasSecurityProof }]
+            : []),
+    ];
+
+    const completedCount = checklist.filter((c) => c.done).length;
+    const progressPct = Math.round((completedCount / checklist.length) * 100);
+
+    const inputClass = (hasErr) =>
+        `w-full px-3.5 py-2.5 rounded-lg border text-sm bg-white text-ink-950 placeholder:text-ink-400 focus:outline-none focus:ring-1 transition-colors ${
+            hasErr
+                ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500'
+                : 'border-ink-200 focus:border-brand-600 focus:ring-brand-600'
+        }`;
+
     return (
         <AuthenticatedLayout>
             <Head title="Buat Laporan" />
-            {/* Toast Notification */}
+
+            {/* Toast */}
             {toast.show && (
-                <div className="fixed top-5 right-5 z-50 animate-slideIn">
-                    <div className={`rounded-lg shadow-lg p-4 flex items-center gap-3 ${
-                        toast.type === 'success' ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'
-                    }`}>
-                        {toast.type === 'success' ? (
-                            <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
-                        ) : (
-                            <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        )}
-                        <span className={`text-sm font-medium ${toast.type === 'success' ? 'text-green-800' : 'text-red-800'}`}>
-                            {toast.message}
+                <div className="fixed top-5 right-5 z-50">
+                    <div
+                        className={`rounded-lg shadow-lg px-4 py-3 border text-xs font-semibold flex items-center gap-2 ${
+                            toast.type === 'success'
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                                : 'bg-rose-50 border-rose-200 text-rose-900'
+                        }`}
+                    >
+                        <span className="material-symbols-outlined text-[17px]">
+                            {toast.type === 'success' ? 'check_circle' : 'error'}
                         </span>
+                        <span>{toast.message}</span>
                     </div>
                 </div>
             )}
-            
-            {/* Confirmation Modal */}
+
+            {/* Modal Konfirmasi */}
             {showConfirmModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center animate-fadeIn">
-                    <div className="bg-white rounded-xl shadow-xl max-w-md w-full mx-4 p-6 animate-scaleIn">
-                        <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 bg-brand-100 rounded-full flex items-center justify-center">
-                                <svg className="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                            <h3 className="text-lg font-semibold text-ink-900">Konfirmasi Laporan</h3>
-                        </div>
-                        <p className="text-ink-600 mb-6">
-                            Apakah data yang Anda masukkan sudah benar? Pastikan informasi barang sudah lengkap dan akurat.
+                <div className="fixed inset-0 bg-ink-950/55 z-50 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-xl border border-ink-200 shadow-2xl max-w-md w-full p-6">
+                        <h3 className="text-base font-bold text-ink-950">Konfirmasi Kirim Laporan</h3>
+                        <p className="text-xs text-ink-600 mt-2 leading-relaxed">
+                            Pastikan nama barang, lokasi peta, dan foto sudah sesuai. Setelah dikirim, laporan akan diperiksa oleh admin kelurahan sebelum masuk pencocokan AI.
                         </p>
-                        <div className="flex gap-3 justify-end">
+                        <div className="mt-4 p-3 rounded-lg bg-ink-50 border border-ink-200 text-xs space-y-1">
+                            <div className="flex justify-between gap-2">
+                                <span className="text-ink-500">Jenis</span>
+                                <span className="font-semibold text-ink-900">
+                                    {data.type === 'lost' ? 'Barang Hilang' : 'Barang Temuan'}
+                                </span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                                <span className="text-ink-500">Barang</span>
+                                <span className="font-semibold text-ink-900 truncate">{data.item_name}</span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                                <span className="text-ink-500">Wilayah</span>
+                                <span className="font-semibold text-ink-900">{selectedRegionName || '-'}</span>
+                            </div>
+                        </div>
+                        <div className="flex gap-2.5 justify-end mt-5">
                             <button
+                                type="button"
                                 onClick={() => setShowConfirmModal(false)}
-                                className="px-4 py-2 border border-ink-300 rounded-lg text-ink-700 hover:bg-ink-50 transition"
+                                className="px-4 py-2 border border-ink-200 rounded-lg text-ink-700 hover:bg-ink-50 text-xs font-semibold"
                             >
-                                Batal
+                                Periksa Lagi
                             </button>
                             <button
+                                type="button"
                                 onClick={confirmSubmit}
                                 disabled={processing}
-                                className="px-5 py-2 bg-brand-700 text-white rounded-full text-sm font-semibold hover:bg-brand-800 transition disabled:opacity-50"
+                                className="px-4 py-2 bg-brand-700 text-white rounded-lg hover:bg-brand-800 text-xs font-semibold disabled:opacity-50"
                             >
                                 {processing ? 'Menyimpan...' : 'Ya, Kirim Laporan'}
                             </button>
@@ -289,315 +302,296 @@ export default function CreateReport() {
                     </div>
                 </div>
             )}
-            
-            <div className="min-h-screen bg-[#F3F1EA]">
-                <div className="w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-10 relative">
-                    {/* Editorial Page Header */}
-                    <header className="mb-8 pb-6 border-b border-ink-200">
-                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                            <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-500">
-                                    Formulir Pelaporan
-                                </p>
-                                <h2 className="mt-1.5 text-2xl sm:text-3xl font-semibold text-ink-950 tracking-[-0.025em]">Buat Laporan Baru</h2>
-                                <p className="text-ink-500 text-sm mt-1">Lengkapi data barang, foto, dan titik peta untuk mempercepat proses pencocokan.</p>
+
+            <div className="w-full px-5 sm:px-8 py-6 space-y-6">
+                {/* Clean Editorial Header (Tanpa Banner Hijau) + Progress Bar Kelengkapan */}
+                <Reveal>
+                    <header className="pb-5 border-b border-ink-200 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                        <div>
+                            <nav className="flex items-center gap-1.5 text-xs text-ink-500 mb-1.5">
+                                <Link href="/reports" className="hover:text-brand-700 transition-colors">
+                                    Laporan
+                                </Link>
+                                <span>/</span>
+                                <span className="font-semibold text-ink-900">Buat Baru</span>
+                            </nav>
+                            <h1 className="text-2xl sm:text-3xl font-bold text-ink-950 tracking-[-0.025em]">
+                                Buat Laporan Baru
+                            </h1>
+                            <p className="text-xs sm:text-sm text-ink-500 mt-1">
+                                Isi data barang, tandai peta Kecamatan Sambikerep, dan unggah foto agar pencocokan AI bekerja akurat.
+                            </p>
+                        </div>
+
+                        <div className="w-full md:w-64 shrink-0">
+                            <div className="flex items-center justify-between text-xs mb-1.5">
+                                <span className="font-semibold text-ink-600">Kelengkapan formulir</span>
+                                <span className="font-bold text-brand-700 tabular-nums">{progressPct}%</span>
+                            </div>
+                            <div className="h-2 w-full rounded-full bg-ink-200 overflow-hidden">
+                                <motion.div
+                                    className="h-full rounded-full bg-brand-600"
+                                    animate={{ width: `${progressPct}%` }}
+                                    transition={{ duration: 0.4, ease: EASE }}
+                                />
                             </div>
                         </div>
                     </header>
+                </Reveal>
 
-                    {/* Main Layout Grid */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                        {/* Form Section - Left */}
-                        <div className="lg:col-span-8 space-y-6">
-                            <div className="bg-white rounded-3xl p-6 shadow-sm border border-ink-100 relative">
-                                {/* Form Type Switcher */}
-                                <div className="flex justify-center mb-6">
-                                    <div className="bg-ink-50 p-1.5 rounded-2xl flex gap-1 w-full max-w-md border border-ink-200">
-                                        <button
-                                            type="button"
-                                            className={`flex-1 py-3.5 rounded-xl font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2 ${
-                                                data.type === 'lost' 
-                                                    ? 'bg-white shadow-md text-[#1E6862]' 
-                                                    : 'text-ink-500 hover:bg-ink-100'
-                                            }`}
-                                            onClick={() => setData('type', 'lost')}
-                                        >
-                                            <span className="material-symbols-outlined text-lg">zoom_in</span>
-                                            Barang Hilang
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className={`flex-1 py-3.5 rounded-xl font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2 ${
-                                                data.type === 'found' 
-                                                    ? 'bg-white shadow-md text-[#1E6862]' 
-                                                    : 'text-ink-500 hover:bg-ink-100'
-                                            }`}
-                                            onClick={() => setData('type', 'found')}
-                                        >
-                                            <span className="material-symbols-outlined text-lg">inventory</span>
-                                            Barang Temuan
-                                        </button>
+                {/* Main Studio Grid: Form Modular (8 Kolom) + Sticky Live Preview (4 Kolom) */}
+                <form onSubmit={handleSubmit} className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                    <div className="xl:col-span-8 space-y-5">
+                        {/* Pilihan Jenis Laporan: 2 Kartu Taktil */}
+                        <Reveal delay={0.04}>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setData('type', 'lost')}
+                                    className={`text-left p-4 rounded-xl border transition-all flex items-start gap-3.5 ${
+                                        data.type === 'lost'
+                                            ? 'bg-white border-rose-500 ring-2 ring-rose-500/15'
+                                            : 'bg-white/70 border-ink-200 hover:border-ink-300'
+                                    }`}
+                                >
+                                    <span
+                                        className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+                                            data.type === 'lost'
+                                                ? 'bg-rose-50 text-rose-700'
+                                                : 'bg-ink-100 text-ink-500'
+                                        }`}
+                                    >
+                                        <span className="material-symbols-outlined text-[20px]">search</span>
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-sm font-bold text-ink-950">Barang Hilang</span>
+                                            <span
+                                                className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                                                    data.type === 'lost'
+                                                        ? 'border-rose-600 bg-rose-600'
+                                                        : 'border-ink-300'
+                                                }`}
+                                            >
+                                                {data.type === 'lost' && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                                            </span>
+                                        </div>
+                                        <p className="text-xs text-ink-500 mt-0.5 leading-relaxed">
+                                            Saya kehilangan barang dan ingin dicocokkan dengan temuan warga.
+                                        </p>
                                     </div>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setData('type', 'found')}
+                                    className={`text-left p-4 rounded-xl border transition-all flex items-start gap-3.5 ${
+                                        data.type === 'found'
+                                            ? 'bg-white border-brand-600 ring-2 ring-brand-600/15'
+                                            : 'bg-white/70 border-ink-200 hover:border-ink-300'
+                                    }`}
+                                >
+                                    <span
+                                        className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+                                            data.type === 'found'
+                                                ? 'bg-brand-50 text-brand-700'
+                                                : 'bg-ink-100 text-ink-500'
+                                        }`}
+                                    >
+                                        <span className="material-symbols-outlined text-[20px]">inventory_2</span>
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-sm font-bold text-ink-950">Barang Temuan</span>
+                                            <span
+                                                className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                                                    data.type === 'found'
+                                                        ? 'border-brand-700 bg-brand-700'
+                                                        : 'border-ink-300'
+                                                }`}
+                                            >
+                                                {data.type === 'found' && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                                            </span>
+                                        </div>
+                                        <p className="text-xs text-ink-500 mt-0.5 leading-relaxed">
+                                            Saya menemukan barang dan akan menyerahkannya ke kantor kelurahan.
+                                        </p>
+                                    </div>
+                                </button>
+                            </div>
+                        </Reveal>
+
+                        {/* PANEL 01: Identitas & Detail Barang */}
+                        <Reveal delay={0.08}>
+                            <section className="panel overflow-hidden">
+                                <div className="panel-head">
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="text-xs font-extrabold text-brand-700 tabular-nums">01</span>
+                                        <h2 className="text-sm font-bold text-ink-950">Identitas &amp; Deskripsi Barang</h2>
+                                    </div>
+                                    <span className="text-[11px] text-ink-400">Wajib diisi (*)</span>
                                 </div>
 
-                                {/* Form Grid */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                                <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     {/* Nama Barang */}
-                                    <div className="col-span-2">
-                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
-                                            Nama Barang <span className="text-red-500">*</span>
+                                    <div className="sm:col-span-2">
+                                        <label className="block text-xs font-semibold text-ink-700 mb-1.5">
+                                            Nama Barang <span className="text-rose-600">*</span>
                                         </label>
                                         <input
                                             type="text"
                                             value={data.item_name}
                                             onChange={(e) => setData('item_name', e.target.value)}
-                                            className={`w-full px-5 py-4 rounded-2xl border ${
-                                                (errors.item_name || liveErrors.item_name) ? 'border-red-500' : 'border-ink-200'
-                                            } bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300`}
-                                            placeholder="Contoh: Botol Minum Hydro Flask"
+                                            className={inputClass(errors.item_name || liveErrors.item_name)}
+                                            placeholder="Contoh: Dompet Kulit Coklat, Kunci Motor Honda, HP Samsung A54"
                                             required
                                         />
-                                        {liveErrors.item_name && <p className="mt-1 text-xs text-red-500">{liveErrors.item_name}</p>}
-                                        {!liveErrors.item_name && data.item_name && data.item_name.length >= 3 && (
-                                            <p className="mt-1 text-xs text-green-600">✓ Nama barang valid</p>
+                                        {(liveErrors.item_name || errors.item_name) && (
+                                            <p className="mt-1 text-xs text-rose-600">{liveErrors.item_name || errors.item_name}</p>
                                         )}
-                                        {errors.item_name && <p className="mt-1 text-xs text-red-500">{errors.item_name}</p>}
                                     </div>
 
                                     {/* Kategori */}
                                     <div>
-                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
-                                            Kategori <span className="text-red-500">*</span>
+                                        <label className="block text-xs font-semibold text-ink-700 mb-1.5">
+                                            Kategori <span className="text-rose-600">*</span>
                                         </label>
-                                        <div className="relative">
-                                            <select
-                                                value={data.category}
-                                                onChange={(e) => setData('category', e.target.value)}
-                                                className={`w-full px-5 py-4 rounded-2xl border ${
-                                                    errors.category ? 'border-red-500' : 'border-ink-200'
-                                                } bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300 appearance-none`}
-                                                required
-                                            >
-                                                <option value="">Pilih Kategori</option>
-                                                {categories.map(cat => (
-                                                    <option key={cat} value={cat}>{cat}</option>
-                                                ))}
-                                            </select>
-                                            <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-ink-400">expand_more</span>
-                                        </div>
-                                        {errors.category && <p className="mt-1 text-xs text-red-500">{errors.category}</p>}
-                                        {['Dokumen & Surat', 'Kartu & Identitas', 'Uang'].includes(data.category) && (
-                                            <p className="mt-1.5 text-xs text-ink-600 flex items-start gap-1.5">
-                                                <span className="material-symbols-outlined text-sm text-ink-500">visibility_off</span>
-                                                <span>Foto kategori ini disamarkan otomatis untuk publik karena berisi data identitas. Admin kelurahan tetap melihat foto aslinya.</span>
-                                            </p>
-                                        )}
-                                        {data.category === 'Elektronik' && (
-                                            <p className="mt-1.5 text-xs text-ink-600 flex items-start gap-1.5">
-                                                <span className="material-symbols-outlined text-sm text-ink-500">photo_camera</span>
-                                                <span>Foto barang elektronik ditampilkan normal agar mudah dikenali. Kalau foto ini memuat data pribadi (mis. layar KTP), sistem akan menyamarkannya secara otomatis.</span>
-                                            </p>
-                                        )}
+                                        <select
+                                            value={data.category}
+                                            onChange={(e) => setData('category', e.target.value)}
+                                            disabled={categoriesLoading}
+                                            className={inputClass(errors.category)}
+                                            required
+                                        >
+                                            <option value="">{categoriesLoading ? 'Memuat...' : 'Pilih Kategori'}</option>
+                                            {categories.map((cat) => (
+                                                <option key={cat} value={cat}>
+                                                    {cat}
+                                                </option>
+                                            ))}
+                                        </select>
+                                        {errors.category && <p className="mt-1 text-xs text-rose-600">{errors.category}</p>}
                                     </div>
 
                                     {/* Warna */}
                                     <div>
-                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">Warna Utama</label>
+                                        <label className="block text-xs font-semibold text-ink-700 mb-1.5">Warna Utama</label>
                                         <input
                                             type="text"
                                             value={data.color}
                                             onChange={(e) => setData('color', e.target.value)}
-                                            className="w-full px-5 py-4 rounded-2xl border border-ink-200 bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300"
-                                            placeholder="Contoh: Hitam, Biru"
+                                            className={inputClass(errors.color)}
+                                            placeholder="Contoh: Hitam, Biru Tua, Putih"
                                         />
-                                        {errors.color && <p className="mt-1 text-xs text-red-500">{errors.color}</p>}
                                     </div>
 
-                                    {/* ⭐ KELURAHAN (TAMBAHKAN DI SINI) ⭐ */}
-                                    <div>
-                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
-                                            Kelurahan <span className="text-red-500">*</span>
+                                    {/* Tanggal Kejadian */}
+                                    <div className="sm:col-span-2">
+                                        <label className="block text-xs font-semibold text-ink-700 mb-1.5">
+                                            Tanggal {data.type === 'lost' ? 'Kehilangan' : 'Penemuan'}{' '}
+                                            <span className="text-rose-600">*</span>
                                         </label>
-                                        <div className="relative group">
-                                            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-ink-400 group-focus-within:text-[#1E6862] transition-colors">map</span>
-                                            <select
-                                                value={data.region_id}
-                                                onChange={(e) => setData('region_id', e.target.value)}
-                                                className={`w-full pl-12 pr-5 py-4 rounded-2xl border ${
-                                                    errors.region_id ? 'border-red-500' : 'border-ink-200'
-                                                } bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300 appearance-none`}
-                                                required
-                                            >
-                                                <option value="">Pilih Kelurahan</option>
-                                                {regionsLoading ? (
-                                                    <option disabled>Memuat...</option>
-                                                ) : (
-                                                    regions.map(region => (
-                                                        <option key={region.id} value={region.id}>{region.name}</option>
-                                                    ))
-                                                )}
-                                            </select>
-                                            <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-ink-400">expand_more</span>
-                                        </div>
-                                        {errors.region_id && <p className="mt-1 text-xs text-red-500">{errors.region_id}</p>}
-                                    </div>
-
-                                    {/* Lokasi */}
-                                    <div>
-                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
-                                            Lokasi <span className="text-red-500">*</span>
-                                        </label>
-                                        <div className="relative group">
-                                            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-ink-400 group-focus-within:text-[#1E6862] transition-colors">location_on</span>
-                                            <input
-                                                type="text"
-                                                value={data.location}
-                                                onChange={(e) => setData('location', e.target.value)}
-                                                className={`w-full pl-12 pr-5 py-4 rounded-2xl border ${
-                                                    (errors.location || liveErrors.location) ? 'border-red-500' : 'border-ink-200'
-                                                } bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300`}
-                                                placeholder="Contoh: Jl. Raya Jelidro, depan pasar"
-                                                required
-                                            />
-                                        </div>
-                                        {liveErrors.location && <p className="mt-1 text-xs text-red-500">{liveErrors.location}</p>}
-                                        {!liveErrors.location && data.location && data.location.length >= 3 && (
-                                            <p className="mt-1 text-xs text-green-600">✓ Lokasi valid</p>
+                                        <input
+                                            type="date"
+                                            value={data.date}
+                                            onChange={(e) => setData('date', e.target.value)}
+                                            max={today}
+                                            className={inputClass(errors.date || liveErrors.date)}
+                                            required
+                                        />
+                                        {(liveErrors.date || errors.date) && (
+                                            <p className="mt-1 text-xs text-rose-600">{liveErrors.date || errors.date}</p>
                                         )}
-                                        {errors.location && <p className="mt-1 text-xs text-red-500">{errors.location}</p>}
-                                    </div>
-
-                                    {/* ⭐ PETA INTERAKTIF - TAMBAHKAN DI SINI ⭐ */}
-                                    <div className="col-span-2">
-                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
-                                            Tandai Lokasi di Peta <span className="text-red-500">*</span>
-                                        </label>
-                                        <PetaSambikerep 
-                                            onLocationSelect={(coords) => {
-                                                setCoordinates(coords);
-                                                setData(prev => ({ ...prev, latitude: coords.lat, longitude: coords.lng }));
-                                            }}
-                                        />
-                                        <p className="text-xs text-ink-500 mt-2">
-                                            Klik pada peta untuk menandai lokasi barang.
-                                        </p>
-                                    </div>
-
-                                    {/* Tanggal */}
-                                    <div>
-                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
-                                            Tanggal Kejadian <span className="text-red-500">*</span>
-                                        </label>
-                                        <div className="relative group">
-                                            <input
-                                                type="date"
-                                                value={data.date}
-                                                onChange={(e) => setData('date', e.target.value)}
-                                                max={today}
-                                                className={`w-full px-4 py-3.5 rounded-xl border ${
-                                                    (errors.date || liveErrors.date) ? 'border-red-500' : 'border-ink-300'
-                                                } bg-white outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 transition-all`}
-                                                required
-                                            />
-                                        </div>
-                                        {liveErrors.date && <p className="mt-1 text-xs text-red-500">{liveErrors.date}</p>}
-                                        {errors.date && <p className="mt-1 text-xs text-red-500">{errors.date}</p>}
                                     </div>
 
                                     {/* Deskripsi */}
-                                    <div className="col-span-2">
-                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">Deskripsi Detail</label>
+                                    <div className="sm:col-span-2">
+                                        <div className="flex items-center justify-between mb-1.5">
+                                            <label className="text-xs font-semibold text-ink-700">Deskripsi Detail</label>
+                                            <span className="text-[11px] text-ink-400 tabular-nums">
+                                                {data.description.length}/500
+                                            </span>
+                                        </div>
                                         <textarea
                                             value={data.description}
                                             onChange={(e) => setData('description', e.target.value)}
-                                            className="w-full px-5 py-4 rounded-2xl border border-ink-200 bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300 resize-none"
-                                            placeholder="Ceritakan ciri khas barang, logo tertentu, atau kondisi saat terakhir dilihat..."
-                                            rows="4"
+                                            className={`${inputClass(errors.description)} resize-none`}
+                                            placeholder="Ceritakan merek, kondisi fisik, atau ciri umum yang membantu identifikasi..."
+                                            rows="3"
                                             maxLength="500"
                                         />
-                                        <div className="text-right text-xs text-ink-400 mt-1">
-                                            {data.description.length}/500 karakter
-                                        </div>
-                                        {errors.description && <p className="mt-1 text-xs text-red-500">{errors.description}</p>}
+                                        {errors.description && <p className="mt-1 text-xs text-rose-600">{errors.description}</p>}
                                     </div>
 
-                                    {/* Barang temuan: info penyerahan + ciri khusus rahasia */}
+                                    {/* Blok Khusus Barang Temuan */}
                                     {data.type === 'found' && (
-                                        <div className="col-span-2 space-y-4">
-                                            <div className="flex gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200">
-                                                <span className="material-symbols-outlined text-amber-600">home_work</span>
-                                                <p className="text-sm text-amber-800 leading-relaxed">
-                                                    Setelah laporan diverifikasi, <strong>serahkan barang ke kantor {selectedRegionName || 'kelurahan yang Anda pilih'}</strong> agar bisa diberikan kepada pemiliknya dengan aman. Mohon jangan menyimpan barang sendiri.
+                                        <div className="sm:col-span-2 pt-3 border-t border-ink-200 space-y-4">
+                                            <div className="flex items-start gap-2.5 p-3.5 rounded-lg bg-saffron-50 border border-saffron-500/35 text-xs text-ink-800 leading-relaxed">
+                                                <span className="material-symbols-outlined text-[18px] text-saffron-700 shrink-0 mt-0.5">
+                                                    home_work
+                                                </span>
+                                                <p>
+                                                    Setelah laporan diverifikasi, serahkan barang ke{' '}
+                                                    <strong>kantor {selectedRegionName || 'kelurahan yang Anda pilih'}</strong> agar tersimpan aman hingga diambil pemiliknya.
                                                 </p>
                                             </div>
 
-                                            {!isElectronics && (
+                                            {!isElectronics ? (
                                                 <div>
-                                                    <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
-                                                        Ciri Khusus Rahasia <span className="text-red-500">*</span>
+                                                    <label className="block text-xs font-semibold text-ink-700 mb-1.5">
+                                                        Ciri Khusus Rahasia <span className="text-rose-600">*</span>
                                                     </label>
-                                                    <div className="relative group">
-                                                        <span className="material-symbols-outlined absolute left-4 top-4 text-ink-400 group-focus-within:text-[#1E6862] transition-colors">lock</span>
-                                                        <textarea
-                                                            value={data.secret_feature}
-                                                            onChange={(e) => setData('secret_feature', e.target.value)}
-                                                            className={`w-full pl-12 pr-5 py-4 rounded-2xl border ${
-                                                                errors.secret_feature ? 'border-red-500' : 'border-ink-200'
-                                                            } bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300 resize-none`}
-                                                            placeholder="Contoh: wallpaper HP foto kucing, isi dompet ada struk Indomaret, ada goresan di bagian dalam tutup"
-                                                            rows="3"
-                                                            maxLength="255"
-                                                        />
-                                                    </div>
-                                                    <p className="mt-1.5 text-xs text-ink-500">
-                                                        Tidak ditampilkan ke publik. Hanya dilihat admin kelurahan untuk mencocokkan jawaban pemilik saat klaim. Jangan tulis ciri ini di kolom Deskripsi.
+                                                    <textarea
+                                                        value={data.secret_feature}
+                                                        onChange={(e) => setData('secret_feature', e.target.value)}
+                                                        className={`${inputClass(errors.secret_feature)} resize-none`}
+                                                        placeholder="Contoh: isi dompet ada struk Indomaret, ada stiker kecil di bagian dalam"
+                                                        rows="2"
+                                                        maxLength="255"
+                                                    />
+                                                    <p className="mt-1 text-[11px] text-ink-500">
+                                                        Dirahasiakan dari publik — hanya dipakai admin kelurahan untuk menguji pengklaim.
                                                     </p>
-                                                    {errors.secret_feature && <p className="mt-1 text-xs text-red-500">{errors.secret_feature}</p>}
+                                                    {errors.secret_feature && (
+                                                        <p className="mt-1 text-xs text-rose-600">{errors.secret_feature}</p>
+                                                    )}
                                                 </div>
-                                            )}
-
-                                            {/* Barang elektronik: nomor seri / IMEI menggantikan ciri rahasia */}
-                                            {isElectronics && (
-                                                <div className="rounded-2xl border-2 border-brand-100 bg-brand-50/50 p-4 space-y-3">
-                                                    <div className="flex gap-3">
-                                                        <span className="material-symbols-outlined text-[#1E6862]">pin</span>
-                                                        <div>
-                                                            <p className="text-sm font-semibold text-ink-800">Nomor Seri / IMEI</p>
-                                                            <p className="text-xs text-ink-600 mt-0.5">
-                                                                Untuk barang elektronik, nomor seri adalah bukti kepemilikan yang paling kuat. Admin akan membacanya langsung dari perangkat dan membandingkannya.
-                                                            </p>
-                                                        </div>
-                                                    </div>
-
+                                            ) : (
+                                                <div className="p-4 rounded-lg border border-brand-200 bg-brand-50/50 space-y-3">
                                                     <div>
-                                                        <label className="block font-semibold text-sm mb-2 text-ink-800">
-                                                            Nomor Seri / IMEI <span className="text-red-500">*</span>
-                                                        </label>
-                                                        <div className="relative group">
-                                                            <span className="material-symbols-outlined absolute left-4 top-3.5 text-ink-400 group-focus-within:text-[#1E6862] transition-colors">numbers</span>
-                                                            <input
-                                                                type="text"
-                                                                inputMode="numeric"
-                                                                value={data.reported_imei}
-                                                                onChange={(e) => setData('reported_imei', e.target.value.replace(/[^\d\s-]/g, ''))}
-                                                                disabled={data.imei_unreadable}
-                                                                className={`w-full pl-12 pr-5 py-3.5 rounded-2xl border ${
-                                                                    errors.reported_imei ? 'border-red-500' : 'border-ink-200'
-                                                                } bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300 disabled:bg-ink-100 disabled:text-ink-400`}
-                                                                placeholder="352099001761481 (15 digit)"
-                                                                maxLength="25"
-                                                            />
-                                                        </div>
-                                                        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-ink-500">
-                                                            <span>Ditulis sebagai: <strong className="text-ink-700">{imeiPreview || '—'}</strong></span>
-                                                            {imeiPreview && !isValidImei(data.reported_imei) && (
-                                                                <span className="text-red-500 font-medium">checksum belum valid</span>
-                                                            )}
-                                                        </div>
-                                                        {errors.reported_imei && <p className="mt-1 text-xs text-red-500">{errors.reported_imei}</p>}
+                                                        <p className="text-xs font-bold text-brand-900">
+                                                            Nomor Seri / IMEI Perangkat Elektronik *
+                                                        </p>
+                                                        <p className="text-[11px] text-ink-600 mt-0.5">
+                                                            IMEI 15 digit menjadi bukti kepemilikan utama dan akan dibandingkan dengan fisik perangkat.
+                                                        </p>
                                                     </div>
 
-                                                    <label className="flex items-start gap-3 cursor-pointer select-none">
+                                                    <input
+                                                        type="text"
+                                                        inputMode="numeric"
+                                                        value={data.reported_imei}
+                                                        onChange={(e) =>
+                                                            setData('reported_imei', e.target.value.replace(/[^\d\s-]/g, ''))
+                                                        }
+                                                        disabled={data.imei_unreadable}
+                                                        className={`${inputClass(errors.reported_imei)} font-mono disabled:bg-ink-100 disabled:text-ink-400`}
+                                                        placeholder="352099001761481 (15 digit)"
+                                                        maxLength="25"
+                                                    />
+                                                    {imeiPreview && (
+                                                        <p className="text-[11px] text-ink-600">
+                                                            Format: <strong className="font-mono">{imeiPreview}</strong>{' '}
+                                                            {!isValidImei(data.reported_imei) && (
+                                                                <span className="text-rose-600 font-semibold">· checksum belum valid</span>
+                                                            )}
+                                                        </p>
+                                                    )}
+                                                    {errors.reported_imei && (
+                                                        <p className="text-xs text-rose-600">{errors.reported_imei}</p>
+                                                    )}
+
+                                                    <label className="flex items-start gap-2.5 cursor-pointer text-xs text-ink-700">
                                                         <input
                                                             type="checkbox"
                                                             checked={data.imei_unreadable}
@@ -605,13 +599,10 @@ export default function CreateReport() {
                                                                 setData('imei_unreadable', e.target.checked);
                                                                 if (e.target.checked) setData('reported_imei', '');
                                                             }}
-                                                            className="mt-0.5 w-4 h-4 rounded border-ink-300 text-[#1E6862] focus:ring-[#1E6862]"
+                                                            className="mt-0.5 w-4 h-4 rounded border-ink-300 text-brand-700 focus:ring-brand-600"
                                                         />
-                                                        <span className="text-sm text-ink-700">
-                                                            <strong>Tidak bisa membaca</strong> — perangkat mati, terkunci, atau nomornya sudah aus.
-                                                            <span className="block text-xs text-ink-500 mt-0.5">
-                                                                Admin akan membaca nomornya sendiri saat menerima barang di kantor kelurahan.
-                                                            </span>
+                                                        <span>
+                                                            <strong>Tidak bisa membaca IMEI</strong> — perangkat mati/terkunci/aus (akan dicatat admin di kelurahan).
                                                         </span>
                                                     </label>
                                                 </div>
@@ -619,207 +610,366 @@ export default function CreateReport() {
                                         </div>
                                     )}
 
-                                    {/* Barang hilang kategori elektronik: IMEI opsional sebagai petunjuk */}
+                                    {/* Barang Hilang Elektronik: IMEI Opsional */}
                                     {data.type === 'lost' && isElectronics && (
-                                        <div className="col-span-2 rounded-2xl border-2 border-brand-100 bg-brand-50/50 p-4 space-y-3">
-                                            <div className="flex gap-3">
-                                                <span className="material-symbols-outlined text-[#1E6862]">numbers</span>
-                                                <div>
-                                                    <p className="text-sm font-semibold text-ink-800">Nomor Seri / IMEI <span className="text-ink-500 font-normal">(opsional)</span></p>
-                                                    <p className="text-xs text-ink-600 mt-0.5">
-                                                        Kalau Anda masih remember nomor serinya, isi di sini. Ini akan sangat membantu proses pencocokan.
-                                                    </p>
-                                                </div>
+                                        <div className="sm:col-span-2 p-4 rounded-lg border border-brand-200 bg-brand-50/40 space-y-2.5">
+                                            <div>
+                                                <p className="text-xs font-bold text-brand-900">
+                                                    Nomor Seri / IMEI <span className="font-normal text-ink-500">(opsional)</span>
+                                                </p>
+                                                <p className="text-[11px] text-ink-600 mt-0.5">
+                                                    Jika Anda masih mengingat nomor IMEI (dari dus/nota/akun Google), isi di sini untuk mempercepat pencocokan 100%.
+                                                </p>
                                             </div>
-
-                                            <div className="relative group">
-                                                <span className="material-symbols-outlined absolute left-4 top-3.5 text-ink-400 group-focus-within:text-[#1E6862] transition-colors">numbers</span>
-                                                <input
-                                                    type="text"
-                                                    inputMode="numeric"
-                                                    value={data.reported_imei}
-                                                    onChange={(e) => setData('reported_imei', e.target.value.replace(/[^\d\s-]/g, ''))}
-                                                    className={`w-full pl-12 pr-5 py-3.5 rounded-2xl border ${
-                                                        errors.reported_imei ? 'border-red-500' : 'border-ink-200'
-                                                    } bg-white outline-none focus:ring-4 focus:ring-brand-500 transition-all duration-300`}
-                                                    placeholder="352099001761481 (15 digit)"
-                                                    maxLength="25"
-                                                />
-                                            </div>
+                                            <input
+                                                type="text"
+                                                inputMode="numeric"
+                                                value={data.reported_imei}
+                                                onChange={(e) =>
+                                                    setData('reported_imei', e.target.value.replace(/[^\d\s-]/g, ''))
+                                                }
+                                                className={`${inputClass(errors.reported_imei)} font-mono`}
+                                                placeholder="352099001761481 (15 digit)"
+                                                maxLength="25"
+                                            />
                                             {imeiPreview && (
-                                                <p className="text-xs text-ink-500">
-                                                    Ditulis sebagai: <strong className="text-ink-700">{imeiPreview}</strong>
+                                                <p className="text-[11px] text-ink-600">
+                                                    Format: <strong className="font-mono">{imeiPreview}</strong>
                                                     {!isValidImei(data.reported_imei) && (
-                                                        <span className="text-red-500 font-medium ml-2">checksum belum valid</span>
+                                                        <span className="text-rose-600 font-semibold ml-2">checksum belum valid</span>
                                                     )}
                                                 </p>
                                             )}
-                                            {errors.reported_imei && <p className="mt-1 text-xs text-red-500">{errors.reported_imei}</p>}
+                                            {errors.reported_imei && <p className="text-xs text-rose-600">{errors.reported_imei}</p>}
                                         </div>
                                     )}
+                                </div>
+                            </section>
+                        </Reveal>
 
-                                    {/* Upload Foto - Dengan Preview di DALAM Area Upload */}
-                                    <div className="col-span-2">
-                                        <label className="block font-semibold text-sm mb-2.5 text-ink-800 px-1">
-                                            Upload Foto Barang <span className="text-red-500">*</span>
-                                        </label>
-                                        
-                                        {!photoPreview ? (
-                                            // BELUM upload
-                                            <div 
-                                                className="group relative flex flex-col items-center justify-center border-2 border-dashed border-ink-300 rounded-3xl py-10 bg-ink-50 transition-all duration-500 hover:border-[#1E6862] hover:bg-[#1E6862]/5 cursor-pointer"
-                                                onClick={() => document.getElementById('photo-input').click()}
+                        {/* PANEL 02: Lokasi & Peta */}
+                        <Reveal delay={0.12}>
+                            <section className="panel overflow-hidden">
+                                <div className="panel-head">
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="text-xs font-extrabold text-brand-700 tabular-nums">02</span>
+                                        <h2 className="text-sm font-bold text-ink-950">Lokasi &amp; Titik Peta Sambikerep</h2>
+                                    </div>
+                                    {coordinates ? (
+                                        <span className="text-[11px] font-mono font-semibold text-brand-700">
+                                            {Number(coordinates.lat).toFixed(4)}, {Number(coordinates.lng).toFixed(4)}
+                                        </span>
+                                    ) : (
+                                        <span className="text-[11px] text-saffron-700 font-medium">Klik peta untuk menandai</span>
+                                    )}
+                                </div>
+
+                                <div className="p-5 space-y-4">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-xs font-semibold text-ink-700 mb-1.5">
+                                                Kelurahan <span className="text-rose-600">*</span>
+                                            </label>
+                                            <select
+                                                value={data.region_id}
+                                                onChange={(e) => setData('region_id', e.target.value)}
+                                                disabled={regionsLoading}
+                                                className={inputClass(errors.region_id)}
+                                                required
                                             >
-                                                <div className="w-20 h-20 rounded-full bg-white shadow-sm flex items-center justify-center text-[#1E6862] group-hover:scale-110 transition-transform duration-500 mb-4 border border-ink-100">
-                                                    <span className="material-symbols-outlined text-4xl">add_a_photo</span>
-                                                </div>
-                                                <div className="text-center">
-                                                    <p className="font-semibold text-ink-800 text-lg">Unggah Foto Pendukung</p>
-                                                    <p className="text-xs text-ink-500 mt-1.5 px-4">
-                                                        Klik untuk pilih file atau seret ke sini<br />(JPG, PNG, Maks 2MB)
-                                                    </p>
-                                                </div>
-                                                <input 
-                                                    id="photo-input" 
-                                                    type="file" 
-                                                    className="absolute inset-0 opacity-0 cursor-pointer" 
-                                                    accept="image/jpeg,image/png,image/jpg" 
-                                                    onChange={handlePhotoChange} 
-                                                />
-                                            </div>
-                                        ) : (
-                                            // SUDAH upload - Preview di DALAM area
-                                            <div className="relative border-2 border-[#1E6862] border-solid rounded-3xl p-6 bg-[#1E6862]/5 transition-all duration-500">
-                                                <button
-                                                    type="button"
-                                                    onClick={removePhoto}
-                                                    className="absolute top-3 right-3 z-10 bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm hover:bg-red-600 transition shadow-md"
-                                                >
-                                                    <span className="material-symbols-outlined text-sm">close</span>
-                                                </button>
-                                                
-                                                <div className="flex flex-col md:flex-row items-center gap-6">
-                                                    <div className="w-32 h-32 flex-shrink-0 rounded-2xl overflow-hidden border border-ink-200 shadow-md">
-                                                        <img 
-                                                            src={photoPreview} 
-                                                            alt="Preview" 
-                                                            className="w-full h-full object-cover"
-                                                        />
-                                                    </div>
-                                                    <div className="flex-1 text-center md:text-left">
-                                                        <div className="flex items-center justify-center md:justify-start gap-2 mb-1">
-                                                            <span className="material-symbols-outlined text-green-600 text-2xl">check_circle</span>
-                                                            <p className="font-semibold text-ink-800 text-lg">Foto berhasil diupload</p>
-                                                        </div>
-                                                        <p className="text-sm text-green-600">✓ File siap dikirim</p>
-                                                        <p className="text-xs text-ink-400 mt-2">Klik tombol (×) untuk mengganti foto</p>
-                                                    </div>
-                                                </div>
-                                                
-                                                <input 
-                                                    id="photo-input" 
-                                                    type="file" 
-                                                    className="hidden" 
-                                                    accept="image/jpeg,image/png,image/jpg" 
-                                                    onChange={handlePhotoChange} 
-                                                />
-                                            </div>
-                                        )}
-                                        
-                                        {errors.photo && <p className="mt-1 text-xs text-red-500">{errors.photo}</p>}
-                                    </div>
+                                                <option value="">{regionsLoading ? 'Memuat...' : 'Pilih Kelurahan'}</option>
+                                                {regions.map((region) => (
+                                                    <option key={region.id} value={region.id}>
+                                                        {region.name}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            {errors.region_id && <p className="mt-1 text-xs text-rose-600">{errors.region_id}</p>}
+                                        </div>
 
-                                    {/* Form Actions */}
-                                    <div className="col-span-2 mt-4 pt-4 border-t border-ink-100 flex flex-col-reverse sm:flex-row items-center justify-end gap-3">
-                                        <Link
-                                            href="/reports"
-                                            className="w-full sm:w-auto px-6 py-4 rounded-2xl text-ink-600 font-bold hover:bg-ink-100 transition-all duration-300 text-center"
-                                        >
-                                            Batal
-                                        </Link>
-                                        <button
-                                            type="submit"
-                                            onClick={handleSubmit}
-                                            disabled={processing || Object.keys(liveErrors).length > 0}
-                                            className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-[#1E6862] text-white font-bold shadow-lg shadow-brand-600/30 hover:shadow-xl hover:-translate-y-1 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-                                        >
-                                            {processing ? (
-                                                <>
-                                                    <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                                    </svg>
-                                                    Menyimpan...
-                                                </>
-                                            ) : (
-                                                <>
-                                                    Kirim Laporan
-                                                    <span className="material-symbols-outlined text-sm">send</span>
-                                                </>
+                                        <div>
+                                            <div className="flex items-center justify-between gap-2 mb-1.5">
+                                                <label className="block text-xs font-semibold text-ink-700">
+                                                    Lokasi Spesifik <span className="text-rose-600">*</span>
+                                                </label>
+                                                {resolvingAddress && (
+                                                    <span className="text-[11px] font-medium text-brand-700">
+                                                        Mencari alamat...
+                                                    </span>
+                                                )}
+                                                {!resolvingAddress && autoFilledFromMap && (
+                                                    <span className="text-[11px] font-medium text-brand-700">
+                                                        Terisi dari peta (bisa diedit)
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <input
+                                                type="text"
+                                                value={data.location}
+                                                onChange={(e) => {
+                                                    setData('location', e.target.value);
+                                                    setAutoFilledFromMap(false);
+                                                }}
+                                                className={inputClass(errors.location || liveErrors.location)}
+                                                placeholder="Klik peta atau ketik lokasi (mis. Jl. Raya Jelidro)"
+                                                required
+                                            />
+                                            {(liveErrors.location || errors.location) && (
+                                                <p className="mt-1 text-xs text-rose-600">{liveErrors.location || errors.location}</p>
                                             )}
-                                        </button>
+                                        </div>
                                     </div>
-                                </div>
-                            </div>
-                        </div>
 
-                        {/* Info Sidebar - Right */}
-                        <div className="lg:col-span-4 space-y-5">
-                            {/* Ketentuan & Privasi */}
-                            <div className="bg-white rounded-xl p-5 border border-ink-200 space-y-3">
-                                <div className="flex items-center gap-2.5 text-brand-900">
-                                    <span className="material-symbols-outlined text-[20px]">shield_lock</span>
-                                    <h4 className="font-bold text-sm">Perlindungan Data &amp; Privasi</h4>
-                                </div>
-                                <p className="text-xs text-ink-600 leading-relaxed">
-                                    Metadata EXIF/GPS foto otomatis dihapus. Foto dokumen identitas, kartu, uang, atau yang terdeteksi memuat data pribadi (NIK/wajah) akan disamarkan otomatis untuk publik.
-                                </p>
-                            </div>
+                                    <div className="rounded-lg overflow-hidden border border-ink-200">
+                                        <PetaSambikerep
+                                            onLocationSelect={(picked) => {
+                                                setCoordinates({ lat: picked.lat, lng: picked.lng });
+                                                setResolvingAddress(Boolean(picked.resolving));
 
-                            {/* Tips Section */}
-                            <div className="bg-white border border-ink-200 p-5 rounded-xl space-y-4">
-                                <div className="flex items-center gap-2.5 text-brand-900">
-                                    <span className="material-symbols-outlined text-[20px]">lightbulb</span>
-                                    <h4 className="font-bold text-sm">Tips Melapor</h4>
+                                                setData((prev) => {
+                                                    const next = {
+                                                        ...prev,
+                                                        latitude: picked.lat,
+                                                        longitude: picked.lng,
+                                                    };
+
+                                                    // Isi alamat spesifik otomatis dari peta (user tetap bebas mengedit tanpa memindah pin)
+                                                    if (!picked.resolving && picked.address) {
+                                                        next.location = picked.address;
+                                                    }
+
+                                                    // Bantu pilih kelurahan otomatis jika belum dipilih
+                                                    if (!picked.resolving && picked.kelurahanHint && !prev.region_id) {
+                                                        const matchedRegion = regions.find((r) =>
+                                                            r.name.toLowerCase().includes(picked.kelurahanHint),
+                                                        );
+                                                        if (matchedRegion) {
+                                                            next.region_id = String(matchedRegion.id);
+                                                        }
+                                                    }
+
+                                                    return next;
+                                                });
+
+                                                if (!picked.resolving && picked.address) {
+                                                    setAutoFilledFromMap(true);
+                                                }
+                                            }}
+                                        />
+                                    </div>
+                                    <p className="text-[11px] text-ink-500">
+                                        Klik peta atau geser pin merah untuk menentukan titik koordinat. Alamat spesifik terisi otomatis dan tetap bisa Anda ubah manual tanpa mengubah posisi pin.
+                                    </p>
                                 </div>
-                                <div className="space-y-3">
-                                    <div className="flex gap-3">
-                                        <span className="shrink-0 w-5 h-5 bg-brand-50 border border-brand-200 rounded-full flex items-center justify-center text-[11px] font-bold text-brand-800">1</span>
-                                        <p className="text-xs text-ink-600 leading-relaxed">Sebutkan ciri khas unik (stiker, goresan, atau gantungan kunci).</p>
+                            </section>
+                        </Reveal>
+
+                        {/* PANEL 03: Dokumentasi Foto */}
+                        <Reveal delay={0.16}>
+                            <section className="panel overflow-hidden">
+                                <div className="panel-head">
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="text-xs font-extrabold text-brand-700 tabular-nums">03</span>
+                                        <h2 className="text-sm font-bold text-ink-950">Foto Barang</h2>
                                     </div>
-                                    <div className="flex gap-3">
-                                        <span className="shrink-0 w-5 h-5 bg-brand-50 border border-brand-200 rounded-full flex items-center justify-center text-[11px] font-bold text-brand-800">2</span>
-                                        <p className="text-xs text-ink-600 leading-relaxed">Tulis lokasi spesifik dan tandai titik koordinat di peta Sambikerep.</p>
-                                    </div>
-                                    <div className="flex gap-3">
-                                        <span className="shrink-0 w-5 h-5 bg-brand-50 border border-brand-200 rounded-full flex items-center justify-center text-[11px] font-bold text-brand-800">3</span>
-                                        <p className="text-xs text-ink-600 leading-relaxed">Unggah foto yang jelas agar pencocokan AI bekerja optimal.</p>
-                                    </div>
+                                    <span className="text-[11px] text-ink-500">JPG / PNG · Maks 2MB</span>
                                 </div>
-                            </div>
+
+                                <div className="p-5">
+                                    {!photoPreview ? (
+                                        <div
+                                            onClick={() => document.getElementById('photo-input').click()}
+                                            className="group relative flex flex-col items-center justify-center border-2 border-dashed border-ink-300 rounded-xl py-10 px-4 bg-ink-50/70 hover:border-brand-600 hover:bg-brand-50/40 transition-colors cursor-pointer"
+                                        >
+                                            <div className="w-12 h-12 rounded-xl bg-white border border-ink-200 flex items-center justify-center text-brand-700 group-hover:scale-105 transition-transform">
+                                                <span className="material-symbols-outlined text-[24px]">add_a_photo</span>
+                                            </div>
+                                            <p className="mt-3 text-sm font-semibold text-ink-900">Klik untuk memilih foto barang</p>
+                                            <p className="mt-1 text-xs text-ink-500 text-center max-w-sm">
+                                                Foto yang jelas dan terang meningkatkan akurasi pencocokan AI. Metadata EXIF/GPS otomatis dihapus saat diunggah.
+                                            </p>
+                                            <input
+                                                id="photo-input"
+                                                type="file"
+                                                className="hidden"
+                                                accept="image/jpeg,image/png,image/jpg"
+                                                onChange={handlePhotoChange}
+                                            />
+                                        </div>
+                                    ) : (
+                                        <div className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-xl border border-brand-300 bg-brand-50/35">
+                                            <div className="w-32 h-24 rounded-lg overflow-hidden border border-ink-200 bg-ink-100 shrink-0">
+                                                <img src={photoPreview} alt="Pratinjau foto" className="w-full h-full object-cover" />
+                                            </div>
+                                            <div className="flex-1 text-center sm:text-left">
+                                                <div className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-800">
+                                                    <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                                                    Foto siap diunggah
+                                                </div>
+                                                <p className="text-xs text-ink-500 mt-1">
+                                                    Metadata EXIF dihapus otomatis. Foto dokumen/kartu disamarkan otomatis untuk publik.
+                                                </p>
+                                                <div className="mt-3 flex items-center justify-center sm:justify-start gap-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => document.getElementById('photo-input').click()}
+                                                        className="px-3 py-1.5 rounded-lg border border-ink-200 bg-white text-xs font-semibold text-ink-800 hover:bg-ink-50"
+                                                    >
+                                                        Ganti Foto
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={removePhoto}
+                                                        className="px-3 py-1.5 rounded-lg border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                                                    >
+                                                        Hapus
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <input
+                                                id="photo-input"
+                                                type="file"
+                                                className="hidden"
+                                                accept="image/jpeg,image/png,image/jpg"
+                                                onChange={handlePhotoChange}
+                                            />
+                                        </div>
+                                    )}
+                                    {errors.photo && <p className="mt-2 text-xs text-rose-600">{errors.photo}</p>}
+                                </div>
+                            </section>
+                        </Reveal>
+
+                        {/* Tombol Aksi Mobile/Bawah */}
+                        <div className="flex sm:hidden items-center gap-2.5">
+                            <Link
+                                href="/reports"
+                                className="flex-1 py-2.5 rounded-lg border border-ink-200 bg-white text-ink-700 text-xs font-semibold text-center"
+                            >
+                                Batal
+                            </Link>
+                            <button
+                                type="submit"
+                                disabled={processing || Object.keys(liveErrors).length > 0}
+                                className="flex-1 py-2.5 rounded-lg bg-brand-700 text-white text-xs font-semibold hover:bg-brand-800 disabled:opacity-50"
+                            >
+                                {processing ? 'Menyimpan...' : 'Kirim Laporan'}
+                            </button>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            {/* Animations CSS */}
-            <style>{`
-                @keyframes slideIn {
-                    from { transform: translateX(100%); opacity: 0; }
-                    to { transform: translateX(0); opacity: 1; }
-                }
-                @keyframes fadeIn {
-                    from { opacity: 0; }
-                    to { opacity: 1; }
-                }
-                @keyframes scaleIn {
-                    from { transform: scale(0.95); opacity: 0; }
-                    to { transform: scale(1); opacity: 1; }
-                }
-                .animate-slideIn { animation: slideIn 0.3s ease-out; }
-                .animate-fadeIn { animation: fadeIn 0.2s ease-out; }
-                .animate-scaleIn { animation: scaleIn 0.2s ease-out; }
-            `}</style>
+                    {/* KOLOM KANAN (STICKY): Pratinjau Langsung + Checklist Kelengkapan + Submit */}
+                    <aside className="xl:col-span-4 xl:sticky xl:top-20 space-y-5">
+                        {/* Live Preview Card */}
+                        <Reveal delay={0.1}>
+                            <section className="panel overflow-hidden">
+                                <div className="panel-head">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-ink-500">
+                                        Pratinjau Laporan
+                                    </span>
+                                    <TypeBadge type={data.type} />
+                                </div>
+
+                                <div className="p-4 space-y-3">
+                                    <div className="aspect-[16/10] rounded-lg overflow-hidden bg-ink-100 border border-ink-200 flex items-center justify-center">
+                                        {photoPreview ? (
+                                            <img src={photoPreview} alt="Pratinjau" className="w-full h-full object-cover" />
+                                        ) : (
+                                            <div className="text-center text-ink-400">
+                                                <span className="material-symbols-outlined text-3xl">photo_camera</span>
+                                                <p className="text-[11px] mt-1">Foto tampil di sini</p>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div>
+                                        <div className="text-[11px] font-semibold text-brand-700">
+                                            {data.category || 'Kategori belum dipilih'}
+                                            {data.color ? ` · ${data.color}` : ''}
+                                        </div>
+                                        <h3 className="mt-0.5 text-base font-bold text-ink-950 truncate">
+                                            {data.item_name.trim() || 'Nama barang Anda...'}
+                                        </h3>
+                                        <p className="mt-1 text-xs text-ink-500 truncate">
+                                            {data.location.trim() || 'Lokasi kejadian'}
+                                            {selectedRegionName ? `, ${selectedRegionName}` : ''}
+                                        </p>
+                                        {data.date && (
+                                            <p className="mt-0.5 text-[11px] text-ink-400 tabular-nums">
+                                                {new Date(data.date).toLocaleDateString('id-ID', {
+                                                    day: 'numeric',
+                                                    month: 'long',
+                                                    year: 'numeric',
+                                                })}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            </section>
+                        </Reveal>
+
+                        {/* Checklist Kelengkapan & Tombol Kirim */}
+                        <Reveal delay={0.14}>
+                            <section className="panel overflow-hidden">
+                                <div className="panel-head">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-ink-500">
+                                        Checklist Kelengkapan
+                                    </span>
+                                    <span className="text-xs font-bold text-brand-700 tabular-nums">
+                                        {completedCount}/{checklist.length}
+                                    </span>
+                                </div>
+
+                                <div className="p-4 space-y-2.5">
+                                    {checklist.map((item) => (
+                                        <div key={item.label} className="flex items-center gap-2.5 text-xs">
+                                            <span
+                                                className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                                                    item.done
+                                                        ? 'bg-brand-700 text-white'
+                                                        : 'bg-ink-100 border border-ink-300 text-transparent'
+                                                }`}
+                                            >
+                                                <span className="material-symbols-outlined text-[12px]">check</span>
+                                            </span>
+                                            <span className={item.done ? 'text-ink-900 font-medium' : 'text-ink-500'}>
+                                                {item.label}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className="px-4 py-3.5 bg-ink-50 border-t border-ink-200 flex items-center gap-2.5">
+                                    <Link
+                                        href="/reports"
+                                        className="px-4 py-2.5 rounded-lg border border-ink-200 bg-white text-ink-700 text-xs font-semibold hover:bg-ink-100 transition-colors"
+                                    >
+                                        Batal
+                                    </Link>
+                                    <button
+                                        type="submit"
+                                        disabled={processing || Object.keys(liveErrors).length > 0}
+                                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-brand-700 text-white text-xs font-bold hover:bg-brand-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        <span>{processing ? 'Menyimpan...' : 'Kirim Laporan'}</span>
+                                        <span className="material-symbols-outlined text-[16px]">send</span>
+                                    </button>
+                                </div>
+                            </section>
+                        </Reveal>
+
+                        {/* Catatan Privasi Ringkas */}
+                        <div className="px-4 py-3 rounded-xl border border-ink-200 bg-white/70 flex items-start gap-2.5 text-xs text-ink-600 leading-relaxed">
+                            <span className="material-symbols-outlined text-[17px] text-brand-700 shrink-0 mt-0.5">
+                                shield_lock
+                            </span>
+                            <span>
+                                Data EXIF/GPS foto dihapus otomatis dan dokumen sensitif disamarkan untuk publik sebelum ditayangkan.
+                            </span>
+                        </div>
+                    </aside>
+                </form>
+            </div>
         </AuthenticatedLayout>
     );
 }

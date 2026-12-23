@@ -34,7 +34,11 @@ class NotificationController extends Controller
             ->firstOrFail();
         
         $notification->markAsRead();
-        
+
+        if (request()->expectsJson()) {
+            return response()->json(['success' => true]);
+        }
+
         return redirect()->back()->with('success', 'Notifikasi ditandai sudah dibaca');
     }
     

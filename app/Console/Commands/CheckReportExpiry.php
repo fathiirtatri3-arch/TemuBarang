@@ -112,7 +112,7 @@ class CheckReportExpiry extends Command
                     // ditindaklanjuti.
                     $sent = NotificationHelper::sendOncePerReport(
                         $admin->id,
-                        '⚠️ Tindak Lanjut Terlambat',
+                        'Tindak Lanjut Terlambat',
                         "Laporan barang temuan \"{$report->item_name}\" di " .
                         ($report->region?->name ?? 'kelurahan') . " sudah berstatus Kedaluwarsa lebih dari {$escalationDays} hari " .
                         "dan belum ada berita acara tindak lanjut. Mohon tindak lanjuti.",

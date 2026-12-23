@@ -340,7 +340,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Notifikasi ke pelapor
         NotificationHelper::send(
             $report->user_id,
-            $status === 'verified' ? '✅ Laporan Terverifikasi' : '🎉 Laporan Selesai',
+            $status === 'verified' ? 'Laporan Terverifikasi' : 'Laporan Selesai',
             $status === 'verified'
                 ? "Laporan \"{$report->item_name}\" Anda telah diverifikasi oleh admin kelurahan." . ($report->type === 'found' ? ' Silakan serahkan barang ke kantor kelurahan agar dapat diberikan kepada pemiliknya.' : '')
                 : "Laporan \"{$report->item_name}\" Anda telah selesai diproses.",
@@ -411,7 +411,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         NotificationHelper::send(
             $report->user_id,
-            '📦 Barang Diterima di Kantor Kelurahan',
+            'Barang Diterima di Kantor Kelurahan',
             "Barang temuan Anda \"{$report->item_name}\" telah diterima dan disimpan di kantor " . ($report->region?->name ?? 'kelurahan') . ". Terima kasih atas kejujuran Anda!",
             'success',
             "/reports/{$report->id}"
@@ -419,7 +419,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Bandingkan nomor seri yang dibaca admin dengan yang dilaporkan penemu
         if ($report->reported_imei && $serial && !$imeiService->matches($report->reported_imei, $serial)) {
-            return redirect()->back()->with('warning', '⚠️ Nomor seri yang dibaca dari perangkat BERBEDA dengan yang dilaporkan penemu. Mohon verifikasi ulang sebelum menyetujui klaim.');
+            return redirect()->back()->with('warning', 'Nomor seri yang dibaca dari perangkat BERBEDA dengan yang dilaporkan penemu. Mohon verifikasi ulang sebelum menyetujui klaim.');
         }
 
         return redirect()->back()->with('success', 'Penerimaan barang berhasil dicatat.');
@@ -532,7 +532,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         NotificationHelper::send(
             $report->user_id,
-            '❌ Laporan Ditolak',
+            'Laporan Ditolak',
             "Laporan \"{$report->item_name}\" ditolak admin kelurahan. Alasan: {$validated['reason']}. Anda dapat memperbaiki laporan lalu mengajukannya kembali.",
             'error',
             "/reports/{$report->id}"

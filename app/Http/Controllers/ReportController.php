@@ -113,7 +113,7 @@ class ReportController extends Controller
 
         NotificationHelper::sendToRegionAdmins(
             $report->region_id,
-            '📋 Laporan Baru Perlu Diverifikasi',
+            'Laporan Baru Perlu Diverifikasi',
             "{$report->user->name} membuat laporan {$jenis}: {$report->item_name}.",
             'info',
             "/admin"
@@ -229,7 +229,7 @@ class ReportController extends Controller
         if ($resubmitted) {
             NotificationHelper::sendToRegionAdmins(
                 $report->region_id,
-                '📋 Laporan Diajukan Ulang',
+                'Laporan Diajukan Ulang',
                 "{$user->name} memperbaiki laporan \"{$report->item_name}\" dan mengajukannya kembali untuk diverifikasi.",
                 'info',
                 "/admin"

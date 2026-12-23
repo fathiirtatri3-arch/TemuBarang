@@ -148,7 +148,7 @@ class NotificationHelper
             if ($imeiMatch) {
                 self::sendOnce(
                     $lost->user_id,
-                    '🎯 Nomor Seri Cocok',
+                    'Nomor Seri Cocok',
                     "Nomor seri perangkat pada barang temuan \"{$found->item_name}\" (Kel. {$foundRegion}) SAMA dengan nomor seri yang Anda cantumkan pada laporan hilang \"{$lost->item_name}\". Silakan klaim barang tersebut.",
                     'match',
                     "/reports/{$found->id}"
@@ -156,7 +156,7 @@ class NotificationHelper
             } else {
                 self::sendOnce(
                     $lost->user_id,
-                    '🔍 Potensi Kecocokan Ditemukan',
+                    'Potensi Kecocokan Ditemukan',
                     "Barang temuan \"{$found->item_name}\" (Kel. {$foundRegion}) mungkin cocok dengan laporan hilang Anda \"{$lost->item_name}\" (skor {$score}%).",
                     'match',
                     "/reports/{$found->id}"
@@ -176,7 +176,7 @@ class NotificationHelper
 
                     self::sendOnce(
                         $admin->id,
-                        '🔍 Potensi Kecocokan Antar Laporan',
+                        'Potensi Kecocokan Antar Laporan',
                         "Laporan hilang \"{$lost->item_name}\" (Kel. {$lostRegion}) mungkin cocok dengan laporan temuan \"{$found->item_name}\" (Kel. {$foundRegion}), skor {$score}%.",
                         'match',
                         "/reports/{$found->id}"
