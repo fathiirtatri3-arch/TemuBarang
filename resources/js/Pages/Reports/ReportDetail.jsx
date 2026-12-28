@@ -135,29 +135,19 @@ export default function ReportDetail() {
         }
         setClaimLoading(true);
         try {
-            const response = await fetch(`/claims/${report.id}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content,
-                },
-                credentials: 'include',
-                body: JSON.stringify({
+            await window.axios.post(
+                `/claims/${report.id}`,
+                {
                     lost_report_id: selectedLostId,
                     claimant_proof: claimProof,
                     claimant_serial: claimSerial,
-                }),
-            });
-            const data = await response.json();
-            if (response.ok) {
-                showToast('Permintaan klaim berhasil dikirim.', 'success');
-                setShowClaimModal(false);
-            } else {
-                showToast(data.message || 'Gagal mengirim klaim.', 'error');
-            }
-        } catch {
-            showToast('Terjadi kesalahan saat mengirim klaim.', 'error');
+                },
+                { headers: { Accept: 'application/json' } }
+            );
+            showToast('Permintaan klaim berhasil dikirim.', 'success');
+            setShowClaimModal(false);
+        } catch (err) {
+            showToast(err?.response?.data?.message || 'Gagal mengirim klaim.', 'error');
         } finally {
             setClaimLoading(false);
         }
