@@ -65,6 +65,11 @@ class SearchController extends Controller
             $query->whereDate('date', '<=', $request->date_to);
         }
 
+        // Filter opsional: sembunyikan laporan milik pengguna yang sedang login
+        if ($request->boolean('exclude_mine') && auth()->check()) {
+            $query->where('user_id', '!=', auth()->id());
+        }
+
         // Sorting
         $sortMap = [
             'latest'       => ['created_at', 'desc'],

@@ -3,6 +3,7 @@ import { Head, usePage, router, Link } from '@inertiajs/react';
 import { LuGitCompareArrows, LuArrowUpRight } from 'react-icons/lu';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import PetaSambikerepView from '@/Components/GoogleMapView';
+import useSmartBack from '@/hooks/useSmartBack';
 
 /* ============================================================
    HELPER (fungsi murni, tidak bergantung pada state)
@@ -275,6 +276,7 @@ function ReportPanel({ report, type, onZoom, showCompareBadge = false }) {
    ============================================================ */
 export default function ClaimDetail() {
     const { claim, lostReport, canVerify = true, decisionRegion, secretFeature = null, canHandover = false, handoverBy = null, serialNumber = null, serialMatch = null, imeiComparison = null } = usePage().props;
+    const { backUrl, backLabel } = useSmartBack('/admin/claims', 'Manajemen Klaim');
     const [adminNote, setAdminNote] = useState('');
     const [processing, setProcessing] = useState(false);
     const [showVerifyModal, setShowVerifyModal] = useState(false);
@@ -622,11 +624,11 @@ export default function ClaimDetail() {
                     {/* Breadcrumb + Editorial Header */}
                     <div className="pb-6 border-b border-ink-200 mb-8">
                         <Link
-                            href="/admin/claims"
+                            href={backUrl}
                             className="inline-flex items-center gap-1.5 text-ink-500 hover:text-ink-950 transition text-xs font-medium"
                         >
                             <span>←</span>
-                            <span>Kembali ke Manajemen Klaim</span>
+                            <span>Kembali ke {backLabel}</span>
                         </Link>
 
                         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mt-3">
@@ -660,7 +662,7 @@ export default function ClaimDetail() {
                                 </div>
                                 {lostReport?.id && claim.report?.id && (
                                     <Link
-                                        href={`/matches/${lostReport.id}/${claim.report.id}`}
+                                        href={`/matches/${lostReport.id}/${claim.report.id}?from=${encodeURIComponent(`/admin/claims/${claim.id}`)}`}
                                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand-800 text-white hover:bg-brand-900 text-xs font-semibold transition-colors shrink-0 self-start sm:self-auto"
                                     >
                                         <LuGitCompareArrows className="w-3.5 h-3.5" />

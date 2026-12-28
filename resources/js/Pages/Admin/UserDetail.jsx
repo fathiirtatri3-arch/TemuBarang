@@ -14,9 +14,11 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import AnimatedNumber from '@/Components/ui/AnimatedNumber';
 import { StatusBadge, TypeBadge } from '@/Components/ui/StatusBadge';
 import { Reveal } from '@/Components/ui/Motion';
+import useSmartBack from '@/hooks/useSmartBack';
 
 export default function UserDetail() {
     const { user, stats = {}, recentReports = [] } = usePage().props;
+    const { backUrl, backLabel } = useSmartBack('/admin/users', 'Kelola Pengguna');
 
     const formatDate = (date) => {
         if (!date) return '—';
@@ -49,11 +51,11 @@ export default function UserDetail() {
                 <Reveal>
                     <header className="pb-6 border-b border-ink-200 space-y-4">
                         <Link
-                            href="/admin/users"
+                            href={backUrl}
                             className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-brand-800 transition-colors"
                         >
                             <LuArrowLeft className="w-3.5 h-3.5" />
-                            <span>Kembali ke Kelola Pengguna</span>
+                            <span>Kembali ke {backLabel}</span>
                         </Link>
 
                         <div className="flex flex-col sm:flex-row sm:items-center gap-5">

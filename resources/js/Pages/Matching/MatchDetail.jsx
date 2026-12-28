@@ -5,6 +5,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import ScoreRing from '@/Components/ui/ScoreRing';
 import { TypeBadge } from '@/Components/ui/StatusBadge';
 import { Reveal, Stagger, StaggerItem, EASE } from '@/Components/ui/Motion';
+import useSmartBack from '@/hooks/useSmartBack';
 
 function statusPalette(status) {
     switch (status) {
@@ -91,6 +92,8 @@ function ConnectorBridge({ score, status, label = null, delay = 0.1 }) {
 export default function MatchDetail() {
     const { userReport, matchedReport, breakdown, claimUrl } = usePage().props;
     const [lightbox, setLightbox] = useState(null);
+    const { backUrl, backLabel, isFrom } = useSmartBack('/matches', 'Pencocokan AI');
+    const openedFromAdminClaim = isFrom('/admin/claims');
 
     const summary = breakdown?.summary || {};
     const textFields = breakdown?.text_fields || [];
@@ -158,11 +161,11 @@ export default function MatchDetail() {
                         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                             <div className="space-y-3">
                                 <Link
-                                    href="/matches"
+                                    href={backUrl}
                                     className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-200 hover:text-white transition-colors"
                                 >
                                     <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-                                    Kembali ke Pencocokan AI
+                                    Kembali ke {backLabel}
                                 </Link>
 
                                 <div className="flex items-center gap-4">
@@ -187,19 +190,31 @@ export default function MatchDetail() {
                             </div>
 
                             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                                <Link
-                                    href={`/reports/${userReport.id}`}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white/10 border border-white/20 text-white text-xs font-semibold hover:bg-white/20 transition-colors"
-                                >
-                                    Laporan Saya (#{userReport.id})
-                                </Link>
-                                <Link
-                                    href={claimUrl}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-saffron-500 text-ink-950 text-xs font-bold hover:bg-saffron-500/90 transition-colors"
-                                >
-                                    <span>Lanjut ke Detail &amp; Klaim</span>
-                                    <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                                </Link>
+                                {openedFromAdminClaim ? (
+                                    <Link
+                                        href={backUrl}
+                                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-saffron-500 text-ink-950 text-xs font-bold hover:bg-saffron-500/90 transition-colors"
+                                    >
+                                        <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                                        <span>Kembali ke {backLabel}</span>
+                                    </Link>
+                                ) : (
+                                    <>
+                                        <Link
+                                            href={`/reports/${userReport.id}`}
+                                            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white/10 border border-white/20 text-white text-xs font-semibold hover:bg-white/20 transition-colors"
+                                        >
+                                            Laporan Saya (#{userReport.id})
+                                        </Link>
+                                        <Link
+                                            href={claimUrl}
+                                            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-saffron-500 text-ink-950 text-xs font-bold hover:bg-saffron-500/90 transition-colors"
+                                        >
+                                            <span>Lanjut ke Detail &amp; Klaim</span>
+                                            <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                        </Link>
+                                    </>
+                                )}
                             </div>
                         </div>
                     </section>

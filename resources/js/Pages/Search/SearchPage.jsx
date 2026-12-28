@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     LuSearch,
@@ -15,6 +15,7 @@ import {
     LuSearchX,
     LuArrowUpDown,
     LuEyeOff,
+    LuUserCheck,
 } from 'react-icons/lu';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { StatusBadge, TypeBadge } from '@/Components/ui/StatusBadge';
@@ -31,6 +32,9 @@ const SORT_OPTIONS = [
 ];
 
 export default function SearchPage() {
+    const { auth } = usePage().props;
+    const currentUserId = auth?.user?.id ?? null;
+
     const [searchResults, setSearchResults] = useState([]);
     const [loading, setLoading] = useState(true);
     const [categories, setCategories] = useState([]);
@@ -50,6 +54,7 @@ export default function SearchPage() {
         region_id: '',
         date_from: '',
         date_to: '',
+        exclude_mine: false,
         sort_by: 'latest',
         per_page: 12,
     });
@@ -94,9 +99,13 @@ export default function SearchPage() {
                 ...(activeFilters.region_id && { region_id: activeFilters.region_id }),
                 ...(activeFilters.date_from && { date_from: activeFilters.date_from }),
                 ...(activeFilters.date_to && { date_to: activeFilters.date_to }),
+                ...(activeFilters.exclude_mine && { exclude_mine: '1' }),
             });
 
-            const response = await fetch(`/api/search?${params}`);
+            const response = await fetch(`/api/search?${params}`, {
+                credentials: 'include',
+                headers: { Accept: 'application/json' },
+            });
             const data = await response.json();
 
             setSearchResults(data.data || []);
@@ -137,6 +146,7 @@ export default function SearchPage() {
             region_id: '',
             date_from: '',
             date_to: '',
+            exclude_mine: false,
             sort_by: 'latest',
             per_page: 12,
         });
@@ -172,6 +182,13 @@ export default function SearchPage() {
             key: 'date',
             label: `Tanggal: ${filters.date_from || '...'} – ${filters.date_to || '...'}`,
             clear: () => setFilters((prev) => ({ ...prev, date_from: '', date_to: '' })),
+        });
+    }
+    if (filters.exclude_mine) {
+        activeTags.push({
+            key: 'exclude_mine',
+            label: 'Tanpa laporan saya',
+            clear: () => handleFilterChange('exclude_mine', false),
         });
     }
 
@@ -329,6 +346,29 @@ export default function SearchPage() {
                                             );
                                         })}
                                     </div>
+
+                                    {currentUserId && (
+                                        <label className="mt-2.5 flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg bg-canvas/70 border border-ink-200 cursor-pointer select-none hover:border-ink-300 transition-colors">
+                                            <span className="text-xs font-medium text-ink-700">
+                                                Sembunyikan laporan saya
+                                            </span>
+                                            <button
+                                                type="button"
+                                                role="switch"
+                                                aria-checked={filters.exclude_mine}
+                                                onClick={() => handleFilterChange('exclude_mine', !filters.exclude_mine)}
+                                                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                                                    filters.exclude_mine ? 'bg-brand-800' : 'bg-ink-300'
+                                                }`}
+                                            >
+                                                <span
+                                                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                                                        filters.exclude_mine ? 'translate-x-[18px]' : 'translate-x-0.5'
+                                                    }`}
+                                                />
+                                            </button>
+                                        </label>
+                                    )}
                                 </div>
 
                                 {/* 02 Wilayah Kelurahan */}
@@ -529,18 +569,46 @@ export default function SearchPage() {
                                     {searchResults.map((report) => {
                                         const isLost = report.type === 'lost';
                                         const isBlurred = Boolean(report.is_photo_blurred || report.photo_blurred);
+                                        const isOwnReport =
+                                            currentUserId !== null && Number(report.user_id) === Number(currentUserId);
                                         return (
                                             <StaggerItem key={report.id}>
                                                 <Link
                                                     href={`/reports/${report.id}`}
-                                                    className="group panel overflow-hidden flex flex-col h-full hover:border-ink-400/80 transition-all duration-200"
+                                                    className={`group panel overflow-hidden flex flex-col h-full transition-all duration-200 ${
+                                                        isOwnReport
+                                                            ? 'border-saffron-500/80 ring-1 ring-inset ring-saffron-500/25 hover:border-saffron-600'
+                                                            : 'hover:border-ink-400/80'
+                                                    }`}
                                                 >
-                                                    <div className={`h-[3px] w-full ${isLost ? 'bg-rose-600' : 'bg-brand-700'}`} />
+                                                    <div
+                                                        className={`h-[3px] w-full ${
+                                                            isOwnReport
+                                                                ? 'bg-saffron-500'
+                                                                : isLost
+                                                                    ? 'bg-rose-600'
+                                                                    : 'bg-brand-700'
+                                                        }`}
+                                                    />
 
-                                                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-ink-100 bg-canvas/40">
-                                                        <span className="text-[11px] font-mono font-semibold text-ink-500 tabular-nums">
-                                                            REG #{report.id}
-                                                        </span>
+                                                    <div
+                                                        className={`px-3.5 py-2.5 flex items-center justify-between gap-2 border-b ${
+                                                            isOwnReport
+                                                                ? 'bg-saffron-50/45 border-saffron-500/20'
+                                                                : 'bg-canvas/40 border-ink-100'
+                                                        }`}
+                                                    >
+                                                        <div className="flex items-center gap-1.5 min-w-0">
+                                                            <span className="text-[11px] font-mono font-semibold text-ink-500 tabular-nums shrink-0">
+                                                                REG #{report.id}
+                                                            </span>
+                                                            {isOwnReport && (
+                                                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] bg-saffron-500 text-ink-950 text-[9.5px] font-extrabold uppercase tracking-[0.07em] shrink-0">
+                                                                    <LuUserCheck className="w-2.5 h-2.5" strokeWidth={2.5} />
+                                                                    <span>Milik Anda</span>
+                                                                </span>
+                                                            )}
+                                                        </div>
                                                         <TypeBadge type={report.type} />
                                                     </div>
 
@@ -599,8 +667,14 @@ export default function SearchPage() {
 
                                                         <div className="mt-auto pt-3.5 mt-4 border-t border-ink-100 flex items-center justify-between gap-2">
                                                             <StatusBadge status={report.status} />
-                                                            <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-ink-500 group-hover:text-brand-700 transition-colors">
-                                                                <span>Detail</span>
+                                                            <span
+                                                                className={`inline-flex items-center gap-0.5 text-xs font-semibold transition-colors ${
+                                                                    isOwnReport
+                                                                        ? 'text-brand-800 group-hover:text-brand-950'
+                                                                        : 'text-ink-500 group-hover:text-brand-700'
+                                                                }`}
+                                                            >
+                                                                <span>{isOwnReport ? 'Kelola' : 'Detail'}</span>
                                                                 <LuArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                                                             </span>
                                                         </div>
