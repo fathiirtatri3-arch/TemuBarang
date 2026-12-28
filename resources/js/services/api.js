@@ -6,7 +6,6 @@ const api = axios.create({
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
     },
     withCredentials: true,
     withXSRFToken: true,

@@ -78,15 +78,11 @@ export default function NotificationsIndex() {
         setOpeningId(notification.id);
         if (!notification.is_read) {
             try {
-                await fetch(`/notifications/${notification.id}/read`, {
-                    method: 'PUT',
-                    headers: {
-                        Accept: 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-                    },
-                    credentials: 'include',
+                // Gunakan window.axios agar otomatis mengirim cookie XSRF-TOKEN terbaru (tidak stale setelah login SPA)
+                await window.axios.put(`/notifications/${notification.id}/read`, {}, {
+                    headers: { Accept: 'application/json' },
                 });
+                window.dispatchEvent(new CustomEvent('notifications:updated'));
             } catch {
                 // tetap lanjutkan navigasi meski jaringan lambat
             }

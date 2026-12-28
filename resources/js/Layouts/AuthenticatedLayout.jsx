@@ -412,11 +412,13 @@ export default function AuthenticatedLayout({ children }) {
         };
         fetchUnreadCount();
         const interval = setInterval(fetchUnreadCount, 30000);
+        window.addEventListener('notifications:updated', fetchUnreadCount);
         return () => {
             active = false;
             clearInterval(interval);
+            window.removeEventListener('notifications:updated', fetchUnreadCount);
         };
-    }, []);
+    }, [currentUrl]);
 
     useEffect(() => {
         setMobileMenuOpen(false);

@@ -177,26 +177,16 @@ export default function AdminDashboard() {
     const updateStatus = async (reportId, newStatus) => {
         setIsProcessing(true);
         try {
-            const response = await fetch(`/admin/reports/${reportId}/verify`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-                    Accept: 'application/json',
-                },
-                body: JSON.stringify({ status: newStatus }),
-            });
-
-            if (response.ok) {
-                const statusLabel = newStatus === 'verified' ? 'Terverifikasi' : 'Selesai';
-                showToast(`Laporan berhasil diubah menjadi ${statusLabel}.`, 'success');
-                setTimeout(() => window.location.reload(), 1100);
-            } else {
-                const error = await response.json();
-                showToast(error.message || 'Gagal mengubah status.', 'error');
-            }
-        } catch {
-            showToast('Terjadi kesalahan jaringan.', 'error');
+            await window.axios.put(
+                `/admin/reports/${reportId}/verify`,
+                { status: newStatus },
+                { headers: { Accept: 'application/json' } }
+            );
+            const statusLabel = newStatus === 'verified' ? 'Terverifikasi' : 'Selesai';
+            showToast(`Laporan berhasil diubah menjadi ${statusLabel}.`, 'success');
+            router.reload({ preserveScroll: true });
+        } catch (err) {
+            showToast(err?.response?.data?.message || 'Gagal mengubah status.', 'error');
         } finally {
             setIsProcessing(false);
         }
@@ -241,21 +231,17 @@ export default function AdminDashboard() {
     const confirmBulkAction = async () => {
         setIsProcessing(true);
         try {
-            const responses = await Promise.all(
+            const results = await Promise.allSettled(
                 selectedReports.map((reportId) =>
-                    fetch(`/admin/reports/${reportId}/verify`, {
-                        method: 'PUT',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-                            Accept: 'application/json',
-                        },
-                        body: JSON.stringify({ status: bulkAction }),
-                    })
+                    window.axios.put(
+                        `/admin/reports/${reportId}/verify`,
+                        { status: bulkAction },
+                        { headers: { Accept: 'application/json' } }
+                    )
                 )
             );
-            const okCount = responses.filter((r) => r.ok).length;
-            const failCount = responses.length - okCount;
+            const okCount = results.filter((r) => r.status === 'fulfilled').length;
+            const failCount = results.length - okCount;
             const actionLabel = bulkAction === 'verified' ? 'diverifikasi' : 'diselesaikan';
             showToast(
                 failCount === 0
@@ -265,7 +251,7 @@ export default function AdminDashboard() {
             );
             setSelectedReports([]);
             setShowBulkModal(false);
-            setTimeout(() => window.location.reload(), 1200);
+            router.reload({ preserveScroll: true });
         } catch {
             showToast('Gagal melakukan aksi massal.', 'error');
         } finally {
